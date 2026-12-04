@@ -1130,7 +1130,7 @@
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">결혼식 축하화환,</p>' +
   '<h2 class="dw-t dw-hero-t">도착했을까 걱정하는 대신,<br><span class="dw-hl">도착 사진</span>을 받아 보세요</h2>' +
-  '<p class="dw-body">접수 확인부터 예식장에 놓인 모습까지,<br>카톡으로 알려 드립니다</p>' +
+  '<p class="dw-body"><b>예식 30분~1시간 전</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다</p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
     '<ol><li><i>1</i><b>접수 확인</b><span>접수되면 바로</span></li>' +
