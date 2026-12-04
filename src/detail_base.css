@@ -52,7 +52,7 @@
 #dmf-need.dmfw small{font-size:11px;font-weight:var(--fw-light)}
 
 /* --- 1 첫 화면 --- */
-#dmf-need .dw-s1{background:linear-gradient(180deg,var(--c-gray-bg) 0%,var(--c-white) 60%);padding-top:var(--sp-xl)}
+#dmf-need .dw-s1{background:var(--c-white);padding-top:var(--sp-xl)}
 #dmf-need .dw-s1 .dw-t{margin-top:var(--sp-m)}
 #dmf-need .dw-s1 .dw-body{margin-top:var(--sp-m)}
 #dmf-need .dw-hero{position:relative;margin-top:var(--sp-m)}
