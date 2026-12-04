@@ -15,12 +15,14 @@
 | `src/hide_stars.css` | 별점 표시 숨김 |
 | `src/early.css` | 깜빡임 방지(불러오기 코드가 붙이는 표시와 짝) |
 | `src/detail_wedding.js` / `.css` | 결혼식 화환 상세 블록 — `item.php?it_id=C200·C203·C204&need=wedding` 에서만 표시 |
+| `src/detail_funeral.js` / `.css` | 근조화환 상세 블록 — `item.php?it_id=B200·B203·B205&need=funeral` 에서만 표시(B204 흰 국화는 제외) |
+| `img/detail_funeral/` | 근조 블록 상품 사진 3장 + 시계 이모지(Fluent 3D, MIT). 나머지 이모지는 `img/detail_wedding/emoji/` 를 같이 씀 |
 | `img/detail_wedding/` | 결혼식 블록 이미지(상품 사진, Fluent 3D 이모지 — MIT, `emoji/LICENSE.txt`) |
 | `dist/site.js`, `dist/site.css` | **사이트가 실제로 받는 파일**(src 를 이어 붙인 빌드 결과) |
 
 - JS 블록은 하나씩 `try/catch` 로 감싸 한 블록 오류가 다른 블록을 멈추지 않습니다.
 - 실행 시점: 예전처럼 `DOMContentLoaded` 때 모든 블록을 실행합니다(테마 스크립트와 순서 유지). `<head>` 에서 바로 해야 했던 깜빡임 방지 두 가지만 불러오기 코드(인라인)가 먼저 처리합니다.
-- 배송 사진 4장은 이 저장소에 넣지 않고 사이트 배송갤러리 원본 주소를 그대로 쓰며, 화면에서만 잘라 보여 줍니다.
+- 배송 사진(결혼식·근조 각 4장)은 이 저장소에 넣지 않고 사이트 배송갤러리 원본 주소를 그대로 쓰며, 화면에서만 잘라 보여 줍니다.
 
 ## 새 버전 내보내기
 1. `src/` 를 고칩니다(`dist/` 는 직접 고치지 않음).

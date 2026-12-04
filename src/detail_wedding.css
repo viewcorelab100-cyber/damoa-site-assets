@@ -25,6 +25,10 @@
   --sp-s:8px; --sp-m:16px; --sp-l:28px; --sp-xl:56px;
   --gutter:22px;
   --emo-s:30px; --emo-m:40px; --emo-l:52px;
+  /* v1.0.3 추가: 첫 화면 형광펜·카톡 타임라인·예시 표기 */
+  --c-hl:var(--c-orange-1); --c-tl-bg:#FFF6E8; --c-tl-line:var(--c-orange-1); --c-tl-num:var(--c-orange); --c-note:#999999;
+  --fs-hero:27px; --fs-tl-cap:12px; --fs-tl-b:13px; --fs-tl-s:11px; --fs-note:11px;
+  --tl-num:24px;
 }
 
 /* ===== 바깥 틀 + 테마 영향 줄이기 ===== */
@@ -54,9 +58,19 @@
 #dmf-wedding .dw-stamp{position:absolute;left:10px;top:44%;width:104px;height:104px;transform:rotate(-14deg);color:#8C8C8C}
 #dmf-wedding .dw-stamp text{font-family:var(--font-body);font-size:10.5px;font-weight:500;letter-spacing:2.2px}
 #dmf-wedding .dw-stamp text.dw-st-b{font-size:13px;font-weight:700;letter-spacing:0}
-#dmf-wedding .dw-icons{display:grid;grid-template-columns:repeat(3,1fr);padding:var(--sp-l) var(--gutter) 0}
-#dmf-wedding .dw-icons p{margin-top:6px;font-family:var(--font-title);font-weight:700;font-size:14px}
-#dmf-wedding .dw-icons span{display:block;font-size:11px;color:var(--c-sub);margin-top:2px;font-weight:var(--fw-light)}
+/* 첫 화면 제목 형광펜 + 카톡 3단계 타임라인(근조 블록과 같은 모양, 색만 토큰) */
+#dmf-wedding .dw-hero-t{font-size:var(--fs-hero);padding:0 var(--sp-m)}
+#dmf-wedding .dw-hl{background:linear-gradient(transparent 58%,var(--c-hl) 58%);padding:0 2px}
+#dmf-wedding .dw-tl{margin:var(--sp-l) var(--gutter) 0;background:var(--c-tl-bg);border-radius:var(--r-panel);padding:var(--sp-m) var(--sp-s) var(--sp-m)}
+#dmf-wedding .dw-tl-cap{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font-title);font-weight:500;font-size:var(--fs-tl-cap)}
+#dmf-wedding img.dw-tl-emo{width:20px;height:20px}
+#dmf-wedding .dw-tl ol{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;position:relative}
+#dmf-wedding .dw-tl ol:before{content:"";position:absolute;left:16.7%;right:16.7%;top:calc(var(--tl-num) / 2);height:2px;background:var(--c-tl-line)}
+#dmf-wedding .dw-tl li{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 2px}
+#dmf-wedding .dw-tl li i{display:grid;place-items:center;width:var(--tl-num);height:var(--tl-num);border-radius:50%;background:var(--c-tl-num);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:var(--fs-tl-s);line-height:1}
+#dmf-wedding .dw-tl li b{margin-top:6px;font-family:var(--font-title);font-weight:700;font-size:var(--fs-tl-b);line-height:1.3}
+#dmf-wedding .dw-tl li span{margin-top:2px;font-size:var(--fs-tl-s);color:var(--c-sub);font-weight:var(--fw-light);line-height:1.35}
+#dmf-wedding .dw-ex-note{margin-top:var(--sp-s);font-size:var(--fs-note);color:var(--c-note);font-weight:var(--fw-light)}
 #dmf-wedding .dw-mock{padding:var(--sp-xl) 0}
 #dmf-wedding .dw-mock .dw-brush{font-size:34px}
 #dmf-wedding .dw-mockcap{margin-top:10px;font-size:var(--fs-cap);color:var(--c-sub);font-weight:var(--fw-light)}

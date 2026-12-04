@@ -8,8 +8,10 @@
  *     가입완료 화면에서 '보던 상품으로 돌아가기'가 이 상품이면 need=wedding 을 붙여 이 화면으로 돌아오게 함
  *     (주문 로그인 화면 개선 v5e 의 돌아가기 동작은 그대로, 주소만 보탬). 회원: 쿠폰 쓰는 곳 안내 한 줄.
  *  5) 마감 안내: 한국 시각 기준 저녁 7시까지 남은 시간, 7시가 지나면 다음 날 배송 문구(F3·F4·F5).
- * 사실 기준: 기획 저장소 plan/손님안내문구_목록.md (F1 가격, F3~F5 마감, F7 결혼식 도착, F9 카톡, F10 수정 10분,
- *            F11·F46 사진, F22 쿠폰, F49 배송비). 결혼식 접수 가능 시간 숫자는 넣지 않음(PM 미결).
+ * 사실 기준: 기획 저장소 plan/손님안내문구_목록.md (F1 가격, F3~F5 마감, F7 결혼식 도착, F9 카톡, F12 리본 문구 확인(10분 수정 약속은 쓰지 않음 — 밤 주문은 수정 확인이 오전 8시라 맞지 않음, 12-04),
+ *            F11·F46 사진, F22 쿠폰, F49 배송비).
+ * v1.0.3(12-04): 첫 화면 문구 교체(PM), 아이콘 3개 줄 → 카톡 3단계 타임라인, 사진 섹션 '배송 예시' 표기, '10분 안 수정' 표현 삭제.
+ *            결혼식 접수 가능 시간 숫자는 넣지 않음(PM 미결).
  * 요소를 못 찾거나 오류가 나면 아무것도 하지 않는다(원래 상품 페이지 그대로). 두 번 실행되어도 한 번만.
  */
 (function () {
@@ -120,15 +122,16 @@
 /* 1. 첫 화면 */
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">결혼식 축하화환,</p>' +
-  '<h2 class="dw-t">예식 전에 화환이<br><span class="dw-box">먼저 도착해</span> 있어야 한다면</h2>' +
-  '<p class="dw-body">청첩장의 예식 시작 시각 기준<br><b>30분~1시간 전</b> 도착하도록 보내 드립니다</p>' +
+  '<h2 class="dw-t dw-hero-t">도착했을까 걱정하는 대신,<br><span class="dw-hl">도착 사진</span>을 받아 보세요</h2>' +
+  '<p class="dw-body">접수 확인부터 예식장에 놓인 모습까지,<br>카톡으로 알려 드립니다</p>' +
+  '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
+    '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
+    '<ol><li><i>1</i><b>접수 확인</b><span>접수되면 바로</span></li>' +
+    '<li><i>2</i><b>리본 문구 확인</b><span>카톡으로 다시 안내</span></li>' +
+    '<li><i>3</i><b>도착 사진</b><span>도착하면 전송</span></li></ol>' +
+  '</div>' +
   '<div class="dw-hero"><img src="' + img(itId + '_1.jpg') + '" alt="' + p.name + '">' +
     '<svg class="dw-stamp" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="dmf-dw-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.55)" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="10.5" fill="currentColor" letter-spacing="2.2"><textPath href="#dmf-dw-ring">DAMOA FLOWER · 결혼식 축하화환 ·</textPath></text><text class="dw-st-b" x="60" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">다모아</text><text class="dw-st-b" x="60" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">플라워</text></svg>' +
-  '</div>' +
-  '<div class="dw-icons">' +
-    '<div><img class="dw-emo-l" src="' + img('emoji/alarm_clock_3d.png') + '" alt="알람시계"><p>예식 전 도착</p><span>30분~1시간 전</span></div>' +
-    '<div><img class="dw-emo-l" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡"><p>문구 확인 카톡</p><span>10분 안 수정</span></div>' +
-    '<div><img class="dw-emo-l" src="' + img('emoji/camera_with_flash_3d.png') + '" alt="카메라"><p>배송완료 사진</p><span>도착하면 전송</span></div>' +
   '</div>' +
   '<div class="dw-mock">' +
     '<p class="dw-brush">주문하면 <span class="dw-o">바로</span> 와요!</p>' +
@@ -166,11 +169,11 @@
     '<div class="dw-col dw-them"><h4>일반적인<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + img('C200_2.jpg') + '" alt=""></div>' +
       '<div class="dw-row" data-k="문구">주문서에 입력</div><div class="dw-row" data-k="시간">희망 배송 시간 입력</div><div class="dw-row" data-k="확인">배송 완료</div><div class="dw-row" data-k="증빙">결제</div></div>' +
     '<div class="dw-col dw-us"><h4>다모아<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + img('C203_2.jpg') + '" alt=""></div>' +
-      '<div class="dw-row">카톡으로 다시 확인<br>10분 안 수정</div><div class="dw-row">예식 시작<br>30분~1시간 전</div><div class="dw-row">도착하면 사진 전송<span class="dw-tag">사진으로 확인</span></div><div class="dw-row">카드 영수증 /<br>무통장 세금계산서</div></div>' +
+      '<div class="dw-row">리본 문구를<br>카톡으로 다시 확인</div><div class="dw-row">예식 시작<br>30분~1시간 전</div><div class="dw-row">도착하면 사진 전송<span class="dw-tag">사진으로 확인</span></div><div class="dw-row">카드 영수증 /<br>무통장 세금계산서</div></div>' +
   '</div>' +
   '<div class="dw-bars"><h3 class="dw-t">주문부터 도착까지</h3>' +
     '<div class="dw-seg"><div>주문 접수</div><div>문구 확인</div><div>제작·배송</div><div>도착</div></div>' +
-    '<div class="dw-lbl"><span>사이트 주문</span><span>10분 안 수정</span><span>수정 마감 뒤</span><span>예식 30분~<br>1시간 전</span></div>' +
+    '<div class="dw-lbl"><span>사이트 주문</span><span>카톡으로 확인</span><span>확인 뒤</span><span>예식 30분~<br>1시간 전</span></div>' +
   '</div>' +
 '</section>' +
 /* 4. 주문서 리본 문구 */
@@ -194,6 +197,7 @@
 /* 5. 사진 */
 '<section class="dw-sec dw-pad dw-s5">' +
   '<h2 class="dw-t">배송 완료되면<br><span class="dw-box">이런 사진을 보내 드립니다</span></h2>' +
+  '<p class="dw-ex-note">사진은 배송 예시입니다</p>' +
   '<p class="dw-body dw-sub">도착하면 배송완료 알림톡으로<br>놓인 모습 사진을 보내 드립니다</p>' +
   '<div class="dw-t3"><div class="dw-kt-band">알림톡 도착</div>' +
     '<div class="dw-kt-body">[다모아플라워] 배송 완료 안내<br><br>김○○님, ○○웨딩홀에 축하화환이 도착했습니다.<br>놓인 모습은 아래 [배송사진] 버튼으로 보실 수 있습니다.</div>' +
@@ -206,7 +210,7 @@
   '<h2 class="dw-t">주문하시면<br><span class="dw-box">챙겨 드리는 혜택</span></h2>' +
   '<div class="dw-gets">' +
     '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/delivery_truck_3d.png') + '" alt="트럭"><div><b>배송비 <em>무료</em></b><span>일부 도서산간 지역만 추가 배송비가 있습니다</span></div></div>' +
-    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡"><div><b>리본 문구 확인 카톡</b><span>접수 즉시 보내 드리고, <em>10분 안에</em> 고칠 수 있습니다</span></div></div>' +
+    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡"><div><b>리본 문구 확인 카톡</b><span>접수하면 리본 문구를 카톡으로 다시 보여 드립니다</span></div></div>' +
     '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/camera_with_flash_3d.png') + '" alt="카메라"><div><b>배송완료 사진</b><span>도착하면 놓인 모습을 사진으로 보내 드립니다</span></div></div>' +
     '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/receipt_3d.png') + '" alt="영수증"><div><b>증빙</b><span>카드 결제는 카드 영수증, 무통장 입금은 세금계산서 발행</span></div></div>' +
     '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><div><b>카카오 가입 <em>5,000원</em> 쿠폰</b><span>최소 주문금액 없음 · 가입 후 30일</span></div></div>' +
