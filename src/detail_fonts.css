@@ -1,0 +1,4 @@
+/* [다모아] 상세 블록 글꼴 — 블록이 화면에 있을 때만 브라우저가 내려받음. 붓글씨(Nanum Brush Script)는 블록을 띄울 때 JS 가 구글 폰트 링크를 붙임 */
+@font-face{font-family:"DmfGmarket";font-weight:300;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff) format("woff")}
+@font-face{font-family:"DmfGmarket";font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff) format("woff")}
+@font-face{font-family:"DmfGmarket";font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff) format("woff")}
