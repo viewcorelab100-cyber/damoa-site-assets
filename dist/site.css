@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.1 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.2 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -240,3 +240,20 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 /* '결혼식 화환 보내기' 뒤 구매 영역 잠깐 강조(테마 요소에 붙는 표시라 #dmf-wedding 밖) */
 @keyframes dmfWedPulse{0%{box-shadow:0 0 0 0 rgba(245,153,29,.65)}70%{box-shadow:0 0 0 12px rgba(245,153,29,0)}100%{box-shadow:0 0 0 0 rgba(245,153,29,0)}}
 .dmf-wed-focus{outline:2px solid #F5991D !important;outline-offset:4px;border-radius:8px;animation:dmfWedPulse 1.2s ease-out 2}
+
+/* ===== src/coupon_popup.css ===== */
+/* 주문서 '쿠폰적용' 선택 창 휴대폰 보정 (2026-12-04, PM 아이폰 화면에서 창이 오른쪽으로 잘림)
+   원인: 테마 gw_shop.css(가운데·화면폭 맞춤) 뒤에 읽히는 skin/shop/basic/style.css 의
+   '#sod_frm_pay #od_coupon_frm{position:absolute;right:0;width:500px}' 가 덮어써서, 가운데 맞춤 transform 만 남고 폭 500px 로 넘침.
+   → 창을 화면 가운데 고정, 폭은 화면-32px(최대 500px), 표는 창 안에 맞춤. */
+html body #sod_frm_pay #od_coupon_frm,
+html body #sod_frm_pay #sc_coupon_frm{position:fixed !important;top:50% !important;left:50% !important;right:auto !important;bottom:auto !important;margin:0 !important;transform:translate(-50%,-50%) !important;box-sizing:border-box !important;width:calc(100vw - 32px) !important;max-width:500px !important;height:auto !important;max-height:80vh !important;overflow-x:hidden !important;overflow-y:auto !important;z-index:10000 !important}
+html body #sod_frm_pay #od_coupon_frm .tbl_head02,
+html body #sod_frm_pay #sc_coupon_frm .tbl_head02{margin:12px !important}
+html body #sod_frm_pay #od_coupon_frm table,
+html body #sod_frm_pay #sc_coupon_frm table{width:100% !important}
+@media (max-width:576px){
+  html body #sod_frm_pay .od_coupon th,
+  html body #sod_frm_pay .od_coupon td{padding:12px 6px !important;font-size:14px !important;word-break:keep-all}
+  html body #sod_frm_pay .od_coupon .td_numbig{white-space:nowrap}
+}

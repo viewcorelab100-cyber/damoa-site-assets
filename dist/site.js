@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.1 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.2 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.1';
+  window.__DMF_SITE_VER = 'v1.0.2';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
