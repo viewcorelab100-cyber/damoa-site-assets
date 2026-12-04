@@ -105,6 +105,8 @@
     function html() {
       var p = PRODUCTS[itId];
       var img = function (f) { return IMG + f; };
+      /* 상품 사진 = 사이트 원본 1000px을 WebP(품질 82)로 다시 저장한 것 — 720px JPG보다 선명하고 더 가벼움, 관리자 칸 로더가 미리 받음(v1.0.4) */
+      var orig = function (f) { return /^[A-Z]\d+_\d\.jpg$/.test(f) ? IMG + f.replace(/\.jpg$/, '.webp') : img(f); };
       var gal = '';
       for (var i = 0; i < GALLERY.length; i++) {
         var g = GALLERY[i];
@@ -114,7 +116,7 @@
       var card = function (id, main) {
         var q = PRODUCTS[id];
         return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=wedding">' +
-          '<img loading="lazy" src="' + img(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
+          '<img loading="lazy" src="' + orig(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
       };
       var cta = function (extra) { return '<a class="dw-cta' + (extra || '') + '" href="#sit_ov" data-dw="buy">결혼식 화환 보내기</a>'; };
       return '' +
@@ -130,7 +132,7 @@
     '<li><i>2</i><b>리본 문구 확인</b><span>카톡으로 다시 안내</span></li>' +
     '<li><i>3</i><b>도착 사진</b><span>도착하면 전송</span></li></ol>' +
   '</div>' +
-  '<div class="dw-hero"><img src="' + img(itId + '_1.jpg') + '" alt="' + p.name + '">' +
+  '<div class="dw-hero"><img fetchpriority="high" decoding="async" width="1000" height="1000" src="' + orig(itId + '_1.jpg') + '" alt="' + p.name + '">' +
     '<svg class="dw-stamp" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="dmf-dw-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.55)" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="10.5" fill="currentColor" letter-spacing="2.2"><textPath href="#dmf-dw-ring">DAMOA FLOWER · 결혼식 축하화환 ·</textPath></text><text class="dw-st-b" x="60" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">다모아</text><text class="dw-st-b" x="60" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">플라워</text></svg>' +
   '</div>' +
   '<div class="dw-mock">' +
@@ -166,9 +168,9 @@
 '<section class="dw-sec dw-s3">' +
   '<div class="dw-slogan"><p class="dw-body">주문 뒤에도 확인할 수 있게</p><p class="dw-brush">다모아는 <span class="dw-o">이렇게</span> 보냅니다</p></div>' +
   '<div class="dw-vs"><div class="dw-bg"></div>' +
-    '<div class="dw-col dw-them"><h4>일반적인<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + img('C200_2.jpg') + '" alt=""></div>' +
+    '<div class="dw-col dw-them"><h4>일반적인<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + orig('C200_2.jpg') + '" alt=""></div>' +
       '<div class="dw-row" data-k="문구">주문서에 입력</div><div class="dw-row" data-k="시간">희망 배송 시간 입력</div><div class="dw-row" data-k="확인">배송 완료</div><div class="dw-row" data-k="증빙">결제</div></div>' +
-    '<div class="dw-col dw-us"><h4>다모아<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + img('C203_2.jpg') + '" alt=""></div>' +
+    '<div class="dw-col dw-us"><h4>다모아<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + orig('C203_2.jpg') + '" alt=""></div>' +
       '<div class="dw-row">리본 문구를<br>카톡으로 다시 확인</div><div class="dw-row">예식 시작<br>30분~1시간 전</div><div class="dw-row">도착하면 사진 전송<span class="dw-tag">사진으로 확인</span></div><div class="dw-row">카드 영수증 /<br>무통장 세금계산서</div></div>' +
   '</div>' +
   '<div class="dw-bars"><h3 class="dw-t">주문부터 도착까지</h3>' +
@@ -183,7 +185,7 @@
   '<p class="dw-body dw-sub">주문서에서 자주 쓰는 결혼식 문구를 눌러 고르고,<br>보내는 분은 회사·단체 이름으로 적을 수 있습니다</p>' +
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
-    '<div class="dw-fm-item"><img loading="lazy" src="' + img('C203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
+    '<div class="dw-fm-item"><img loading="lazy" src="' + orig('C203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
     '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">결혼을 축하드립니다</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips"><span class="dw-on">결혼을 축하드립니다</span><span>祝 結婚</span><span>祝 華婚</span><span>祝 開業</span><span>祝 發展</span><span>祝 昇進</span></div>' +
