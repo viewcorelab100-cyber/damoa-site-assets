@@ -246,7 +246,7 @@
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
     '<div class="dw-fm-item"><img loading="lazy" src="' + pic('C203') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
-    '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">' + C.chip + '</div>' +
+    '<div class="dw-fm-lab">오른쪽 리본 (축하 문구)</div><div class="dw-fm-in dw-filled">' + C.chip + '</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips">' + chips() + '</div>' +
     '<div class="dw-fm-lab">왼쪽 리본 (보내는 분)</div><div class="dw-fm-in">' + C.left + '</div>' +

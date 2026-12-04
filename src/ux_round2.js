@@ -208,10 +208,10 @@
           var kind = ribbonKind(nameEl ? nameEl.value : '');
 
           if (!right.id) right.id = 'dmf-rb-right-' + idx;
-          var rl = el('label', 'dmf-rb-label', '오른쪽 리본 (경조사어)');
+          var rl = el('label', 'dmf-rb-label', kind === 'geunjo' ? '오른쪽 리본 (조의 문구)' : kind === 'chukha' ? '오른쪽 리본 (축하 문구)' : '오른쪽 리본 (문구)');
           rl.setAttribute('for', right.id);
           box.insertBefore(rl, right);
-          right.setAttribute('placeholder', kind ? '직접 쓰시거나 아래 문구를 눌러 주세요' : '경조사어를 써 주세요');
+          right.setAttribute('placeholder', kind ? '직접 쓰시거나 아래 문구를 눌러 주세요' : '리본 문구를 써 주세요');
 
           if (kind && CHIPS[kind]) {
             var chips = el('div', 'dmf-chips');

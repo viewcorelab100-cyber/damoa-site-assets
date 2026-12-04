@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.5 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.6 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.5';
+  window.__DMF_SITE_VER = 'v1.0.6';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -833,10 +833,10 @@
           var kind = ribbonKind(nameEl ? nameEl.value : '');
 
           if (!right.id) right.id = 'dmf-rb-right-' + idx;
-          var rl = el('label', 'dmf-rb-label', '오른쪽 리본 (경조사어)');
+          var rl = el('label', 'dmf-rb-label', kind === 'geunjo' ? '오른쪽 리본 (조의 문구)' : kind === 'chukha' ? '오른쪽 리본 (축하 문구)' : '오른쪽 리본 (문구)');
           rl.setAttribute('for', right.id);
           box.insertBefore(rl, right);
-          right.setAttribute('placeholder', kind ? '직접 쓰시거나 아래 문구를 눌러 주세요' : '경조사어를 써 주세요');
+          right.setAttribute('placeholder', kind ? '직접 쓰시거나 아래 문구를 눌러 주세요' : '리본 문구를 써 주세요');
 
           if (kind && CHIPS[kind]) {
             var chips = el('div', 'dmf-chips');
@@ -1193,7 +1193,7 @@
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
     '<div class="dw-fm-item"><img loading="lazy" src="' + orig('C203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
-    '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">결혼을 축하드립니다</div>' +
+    '<div class="dw-fm-lab">오른쪽 리본 (축하 문구)</div><div class="dw-fm-in dw-filled">결혼을 축하드립니다</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips"><span class="dw-on">결혼을 축하드립니다</span><span>祝 結婚</span><span>祝 華婚</span><span>祝 開業</span><span>祝 發展</span><span>祝 昇進</span></div>' +
     '<div class="dw-fm-lab">왼쪽 리본 (보내는 분)</div><div class="dw-fm-in">○○주식회사 임직원 일동</div>' +
@@ -1241,7 +1241,7 @@
   '<h2 class="dw-t">결혼식 화환,<br>알고 주문하세요!</h2>' +
   '<div class="dw-faq">' +
     '<div class="dw-fq"><h4><i>Q</i>웨딩홀에 3단 화환이 들어가나요? 배송비는요?</h4><p>일부 예식장은 3단 화환을 받지 않습니다. 해당되면 발주 전에 연락드려 쌀화환 등으로 바꿀지 여쭙니다. 기본 배송비는 무료이며, 일부 도서산간 지역만 추가됩니다. 추가 금액은 주소로 확인해 주문 확인 때 안내드립니다.</p></div>' +
-    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 경조사어(예: 결혼을 축하드립니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
+    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 축하 문구(예: 결혼을 축하드립니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>주문한 뒤에는 어디로 연락하나요?</h4><p>주문하시면 접수 안내가 카카오톡 채팅방으로 갑니다. 그 방에 바로 적어 주시면 됩니다. 채팅은 매일 오전 8시~오후 7시입니다. <a href="' + KAKAO_HOME + '">카카오톡 채널 열기</a></p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>결제와 증빙은 어떻게 하나요?</h4><p>신용카드와 무통장 입금으로 결제할 수 있습니다. 무통장 입금은 입금 확인 후 제작합니다. 카드 결제는 카드 영수증, 무통장 입금은 세금계산서를 발행해 드립니다.</p></div>' +
   '</div>' +
@@ -1539,7 +1539,7 @@
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
     '<div class="dw-fm-item"><img loading="lazy" src="' + orig('B203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
-    '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">삼가 고인의 명복을 빕니다</div>' +
+    '<div class="dw-fm-lab">오른쪽 리본 (조의 문구)</div><div class="dw-fm-in dw-filled">삼가 고인의 명복을 빕니다</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips"><span class="dw-on">삼가 고인의 명복을 빕니다</span><span>삼가 故人의 冥福을 빕니다</span><span>깊은 애도를 표합니다</span><span>삼가 조의를 표합니다</span><span>謹弔</span></div>' +
     '<div class="dw-fm-lab">왼쪽 리본 (보내는 분)</div><div class="dw-fm-in">○○주식회사 임직원 일동</div>' +
@@ -1589,7 +1589,7 @@
     '<div class="dw-fq"><h4><i>Q</i>오늘 안에 도착하나요?</h4><p>저녁 7시까지 접수하시면 접수 후 3시간 내 빈소로 보내 드립니다. 휴일과 일부 외곽 지역은 더 걸릴 수 있습니다. 저녁 7시 이후 접수는 다음 날 오전 중(주말·공휴일은 오후 1시 전후) 배송합니다.</p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>받는 곳은 어떻게 적나요? 호실을 몰라요</h4><p>장례식장 이름과 빈소 호실(층), 고인·상주 이름을 적어 주세요. 호실을 모르시면 전화로 함께 확인합니다.</p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>장례식장에 3단 화환이 들어가나요? 배송비는요?</h4><p>일부 장례식장은 3단 화환을 받지 않습니다. 해당되면 발주 전에 연락드려 쌀화환 등으로 바꿀지 여쭙니다. 기본 배송비는 무료이며, 일부 도서산간 지역만 추가됩니다. 추가 금액은 주소로 확인해 주문 확인 때 안내드립니다.</p></div>' +
-    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 경조사어(예: 삼가 고인의 명복을 빕니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
+    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 조의 문구(예: 삼가 고인의 명복을 빕니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>주문한 뒤에는 어디로 연락하나요?</h4><p>주문하시면 접수 안내가 카카오톡 채팅방으로 갑니다. 그 방에 바로 적어 주시면 됩니다. 채팅은 매일 오전 8시~오후 7시입니다. <a href="' + KAKAO_HOME + '">카카오톡 채널 열기</a></p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>결제와 증빙은 어떻게 하나요?</h4><p>신용카드와 무통장 입금으로 결제할 수 있습니다. 무통장 입금은 입금 확인 후 제작합니다. 카드 결제는 카드 영수증, 무통장 입금은 세금계산서를 발행해 드립니다.</p></div>' +
   '</div>' +
@@ -1938,7 +1938,7 @@
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
     '<div class="dw-fm-item"><img loading="lazy" src="' + pic('C203') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
-    '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">' + C.chip + '</div>' +
+    '<div class="dw-fm-lab">오른쪽 리본 (축하 문구)</div><div class="dw-fm-in dw-filled">' + C.chip + '</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips">' + chips() + '</div>' +
     '<div class="dw-fm-lab">왼쪽 리본 (보내는 분)</div><div class="dw-fm-in">' + C.left + '</div>' +

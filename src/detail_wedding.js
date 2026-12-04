@@ -186,7 +186,7 @@
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
     '<div class="dw-fm-item"><img loading="lazy" src="' + orig('C203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
-    '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">결혼을 축하드립니다</div>' +
+    '<div class="dw-fm-lab">오른쪽 리본 (축하 문구)</div><div class="dw-fm-in dw-filled">결혼을 축하드립니다</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips"><span class="dw-on">결혼을 축하드립니다</span><span>祝 結婚</span><span>祝 華婚</span><span>祝 開業</span><span>祝 發展</span><span>祝 昇進</span></div>' +
     '<div class="dw-fm-lab">왼쪽 리본 (보내는 분)</div><div class="dw-fm-in">○○주식회사 임직원 일동</div>' +
@@ -234,7 +234,7 @@
   '<h2 class="dw-t">결혼식 화환,<br>알고 주문하세요!</h2>' +
   '<div class="dw-faq">' +
     '<div class="dw-fq"><h4><i>Q</i>웨딩홀에 3단 화환이 들어가나요? 배송비는요?</h4><p>일부 예식장은 3단 화환을 받지 않습니다. 해당되면 발주 전에 연락드려 쌀화환 등으로 바꿀지 여쭙니다. 기본 배송비는 무료이며, 일부 도서산간 지역만 추가됩니다. 추가 금액은 주소로 확인해 주문 확인 때 안내드립니다.</p></div>' +
-    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 경조사어(예: 결혼을 축하드립니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
+    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 축하 문구(예: 결혼을 축하드립니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>주문한 뒤에는 어디로 연락하나요?</h4><p>주문하시면 접수 안내가 카카오톡 채팅방으로 갑니다. 그 방에 바로 적어 주시면 됩니다. 채팅은 매일 오전 8시~오후 7시입니다. <a href="' + KAKAO_HOME + '">카카오톡 채널 열기</a></p></div>' +
     '<div class="dw-fq"><h4><i>Q</i>결제와 증빙은 어떻게 하나요?</h4><p>신용카드와 무통장 입금으로 결제할 수 있습니다. 무통장 입금은 입금 확인 후 제작합니다. 카드 결제는 카드 영수증, 무통장 입금은 세금계산서를 발행해 드립니다.</p></div>' +
   '</div>' +
