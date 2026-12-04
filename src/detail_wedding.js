@@ -124,7 +124,7 @@
 /* 1. 첫 화면 */
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">결혼식 축하화환,</p>' +
-  '<h2 class="dw-t">몇천 원 아끼고<br>갔는지도 모르는 화환보다,<br><span class="dw-box">도착 사진까지 확인</span>하는 화환</h2>' +
+  '<h2 class="dw-t">몇천 원 아끼다 깜깜무소식 대신,<br><span class="dw-box">도착 사진까지 확인</span>하세요</h2>' +
   '<p class="dw-body"><b>예식 30분~1시간 전</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다</p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
