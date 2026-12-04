@@ -16,6 +16,7 @@
 | `src/early.css` | 깜빡임 방지(불러오기 코드가 붙이는 표시와 짝) |
 | `src/detail_wedding.js` / `.css` | 결혼식 화환 상세 블록 — `item.php?it_id=C200·C203·C204&need=wedding` 에서만 표시 |
 | `src/detail_base.css` · `detail_fonts.css` | 상세 블록 공통 레이아웃(결혼식·근조 같음)·글꼴. 빌드 때 `#dmf-need` 를 `#dmf-wedding`·`#dmf-funeral` 두 벌로 넣음. 니즈별 `detail_*.css` 는 **색 토큰만** |
+| `src/detail_chukha.js` | 개업·행사 상세 블록 — `item.php?it_id=C200·C203·C204&need=opening` / `need=event`. 결혼식과 디자인·색 같음(글만 다름), 사진은 `img/detail_wedding/` 재사용 |
 | `src/detail_funeral.js` / `.css` | 근조화환 상세 블록 — `item.php?it_id=B200·B203·B205&need=funeral` 에서만 표시(B204 흰 국화는 제외) |
 | `img/detail_funeral/` | 근조 블록 상품 사진 3장 + 시계 이모지(Fluent 3D, MIT). 나머지 이모지는 `img/detail_wedding/emoji/` 를 같이 씀 |
 | `img/detail_wedding/` | 결혼식 블록 이미지(상품 사진, Fluent 3D 이모지 — MIT, `emoji/LICENSE.txt`) |
