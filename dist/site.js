@@ -1,0 +1,1376 @@
+/* 다모아플라워 사이트 보정 묶음 v1.0.0 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+(function () {
+  var cs = document.currentScript;
+  if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
+  window.__DMF_SITE_VER = 'v1.0.0';
+  var blocks = [];
+  function add(name, fn) { blocks.push([name, fn]); }
+
+  /* ===== src/login_fix.js ===== */
+  add('login_fix', function () {
+/* 다모아플라워 주문 로그인 화면 개선 (v5e, 2026-12-02 카카오·네이버 위·쿠폰 표시·비회원 아래, 가입완료 쿠폰 카드, 가입 뒤 사던 상품 주문서로)
+ * 설치 위치: 관리자 > 기본환경설정 > 추가 script, css (모든 페이지 <head>)
+ * 하는 일
+ *  1) /bbs/login.php 이 주문서(orderform)·장바구니(cart.php)로 가는 길일 때만:
+ *     '카카오로 로그인'(테두리 위 '회원가입 시 5,000원 할인쿠폰' 표시) → '네이버로 로그인'(같은 크기, 표시 없음)
+ *     → '회원가입 없이 주문'(동의 한 줄 + 비회원으로 주문하기) → 아이디 로그인 순서로 정리.
+ *     개인정보 전문은 '보기'로 접어 둠. 일반 로그인 화면(주문 아님)은 그대로.
+ *  2) 그 화면에서 소셜 로그인을 누르면 30분 동안 "주문 중" 표시를 남김. 주문서에 도착하면 표시를 지움.
+ *  3) 상품 페이지를 보면 마지막 상품 주소(상품 번호만)를 하루 동안 기억함(가입완료 화면의 '돌아가기'용).
+ *  4) 가입완료 화면(/bbs/register_result.php 또는 #reg_result): 모든 신규 가입자에게 내용 맨 위에 쿠폰 카드.
+ *     같은 사이트의 쿠폰 내역(/shop/coupon.php)을 읽어 '신규 회원가입 축하 쿠폰'의 사용기한을 보여 줌.
+ *     읽지 못하면 날짜 없이 보여 주고, 쿠폰 내역이 분명히 비어 있으면 쿠폰 카드는 보이지 않음.
+ *     버튼: 주문 중 표시가 있으면 '주문 계속하기', 없으면 보던 상품 또는 첫 화면. 자동 이동은 하지 않음.
+ *  5) v5d: '주문 계속하기'는 소셜 버튼을 누를 때 저장한 원래 주문서 주소(예: orderform.php?sw_direct=1)로 감.
+ *     주문서 주소면 먼저 같은 사이트에서 읽어 보고(최대 3초) 실제 주문서가 열리면 그리로,
+ *     장바구니로 돌려보내지는 등 주문서가 아니면 사던 상품 페이지(?dmf_autobuy=1)로 보냄.
+ *  6) v5d: 상품 페이지에 dmf_autobuy=1 이 붙어 있고 로그인한 회원이면, 주소에서 그 표시를 지우고
+ *     원래 '바로구매' 버튼을 딱 한 번 누름(같은 탭에서 한 번만, 비회원은 아무것도 안 함).
+ * 구조가 예상과 다르면 아무것도 하지 않는다(페이지를 깨뜨리지 않음). 두 번 실행되어도 한 번만 적용.
+ */
+(function () {
+  'use strict';
+  try {
+    if (window.__dmfLoginFixV5d) return; // 두 번 실행 방지
+    window.__dmfLoginFixV5d = true;
+    var FLAG_KEY = 'dmf_order_return_v1';
+    var TTL_MS = 30 * 60 * 1000;
+    var RETURN_TO = '/shop/orderform.php';
+    var ITEM_KEY = 'dmf_last_item_v1';
+    var ITEM_TTL_MS = 24 * 60 * 60 * 1000;
+    var COUPON_NAME = '신규 회원가입 축하 쿠폰'; // F22
+    var COUPON_URL = '/shop/coupon.php';
+    var TOKEN_KEY = 'dmf_autobuy_tok_v1'; // localStorage, 자동 바로구매 1회용 표(10분)
+    var AUTOBUY_KEY = 'dmf_autobuy_once_v1'; // sessionStorage, 같은 탭에서 한 번만
+    var CHECK_MS = 3000;
+    // __DMF_PREVIEW_PATH 는 로컬 미리보기 파일 전용(실제 사이트에는 없음)
+    var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
+
+    var CSS = [
+      '#mb_login.dmf-co-active{padding:20px 16px 24px;margin-top:8px}',
+      '.dmf-co{display:block}',
+      /* 비회원 묶음: 테두리·제목 없음 */
+      '.dmf-co #mb_login_notmb.dmf-guest{padding:0;margin:0;border:0;background:none;box-shadow:none}',
+      /* 동의 한 줄 */
+      '.dmf-co .dmf-agree{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:6px 4px;border:1px solid transparent;border-radius:8px;text-align:left}',
+      '.dmf-co .dmf-agree.dmf-agree-invalid{border-color:#d93025;background:#fdecea}',
+      '.dmf-co .dmf-agree-label{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:36px;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+      '.dmf-co .dmf-agree input.dmf-agree-box{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--main-color,#e07a5f);-webkit-appearance:checkbox;appearance:auto;position:static;opacity:1;display:inline-block}',
+      '.dmf-co .dmf-agree-text{font-size:14px;color:#333;line-height:1.4}',
+      '.dmf-co .dmf-agree.dmf-agree-invalid .dmf-agree-text{color:#d93025}',
+      '.dmf-co .dmf-privacy-toggle{flex:0 0 auto;margin:0;padding:8px 4px;border:0;background:none;color:#888;font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}',
+      '.dmf-co #mb_login_notmb p.dmf-agree-error{background:none;margin:2px 4px 0;padding:0;color:#d93025;font-size:13px;text-align:left;line-height:1.4}',
+      '.dmf-co #mb_login_notmb p.dmf-agree-error:empty{display:none}',
+      '.dmf-co #guest_privacy.dmf-privacy{height:auto;margin:6px 0 0}',
+      '.dmf-co #guest_privacy.dmf-privacy .guest_privacy_inner{height:160px;margin:12px;padding-right:8px}',
+      '.dmf-co #guest_privacy.dmf-privacy.dmf-collapsed{display:none}',
+      /* 두 버튼: 모양·크기·글꼴 완전히 같게 */
+      '#mb_login .dmf-co .dmf-btn{box-sizing:border-box !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:8px;width:100% !important;height:52px !important;margin:0 !important;padding:0 16px !important;border:0 !important;border-radius:30px !important;font-family:inherit !important;font-size:16px !important;font-weight:700 !important;line-height:1 !important;color:#fff !important;text-decoration:none !important;cursor:pointer;background-image:none !important;-webkit-appearance:none;appearance:none}',
+      '#mb_login .dmf-co .dmf-btn:active{opacity:.85}',
+      '#mb_login .dmf-co .dmf-guest-btn{margin-top:8px !important;background-color:var(--main-color,#e07a5f) !important}',
+      '#mb_login .dmf-co .dmf-naver-wrap{margin:10px 0 0;padding:0}',
+      '#mb_login .dmf-co a.sns-naver.dmf-naver-btn{background-color:#03C75A !important}',
+      '#mb_login .dmf-co a.sns-naver.dmf-naver-btn > .ico, #mb_login .dmf-co a.sns-naver.dmf-naver-btn > .txt{display:none !important}',
+      '#mb_login .dmf-co .dmf-has-badge{position:relative;margin-top:14px}',
+      '#mb_login .dmf-co .dmf-has-badge:first-child{margin-top:12px}',
+      '.dmf-co .dmf-coupon-badge{position:absolute;top:-11px;right:18px;z-index:1;display:inline-block;padding:3px 10px;border-radius:12px;background:#d93025;color:#fff;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none}',
+      '.dmf-co .dmf-guest-title{margin:22px 0 6px;padding:14px 0 0;border-top:1px solid #eee;font-size:13px;color:#888;text-align:center}',
+      '#mb_login .dmf-co a.sns-kakao.dmf-kakao-btn{background-color:#FEE500 !important;color:rgba(0,0,0,.85) !important}',
+      '#mb_login .dmf-co a.sns-kakao.dmf-kakao-btn > .ico, #mb_login .dmf-co a.sns-kakao.dmf-kakao-btn > .txt{display:none !important}',
+      '.dmf-co .dmf-kakao-logo{display:inline-block;width:20px;height:18px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 18%27><path fill=%27%23000%27 d=%27M10 0C4.48 0 0 3.5 0 7.82c0 2.8 1.88 5.26 4.7 6.64l-.95 3.48c-.08.3.26.55.52.38l4.15-2.74c.52.07 1.05.1 1.58.1 5.52 0 10-3.5 10-7.82S15.52 0 10 0z%27/></svg>")}',
+      '.dmf-co .dmf-naver-logo{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:17px;font-weight:900;line-height:1;color:#fff}',
+      /* 아이디 로그인 */
+      '.dmf-co .dmf-member{margin:22px 0 0;padding:14px 0 0;border-top:1px solid #eee}',
+      '.dmf-co .dmf-member-title{font-size:13px;font-weight:400;margin:0 0 4px;color:#888;text-align:center}'
+    ].join('\n');
+
+    /* 가입완료 쿠폰 카드 — 색은 여기서만 정함 */
+    var CARD_CSS = [
+      '#dmf-reg-card{box-sizing:border-box;max-width:560px;margin:16px auto 20px;padding:0 16px;text-align:left;font-family:inherit}',
+      '#dmf-reg-card .dmf-ticket{position:relative;display:flex;align-items:stretch;border:1.5px dashed #d93025;border-radius:14px;background:#fff7f6;overflow:hidden}',
+      '#dmf-reg-card .dmf-ticket-amt{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 6px;background:#d93025;color:#fff;text-align:center;line-height:1.2}',
+      '#dmf-reg-card .dmf-ticket-amt strong{font-size:22px;font-weight:800;letter-spacing:-.5px;color:#fff}',
+      '#dmf-reg-card .dmf-ticket-amt small{margin-top:4px;font-size:12px;font-weight:700;color:#fff}',
+      '#dmf-reg-card .dmf-ticket-body{flex:1 1 auto;min-width:0;padding:12px 14px}',
+      '#dmf-reg-card .dmf-ticket-title{margin:0 0 4px;font-size:16px;font-weight:800;line-height:1.35;color:#191919;word-break:keep-all}',
+      '#dmf-reg-card .dmf-ticket-meta{margin:0;font-size:12.5px;line-height:1.5;color:#555;word-break:keep-all}',
+      '#dmf-reg-card .dmf-ticket-hint{margin:10px 2px 0;font-size:14px;line-height:1.45;color:#191919;font-weight:600;word-break:keep-all}',
+      '#dmf-reg-card .dmf-ticket-hint b{color:#d93025}',
+      '#dmf-reg-card .dmf-plain{margin:0 0 4px;padding:12px 14px;border:1px solid #eee;border-radius:12px;background:#fff;font-size:15px;font-weight:600;line-height:1.45;color:#191919}',
+      '#dmf-reg-card .dmf-reg-btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:52px;margin:12px 0 0;padding:0 16px;border-radius:30px;background:var(--main-color,#e07a5f);color:#fff !important;font-size:16px;font-weight:700;line-height:1;text-decoration:none !important}'
+    ].join('\n');
+
+    function store(op, val) {
+      try {
+        if (op === 'get') {
+          var raw = window.localStorage.getItem(FLAG_KEY);
+          if (!raw) return null;
+          var o = JSON.parse(raw);
+          if (!o || typeof o.ts !== 'number' || Date.now() - o.ts > TTL_MS) {
+            window.localStorage.removeItem(FLAG_KEY);
+            return null;
+          }
+          return o;
+        }
+        if (op === 'set') window.localStorage.setItem(FLAG_KEY, JSON.stringify(val));
+        if (op === 'del') window.localStorage.removeItem(FLAG_KEY);
+      } catch (e) { /* 저장소 막힘: 조용히 무시 */ }
+      return null;
+    }
+
+    function safeDecode(s) {
+      s = String(s || '');
+      for (var i = 0; i < 2; i++) { try { s = decodeURIComponent(s); } catch (e) { break; } }
+      return s;
+    }
+    function isOrderTarget(u) { return /orderform\.php|\/shop\/cart\.php/i.test(safeDecode(u)); }
+    function getParam(name) {
+      var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search || '');
+      return m ? m[1] : '';
+    }
+    function onReady(fn) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+      else fn();
+    }
+    function addStyle(id, css) {
+      if (document.getElementById(id)) return;
+      var st = document.createElement('style');
+      st.id = id;
+      st.appendChild(document.createTextNode(css));
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+
+    /* ---------- 0. 상품 페이지: 마지막 상품 기억(상품 번호만) ---------- */
+    if (path.indexOf('/shop/item.php') !== -1) {
+      var itId = safeDecode(getParam('it_id') || '');
+      if (/^[A-Za-z0-9_-]{1,40}$/.test(itId)) {
+        try { window.localStorage.setItem(ITEM_KEY, JSON.stringify({ url: '/shop/item.php?it_id=' + itId, ts: Date.now() })); } catch (e) { /* 무시 */ }
+      }
+      if (getParam('dmf_autobuy')) autoBuy(itId, getParam('dmf_autobuy'));
+      return;
+    }
+
+    /* ---------- A. 주문서 도착: 표시 지움 ---------- */
+    if (path.indexOf('/shop/orderform.php') !== -1) {
+      store('del');
+      return;
+    }
+
+    /* ---------- B. 로그인 화면(주문 경로) ---------- */
+    var isLogin = path.indexOf('/bbs/login.php') !== -1 && !getParam('provider');
+    var urlParam = getParam('url');
+    if (isLogin && (isOrderTarget(urlParam) || !urlParam)) {
+      // 주소에 주문서가 보이면 깜빡임 방지로 바꾸는 동안만 잠깐 숨김(최대 1.5초 안전장치).
+      // 주소에 url 이 없으면 숨기지 않고, 화면 안 hidden url 값으로만 판단한다.
+      var root = document.documentElement;
+      var unhide = function () { root.className = root.className.replace(/\s*dmf-co-pending/g, ''); };
+      if (urlParam) {
+        root.className += ' dmf-co-pending';
+        addStyle('dmf-co-pending-style', 'html.dmf-co-pending #mb_login{visibility:hidden}');
+        setTimeout(unhide, 1500);
+      }
+      onReady(function () {
+        try { buildCheckout(); } catch (e) { /* 실패 시 원래 화면 그대로 */ }
+        unhide();
+      });
+      return;
+    }
+
+    /* ---------- C. 가입완료 화면: 쿠폰 카드 ---------- */
+    onReady(function () {
+      try {
+        var isResult = path.indexOf('/bbs/register_result.php') !== -1 || !!document.getElementById('reg_result');
+        if (!isResult) return;
+        showRegisterCard();
+      } catch (e) { /* 무시 */ }
+    });
+
+    function buildCheckout() {
+      var wrap = document.getElementById('mb_login');
+      var form = document.forms.flogin || document.getElementById('flogin');
+      var guest = document.getElementById('mb_login_notmb');
+      var agree = document.getElementById('agree');
+      var privacy = document.getElementById('guest_privacy');
+      if (!wrap || !form || !guest || !agree || !privacy) return;
+      if (typeof window.guest_submit !== 'function') return;
+      if (form.parentNode !== wrap || guest.parentNode !== wrap) return;
+      if (!form.url || !isOrderTarget(form.url.value)) return;
+      if (document.getElementById('dmf-co')) return; // 두 번 실행 방지
+      var snsBlock = document.getElementById('sns_login');
+      var naver = form.querySelector('a.sns-naver');
+      var kakao = form.querySelector('a.sns-kakao') || (snsBlock && snsBlock.querySelector('a.sns-kakao'));
+
+      addStyle('dmf-co-style', CSS);
+
+      function hide(n) { if (n) { n.setAttribute('data-dmf-hidden', '1'); n.style.display = 'none'; } }
+
+      var co = el('div', 'dmf-co');
+      co.id = 'dmf-co';
+
+      /* 1) 비회원: 원래 section 을 옮기고 원래 제목·안내·라벨·버튼은 숨김(삭제 안 함) */
+      guest.className += ' dmf-guest';
+      var oldChildren = Array.prototype.slice.call(guest.children);
+      for (var j = 0; j < oldChildren.length; j++) {
+        var k = oldChildren[j];
+        if (k === privacy || k === agree || k.tagName === 'SCRIPT') continue;
+        hide(k);
+      }
+
+      // 동의 한 줄: [체크칸] [필수] 개인정보 수집·이용 동의 ...... 보기
+      var agreeRow = el('div', 'dmf-agree');
+      var agreeLabel = el('label', 'dmf-agree-label');
+      agreeLabel.setAttribute('for', 'agree');
+      agree.checked = false; // 미리 체크하지 않음
+      agree.className += ' dmf-agree-box';
+      agreeLabel.appendChild(agree);
+      agreeLabel.appendChild(el('span', 'dmf-agree-text', '[필수] 개인정보 수집·이용 동의'));
+      var toggle = el('button', 'dmf-privacy-toggle', '보기');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', 'guest_privacy');
+      agreeRow.appendChild(agreeLabel);
+      agreeRow.appendChild(toggle);
+      privacy.className += ' dmf-privacy dmf-collapsed';
+      toggle.addEventListener('click', function () {
+        var open = /dmf-collapsed/.test(privacy.className);
+        privacy.className = open ? privacy.className.replace(/\s*dmf-collapsed/g, '')
+                                 : privacy.className + ' dmf-collapsed';
+        toggle.textContent = open ? '닫기' : '보기';
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      var err = el('p', 'dmf-agree-error');
+      err.id = 'dmf-agree-error';
+      err.setAttribute('role', 'alert');
+      err.setAttribute('aria-live', 'assertive');
+
+      var btn = el('button', 'dmf-btn dmf-guest-btn', '비회원으로 주문하기');
+      btn.type = 'button';
+      btn.addEventListener('click', function () {
+        if (!agree.checked) {
+          err.textContent = '동의에 체크해 주세요.';
+          agreeRow.className = agreeRow.className.replace(/\s*dmf-agree-invalid/g, '') + ' dmf-agree-invalid';
+          try { agreeRow.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { agreeRow.scrollIntoView(); }
+          try { agree.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+          return;
+        }
+        window.guest_submit(form); // 원래 함수 그대로(주문서로 POST)
+      });
+      agree.addEventListener('change', function () {
+        if (agree.checked) {
+          err.textContent = '';
+          agreeRow.className = agreeRow.className.replace(/\s*dmf-agree-invalid/g, '');
+        }
+      });
+
+      var firstChild = guest.firstChild;
+      guest.insertBefore(agreeRow, firstChild);
+      guest.insertBefore(err, firstChild);
+      guest.insertBefore(privacy, firstChild);
+      guest.insertBefore(btn, firstChild);
+      // 비회원 묶음은 소셜 버튼 아래에 붙임(아래 3) 참고)
+
+      /* 2) 카카오·네이버: 원래 링크(주소 그대로)를 옮겨 같은 버튼 모양으로 (카카오 먼저) */
+      function socialBtn(a, cls, logoCls, logoText, label) {
+        if (!a) return;
+        var w = el('div', 'dmf-naver-wrap');
+        a.className += ' dmf-btn ' + cls;
+        a.setAttribute('aria-label', label);
+        a.removeAttribute('title');
+        var lg = el('span', logoCls, logoText);
+        lg.setAttribute('aria-hidden', 'true');
+        a.appendChild(lg);
+        a.appendChild(el('span', 'dmf-naver-text', label));
+        w.appendChild(a);
+        co.appendChild(w);
+        a.addEventListener('click', function () {
+          store('set', { returnTo: orderPath(form.url && form.url.value), item: lastItemId(), ts: Date.now() });
+        }, true);
+      }
+      // v5c(PM 12-02): 카카오(쿠폰 표시) → 네이버(같은 크기, 표시 없음)
+      socialBtn(kakao, 'dmf-kakao-btn', 'dmf-kakao-logo', '', '카카오로 로그인');
+      socialBtn(naver, 'dmf-naver-btn', 'dmf-naver-logo', 'N', '네이버로 로그인');
+      // 카카오 버튼 테두리 위 쿠폰 표시(신규회원 쿠폰 F22, 소셜 가입도 자동 지급 확인 12-02)
+      if (kakao && kakao.parentNode) {
+        kakao.parentNode.className += ' dmf-has-badge';
+        kakao.parentNode.appendChild(el('span', 'dmf-coupon-badge', '회원가입 시 5,000원 할인쿠폰'));
+      }
+      // 다른 소셜 버튼이 없으면 원래 '소셜계정으로 로그인' 블록은 숨김
+      if ((kakao || naver) && snsBlock) {
+        var leftIcons = snsBlock.querySelectorAll('a.sns-icon');
+        var anyShown = false;
+        for (var q = 0; q < leftIcons.length; q++) if (!leftIcons[q].getAttribute('data-dmf-hidden')) anyShown = true;
+        if (!anyShown) hide(snsBlock);
+      }
+
+      /* 3) 비회원: 소셜 버튼 아래로 */
+      var guestTitle = el('p', 'dmf-guest-title', '회원가입 없이 주문');
+      co.appendChild(guestTitle);
+      co.appendChild(guest);
+
+      /* 3) 아이디 로그인: 기존 form 을 그대로 옮김 */
+      var member = el('section', 'dmf-member');
+      member.appendChild(el('h2', 'dmf-member-title', '아이디로 로그인'));
+      member.appendChild(form);
+      co.appendChild(member);
+
+      hide(wrap.querySelector('h1'));
+      wrap.insertBefore(co, wrap.firstChild);
+      wrap.className += ' dmf-co-active';
+    }
+
+    /* 쿠폰 내역 HTML 읽기 → { state: 'found'|'none'|'unknown', expiry: 'YYYY-MM-DD'|'' }
+       [추정] YoungCart 쿠폰 내역: PC는 표(쿠폰명/적용대상/할인금액/사용기한), 휴대폰은 목록(li). 둘 다 글자로 찾는다. */
+    function parseCoupons(html) {
+      var out = { state: 'unknown', expiry: '' };
+      if (!html || typeof html !== 'string') return out;
+      if (/회원만\s*조회/.test(html) || /name=["']?flogin/.test(html)) return out; // 로그인 안 됨 → 모름
+      var doc = null;
+      try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch (e) { doc = null; }
+      if (!doc || !doc.body) return out;
+      var junk = doc.querySelectorAll('script, style, noscript, template');
+      for (var j = 0; j < junk.length; j++) if (junk[j].parentNode) junk[j].parentNode.removeChild(junk[j]);
+      var rows = doc.querySelectorAll('tr, li');
+      var norm = function (t) { return String(t || '').replace(/\s+/g, ''); };
+      var target = norm(COUPON_NAME);
+      var lastDate = function (t) {
+        var m, last = '', re = /(20\d{2})[-.\/](\d{1,2})[-.\/](\d{1,2})/g;
+        while ((m = re.exec(t))) last = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+        return last;
+      };
+      var pick = function (test) {
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (r.querySelector('tr, li')) continue; // 가장 안쪽 줄만
+          var tx = norm(r.textContent);
+          if (test(tx)) return r;
+        }
+        return null;
+      };
+      var row = pick(function (tx) { return tx.indexOf(target) !== -1; })
+        || pick(function (tx) { return /회원가입/.test(tx) && /5,?000원?/.test(tx); });
+      if (row) { out.state = 'found'; out.expiry = lastDate(row.textContent); return out; }
+      var bodyText = norm(doc.body.textContent);
+      if (/(사용할수있는)?쿠폰(내역)?이없습니다/.test(bodyText) || /자료가없습니다/.test(bodyText)) out.state = 'none';
+      return out;
+    }
+
+    function fetchCoupons(cb) {
+      var done = false;
+      var finish = function (r) { if (done) return; done = true; cb(r); };
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', COUPON_URL, true);
+        xhr.timeout = 3000;
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          if (xhr.status !== 200 || /login\.php/.test(xhr.responseURL || '')) return finish({ state: 'unknown', expiry: '' });
+          var r;
+          try { r = parseCoupons(xhr.responseText); } catch (e) { r = { state: 'unknown', expiry: '' }; }
+          finish(r);
+        };
+        xhr.ontimeout = function () { finish({ state: 'unknown', expiry: '' }); };
+        xhr.onerror = function () { finish({ state: 'unknown', expiry: '' }); };
+        xhr.send(null);
+      } catch (e) { finish({ state: 'unknown', expiry: '' }); }
+      setTimeout(function () { finish({ state: 'unknown', expiry: '' }); }, 3500);
+    }
+
+    function lastItem() {
+      try {
+        var raw = window.localStorage.getItem(ITEM_KEY);
+        if (!raw) return '';
+        var o = JSON.parse(raw);
+        if (!o || typeof o.ts !== 'number' || Date.now() - o.ts > ITEM_TTL_MS) return '';
+        return (typeof o.url === 'string' && /^\/shop\/item\.php\?it_id=[A-Za-z0-9_-]{1,40}$/.test(o.url)) ? o.url : '';
+      } catch (e) { return ''; }
+    }
+
+    /* 주문서·장바구니 주소만 받아 같은 사이트 '경로+물음표 뒤'로 맞춤. 아니면 기본 주문서 */
+    function orderPath(v) {
+      try {
+        v = safeDecode(v);
+        if (!v) return RETURN_TO;
+        var a = document.createElement('a');
+        a.href = v;
+        if (a.hostname && a.hostname !== location.hostname) return RETURN_TO;
+        var p = (a.pathname.charAt(0) === '/' ? a.pathname : '/' + a.pathname) + (a.search || '');
+        return /^\/shop\/(orderform|cart)\.php/.test(p) ? p : RETURN_TO;
+      } catch (e) { return RETURN_TO; }
+    }
+    function lastItemId() {
+      var u = lastItem();
+      var m = /it_id=([A-Za-z0-9_-]{1,40})$/.exec(u);
+      return m ? m[1] : '';
+    }
+
+    /* '주문 계속하기': 주문서를 먼저 읽어 보고(최대 3초) 진짜 주문서면 그리로, 아니면 사던 상품(자동 바로구매) */
+    function continueOrder(btn, to, itemId) {
+      if (btn.getAttribute('data-dmf-busy')) return;
+      btn.setAttribute('data-dmf-busy', '1');
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = '주문서를 여는 중입니다…';
+      btn.style.opacity = '.7';
+      var done = false;
+      var leave = function (ok) {
+        if (done) return; done = true;
+        store('del');
+        var dest = ok ? to : (itemId ? '/shop/item.php?it_id=' + itemId + '&dmf_autobuy=' + makeBuyToken(itemId) : to);
+        btn.setAttribute('data-dmf-dest', dest);
+        if (window.__DMF_NO_NAV) return; // 로컬 시험 전용(실제 사이트에는 없음)
+        location.href = dest;
+      };
+      setTimeout(function () { leave(false); }, CHECK_MS);
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', to, true);
+        xhr.timeout = CHECK_MS;
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          var finalUrl = xhr.responseURL || '';
+          var body = xhr.responseText || '';
+          var ok = xhr.status === 200
+            && /\/shop\/orderform\.php/.test(finalUrl) && !/cart\.php|login\.php/.test(finalUrl.replace(/\?.*$/, ''))
+            && /name=["']?forderform|id=["']?forderform/.test(body)
+            && !/장바구니가\s*비어|장바구니에\s*담긴\s*상품이\s*없/.test(body);
+          leave(ok);
+        };
+        xhr.ontimeout = function () { leave(false); };
+        xhr.onerror = function () { leave(false); };
+        xhr.send(null);
+      } catch (e) { leave(false); }
+    }
+
+    /* 자동 바로구매 1회용 표(보안: 외부 링크의 ?dmf_autobuy= 로는 누르지 않음, 이 스크립트가 만든 표만 10분 안에 1번) */
+    function makeBuyToken(itemId) {
+      var t = '';
+      try {
+        var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+        for (var i = 0; i < a.length; i++) t += ('0' + a[i].toString(16)).slice(-2);
+      } catch (e) { t = String(Math.random()).slice(2) + String(Date.now()); }
+      try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ t: t, it: itemId, ts: Date.now() })); } catch (e) { /* 무시 */ }
+      return t;
+    }
+    function takeBuyToken(t, itId) {
+      try {
+        var raw = localStorage.getItem(TOKEN_KEY);
+        localStorage.removeItem(TOKEN_KEY); // 한 번 보면 바로 지움
+        if (!raw || !t) return false;
+        var o = JSON.parse(raw);
+        return !!o && o.t === t && o.it === itId && typeof o.ts === 'number' && (Date.now() - o.ts) < 10 * 60 * 1000;
+      } catch (e) { return false; }
+    }
+
+    /* 상품 페이지 자동 바로구매(회원만, 이 스크립트가 만든 1회용 표가 맞을 때만, 같은 탭 한 번만) */
+    function autoBuy(itId, tok) {
+      var allowed = takeBuyToken(tok, itId);
+      try {
+        var clean = location.pathname + (location.search || '').replace(/([?&])dmf_autobuy=[^&#]*(&|$)/, function (m, a, b) { return b ? a : ''; }).replace(/[?&]$/, '') + (location.hash || '');
+        if (window.history && history.replaceState) history.replaceState(history.state, '', clean);
+      } catch (e) { /* 무시 */ }
+      onReady(function () {
+        setTimeout(function () {
+          try {
+            if (!allowed) return; // 표가 없거나 다르면(외부 링크 등) 아무것도 안 함
+            if (!(typeof window.g5_is_member !== 'undefined' && window.g5_is_member)) return; // 비회원은 아무것도 안 함
+            var ss = window.sessionStorage;
+            if (!ss) return;
+            var prev = ss.getItem(AUTOBUY_KEY);
+            if (prev) return; // 이미 한 번 함(되풀이 방지)
+            ss.setItem(AUTOBUY_KEY, JSON.stringify({ it: itId, ts: Date.now() }));
+            var f = document.forms.fitem;
+            var b = f && f.querySelector('#sit_ov_btn .sit_btn_buy, button.sit_btn_buy');
+            if (!b || b.disabled) return;
+            b.click(); // 원래 바로구매 그대로(옵션 검사 포함)
+          } catch (e) { /* 무시 */ }
+        }, 300);
+      });
+    }
+
+    function showRegisterCard() {
+      if (document.getElementById('dmf-reg-card')) return;
+      var flag = store('get');
+      fetchCoupons(function (cp) {
+        try {
+          if (document.getElementById('dmf-reg-card')) return;
+          var hasCoupon = cp.state !== 'none'; // 분명히 비어 있을 때만 쿠폰 카드를 빼고
+          if (!hasCoupon && !flag) return;      // 주문 중도 아니면 아무것도 안 보임
+          addStyle('dmf-reg-card-style', CARD_CSS);
+          var box = el('section', '');
+          box.id = 'dmf-reg-card';
+          box.setAttribute('aria-label', hasCoupon ? '쿠폰 지급 안내' : '주문 계속 안내');
+          if (hasCoupon) {
+            var t = el('div', 'dmf-ticket');
+            var amt = el('div', 'dmf-ticket-amt');
+            amt.appendChild(el('strong', '', '5,000원'));
+            amt.appendChild(el('small', '', '할인쿠폰'));
+            var body = el('div', 'dmf-ticket-body');
+            body.appendChild(el('p', 'dmf-ticket-title', '5,000원 할인쿠폰이 지급되었습니다'));
+            var meta = COUPON_NAME + ' · 최소 주문금액 없음' + (cp.state === 'found' && cp.expiry ? ' · 사용기한 ~' + cp.expiry : '');
+            var mp = el('p', 'dmf-ticket-meta', meta);
+            mp.setAttribute('data-dmf-coupon', cp.state + (cp.expiry ? ':' + cp.expiry : ''));
+            body.appendChild(mp);
+            t.appendChild(amt);
+            t.appendChild(body);
+            box.appendChild(t);
+            var hint = el('p', 'dmf-ticket-hint');
+            hint.appendChild(document.createTextNode('결제 화면에서 '));
+            hint.appendChild(el('b', '', "'쿠폰적용'"));
+            hint.appendChild(document.createTextNode('을 눌러 주세요.'));
+            box.appendChild(hint);
+          } else {
+            box.appendChild(el('p', 'dmf-plain', '가입이 완료되었습니다. 이어서 주문을 계속해 주세요.'));
+          }
+          var to, label;
+          if (flag) {
+            to = orderPath(flag.returnTo);
+            label = '주문 계속하기';
+          } else if (lastItem()) {
+            to = lastItem(); label = '보던 상품으로 돌아가기';
+          } else {
+            to = '/'; label = '쇼핑 계속하기';
+          }
+          var go = el('a', 'dmf-reg-btn', label);
+          go.href = to;
+          if (flag) {
+            var itemId = (typeof flag.item === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(flag.item)) ? flag.item : lastItemId();
+            go.addEventListener('click', function (ev) {
+              if (/^\/shop\/orderform\.php/.test(to)) {
+                if (ev && ev.preventDefault) ev.preventDefault();
+                continueOrder(go, to, itemId);
+              } else {
+                store('del');
+              }
+            });
+          }
+          box.appendChild(go);
+          var host = document.getElementById('reg_result');
+          if (host) host.insertBefore(box, host.firstChild);
+          else {
+            var c = document.getElementById('container') || document.getElementById('wrapper') || document.body;
+            c.insertBefore(box, c.firstChild);
+          }
+        } catch (e) { /* 무시 */ }
+      });
+    }
+
+  } catch (e) { /* 어떤 경우에도 페이지를 깨뜨리지 않음 */ }
+})();
+
+  });
+
+  /* ===== src/coupon_notice.js ===== */
+  add('coupon_notice', function () {
+/* 다모아플라워 상품 페이지 쿠폰 안내 (v5d, 2026-12-02, PM 지시 — 상품 페이지 표시는 카카오 노랑, v5c와 같음)
+ * 설치 위치: 관리자 > 기본환경설정 > 추가 script, css (모든 페이지 <head>)
+ * 하는 일: /shop/item.php 에서 로그인 안 한 손님에게만
+ *   1) 상품 사진 위(사이트 머리 바로 아래)에 얇은 띠 한 줄: [쿠폰] 카카오로 가입하면 5,000원 할인쿠폰 바로 지급
+ *      (예전 '가격 아래 한 줄'은 없앰 — 안내는 하나만)
+ *   2) 원래 '바로구매' 버튼 테두리 위에 작은 꼬리표: 카카오 가입 시 5,000원 할인
+ *      (버튼이 하는 일·누르는 자리는 그대로. 꼬리표는 눌러지지 않음. 휴대폰에서 버튼이 좁으면 꼬리표가 왼쪽 버튼 테두리 위까지 살짝 걸침)
+ *   ※ 화면 아래 고정 바로구매 바의 꼬리표는 'UX 2차' 스크립트가 바를 만들 때 같이 붙임.
+ *   근거: 신규회원 쿠폰 F22(5,000원·최소 주문 없음·30일), 소셜(네이버) 가입 회원 자동 지급 기록 12-02 확인.
+ *         카카오 가입도 같은 경로로 지급된다고 봄 [추정].
+ * 회원(g5_is_member 값 있음)에게는 아무것도 보이지 않음. 두 번 실행되어도 한 번만 적용.
+ * 지우는 법: 추가 script 에서 '[다모아] 상품 쿠폰 안내 시작'~'끝' 줄까지 지우면 원래대로.
+ */
+(function () {
+  'use strict';
+  try {
+    if (window.__dmfCouponNoticeV5) return;
+    window.__dmfCouponNoticeV5 = true;
+    var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
+    if (path.indexOf('/shop/item.php') === -1) return;
+
+    var CSS = [
+      '#dmf-coupon-top{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;padding:8px 16px;background:#FFF7B8;border-bottom:1px solid #F2DF5C;color:#191919;font-size:14px;font-weight:700;line-height:1.35;letter-spacing:-.2px;text-align:center;word-break:keep-all}',
+      '#dmf-coupon-top .dmf-cp-tag{flex:0 0 auto;padding:2px 8px;border-radius:10px;background:#FEE500;color:#191919;border:1px solid #191919;font-size:12px;font-weight:700;line-height:1.4}',
+      '#sit_ov_btn .sit_btn_buy.dmf-has-tail{position:relative;overflow:visible}',
+      '.dmf-buy-tail{position:absolute;top:-11px;right:-2px;z-index:2;display:inline-block;max-width:none;padding:2px 8px;border-radius:10px;background:#FEE500;color:#191919 !important;box-shadow:0 1px 3px rgba(0,0,0,.18);font-size:11px;font-weight:700;line-height:1.4;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none;text-indent:0}'
+    ].join('\n');
+
+    function isMember() { return typeof window.g5_is_member !== 'undefined' && !!window.g5_is_member; }
+    function addStyle() {
+      if (document.getElementById('dmf-coupon-style')) return;
+      var st = document.createElement('style');
+      st.id = 'dmf-coupon-style';
+      st.appendChild(document.createTextNode(CSS));
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function span(cls, text) { var n = document.createElement('span'); n.className = cls; n.textContent = text; return n; }
+
+    function topStrip() {
+      if (document.getElementById('dmf-coupon-top')) return;
+      var anchor = document.getElementById('sit') || document.getElementById('sit_ov_from');
+      if (!anchor || !anchor.parentNode) return;
+      var bar = document.createElement('div');
+      bar.id = 'dmf-coupon-top';
+      bar.setAttribute('role', 'note');
+      bar.appendChild(span('dmf-cp-tag', '쿠폰'));
+      bar.appendChild(span('dmf-cp-text', '카카오로 가입하면 5,000원 할인쿠폰 바로 지급'));
+      anchor.parentNode.insertBefore(bar, anchor);
+    }
+
+    function buyTail() {
+      var form = document.forms.fitem;
+      var btn = form && form.querySelector('#sit_ov_btn .sit_btn_buy, button.sit_btn_buy');
+      if (!btn || btn.querySelector('.dmf-buy-tail')) return;
+      btn.className += ' dmf-has-tail';
+      var t = span('dmf-buy-tail', '카카오 가입 시 5,000원 할인');
+      t.setAttribute('aria-hidden', 'true'); // 버튼 이름은 '바로구매' 그대로(읽기 프로그램용)
+      btn.appendChild(t);
+    }
+
+    function run() {
+      try {
+        if (isMember()) return; // 회원에게는 안 보임
+        // 예전 판(가격 아래 한 줄)이 남아 있으면 지움 — 안내는 하나만
+        var old = document.getElementById('dmf-coupon-line');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        addStyle();
+        try { topStrip(); } catch (e) { /* 이 부분만 건너뜀 */ }
+        try { buyTail(); } catch (e) { /* 이 부분만 건너뜀 */ }
+      } catch (e) { /* 무시 */ }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  } catch (e) { /* 페이지를 깨뜨리지 않음 */ }
+})();
+
+  });
+
+  /* ===== src/ux_round2.js ===== */
+  add('ux_round2', function () {
+/* 다모아플라워 사이트 UI 보정 2차 (v5d, 2026-12-02 — 상품 페이지 꼬리표는 카카오 노랑, v5c와 같음)
+ * 설치 위치: 관리자 > 기본환경설정 > 추가 script, css (모든 페이지 <head>), 기존 블록 아래에 덧붙임
+ * 하는 일
+ *  1) 모든 페이지: 아래쪽 카톡 채팅 말풍선(긴 배너)을 접고, 테마에 원래 있는 둥근 카카오 버튼('+' 위)을 보이게 함
+ *     (테마의 X 버튼과 똑같이 .is_closed 만 붙임 — 링크는 원래 것 그대로)
+ *  2) 상품 페이지: 화면 아래 고정 '바로구매' 바(가격 + 버튼). 누르면 원래 바로구매 버튼을 그대로 누름.
+ *     비회원에게는 바의 버튼 위에 '카카오 가입 시 5,000원 할인' 꼬리표(누르는 자리·동작은 그대로)
+ *  3) 상품 페이지: 공유 아이콘을 '배송비' 표시 옆으로 옮겨 오른쪽 둥근 버튼들과 겹치지 않게 함
+ *  4) 주문서: 리본 칸 이름표, 오른쪽 리본 추천 문구(눌러야 채움), 왼쪽 리본 예시
+ *  5) 주문서: 영수증은 '필요 없음'(원래 '없음' 라디오, 값 빈칸)을 미리 골라 두고, 한 줄로 접기
+ *     (다른 것이 이미 골라져 있으면 건드리지 않음)
+ *  6) 주문서: 입력칸을 가리는 오른쪽 아래 둥근 버튼(카카오·+·TOP)과 채팅 말풍선을 숨김
+ *  7) 주문서(회원만): '쿠폰적용' 버튼이 있으면 눈에 띄게 + '5,000원 할인쿠폰 사용 가능' 안내. 없으면 아무것도 안 함 [추정: 회원 화면 미확인]
+ * 요소를 못 찾으면 그 부분은 아무것도 하지 않는다. 오류가 나도 페이지는 그대로. 두 번 실행되어도 한 번만 적용.
+ */
+(function () {
+  'use strict';
+  try {
+    if (window.__dmfUxRound2V5) return; // 두 번 실행 방지
+    window.__dmfUxRound2V5 = true;
+    // __DMF_PREVIEW_PATH 는 로컬 미리보기 전용(실제 사이트에는 없음)
+    var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
+
+    /* 추천 문구 — 새로 지은 문구 없음. 출처: 이벤트 '화환 리본 문구 안내'(S13)·근조편(S11)·축하편(S12),
+       원본 assets/site_event/landing_ribbon_astra/event_body_common_live.html 등 */
+    var CHIPS = {
+      geunjo: ['삼가 고인의 명복을 빕니다', '삼가 故人의 冥福을 빕니다', '깊은 애도를 표합니다', '삼가 조의를 표합니다', '謹弔'],
+      chukha: ['결혼을 축하드립니다', '祝 結婚', '祝 華婚', '祝 開業', '祝 發展', '祝 昇進']
+    };
+    var LEFT_EXAMPLE = '예: 김○○ 또는 ○○산업 대표 김○○'; // S12 '보내는 분 쓰는 법'
+
+    function onReady(fn) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+      else fn();
+    }
+    function safe(fn) { try { fn(); } catch (e) { /* 이 부분만 건너뜀 */ } }
+    function addStyle(id, css) {
+      if (document.getElementById(id)) return;
+      var st = document.createElement('style');
+      st.id = id;
+      st.appendChild(document.createTextNode(css));
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    }
+    function fire(node, type) {
+      try { node.dispatchEvent(new Event(type, { bubbles: true })); }
+      catch (e) { var ev = document.createEvent('Event'); ev.initEvent(type, true, true); node.dispatchEvent(ev); }
+    }
+
+    function isMember() { return typeof window.g5_is_member !== 'undefined' && !!window.g5_is_member; }
+    var TAIL_TEXT = '카카오 가입 시 5,000원 할인'; // 상품 쿠폰 안내 블록의 원래 버튼 꼬리표와 같은 문구
+
+    // 주문서: 둥근 버튼·말풍선은 처음부터 숨김(깜빡임 방지, CSS만)
+    if (path.indexOf('/shop/orderform.php') !== -1) {
+      safe(function () {
+        addStyle('dmf-of-noquick-style', 'html .quick_menu_box, html [data-js="chatBanner"]{display:none !important}');
+      });
+    }
+
+    onReady(function () {
+      safe(kakaoButton);
+      if (path.indexOf('/shop/item.php') !== -1) {
+        safe(buyBar);
+        safe(shareMove);
+      }
+      if (path.indexOf('/shop/orderform.php') !== -1) {
+        safe(ribbonHelp);
+        safe(receiptDefault);
+        safe(receiptFold);
+        safe(couponEmphasis);
+      }
+    });
+
+    /* ---------- 1) 카톡: 말풍선 → 둥근 버튼 ---------- */
+    function kakaoButton() {
+      var banner = document.querySelector('[data-js="chatBanner"]');
+      var bannerLink = banner && banner.querySelector('a.chat_banner_link');
+      var round = document.querySelector('.quick_menu_box a.quick_menu_link_img');
+      if (!banner || !bannerLink || !round) return;
+      // 둥근 버튼이 말풍선과 같은 곳으로 가는 경우에만 바꾼다
+      if (round.getAttribute('href') !== bannerLink.getAttribute('href')) return;
+      banner.classList.add('is_closed'); // 테마의 X 버튼과 같은 동작(테마 CSS가 둥근 버튼을 보여 줌)
+      round.setAttribute('aria-label', '카카오톡 채팅 문의');
+      var img = round.querySelector('img');
+      if (img) img.setAttribute('alt', '카카오톡 채팅 문의');
+    }
+
+    /* ---------- 2) 상품 페이지 아래 고정 바로구매 바 ---------- */
+    function buyBar() {
+      var form = document.forms.fitem;
+      if (!form) return;
+      var orig = form.querySelector('button.sit_btn_buy, button[value="바로구매"], input[value="바로구매"]');
+      if (!orig || orig.disabled) return;
+      if (document.getElementById('dmf-buybar')) return;
+
+      addStyle('dmf-buybar-style', [
+        '.dmf-buybar{position:fixed;left:0;right:0;bottom:0;z-index:59;display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #eee;box-shadow:0 -4px 16px rgba(0,0,0,.08);transform:translateY(0);transition:transform .25s ease}',
+        '.dmf-buybar.dmf-hide{transform:translateY(110%)}',
+        '.dmf-buybar-price{flex:0 0 auto;display:flex;flex-direction:column;line-height:1.2;text-align:left}',
+        '.dmf-buybar-price small{font-size:12px;color:#888}',
+        '.dmf-buybar-price strong{font-size:18px;font-weight:700;color:#222}',
+        '.dmf-buybar-btn{flex:1 1 auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:52px;margin:0;padding:0 16px;border:0;border-radius:30px;background:var(--main-color,#e07a5f);color:#fff;font-family:inherit;font-size:16px;font-weight:700;line-height:1;cursor:pointer;-webkit-appearance:none;appearance:none}',
+        '.dmf-buybar-btn:active{opacity:.85}',
+        '.dmf-buybar-btn.dmf-has-tail{position:relative;overflow:visible}',
+        '.dmf-buybar-tail{position:absolute;top:-9px;right:12px;display:inline-block;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;padding:2px 8px;border-radius:10px;background:#FEE500;color:#191919;box-shadow:0 1px 3px rgba(0,0,0,.18);font-size:11px;font-weight:700;line-height:1.4;letter-spacing:-.2px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none}',
+        'html.dmf-buybar-on .quick_menu_box{bottom:calc(var(--dmf-buybar-h,72px) + 12px) !important;transition:bottom .25s ease}',
+        'html.dmf-buybar-on body{padding-bottom:var(--dmf-buybar-h,72px)}',
+        '@media (min-width:1280px){.dmf-buybar{display:none}html.dmf-buybar-on .quick_menu_box{bottom:clamp(16px,3vw,36px) !important}html.dmf-buybar-on body{padding-bottom:0}}'
+      ].join('\n'));
+
+      var bar = el('div', 'dmf-buybar');
+      bar.id = 'dmf-buybar';
+      var priceBox = el('div', 'dmf-buybar-price');
+      priceBox.appendChild(el('small', '', '총 금액'));
+      var priceStrong = el('strong', '', '');
+      priceBox.appendChild(priceStrong);
+      var btn = el('button', 'dmf-buybar-btn', '바로구매');
+      btn.type = 'button';
+      btn.addEventListener('click', function () { orig.click(); }); // 원래 버튼 그대로(옵션·수량 검사 포함)
+      if (!isMember()) {
+        btn.className += ' dmf-has-tail';
+        var tail = el('span', 'dmf-buybar-tail', TAIL_TEXT);
+        tail.setAttribute('aria-hidden', 'true');
+        btn.appendChild(tail);
+        btn.setAttribute('aria-label', '바로구매');
+      }
+      bar.appendChild(priceBox);
+      bar.appendChild(btn);
+      document.body.appendChild(bar);
+
+      function readPrice() {
+        var s = document.querySelector('#sit_tot_price strong');
+        var t = s && s.textContent.replace(/\s+/g, '');
+        if (!t || t === '0') {
+          var hp = document.getElementById('it_price');
+          if (hp && /^\d+$/.test(hp.value)) t = Number(hp.value).toLocaleString('ko-KR');
+        }
+        priceStrong.textContent = t ? t + '원' : '';
+        priceBox.style.display = t ? '' : 'none';
+      }
+      readPrice();
+      var tot = document.getElementById('sit_tot_price');
+      if (tot && window.MutationObserver) new MutationObserver(readPrice).observe(tot, { childList: true, subtree: true, characterData: true });
+
+      var root = document.documentElement;
+      function setH() { root.style.setProperty('--dmf-buybar-h', bar.offsetHeight + 'px'); }
+      setH();
+      window.addEventListener('resize', setH);
+      function show(on) {
+        bar.className = on ? 'dmf-buybar' : 'dmf-buybar dmf-hide';
+        root.className = root.className.replace(/\s*dmf-buybar-on/g, '') + (on ? ' dmf-buybar-on' : '');
+      }
+      show(true);
+      // 원래 바로구매 버튼이 화면에 보이면 바를 숨김
+      if (window.IntersectionObserver) {
+        new IntersectionObserver(function (es) {
+          for (var i = 0; i < es.length; i++) show(!es[i].isIntersecting);
+        }, { threshold: 0.5 }).observe(orig);
+      }
+    }
+
+    /* ---------- 2-1) 상품 페이지: 공유 아이콘을 둥근 버튼과 안 겹치는 자리로 ---------- */
+    function shareMove() {
+      var opt = document.getElementById('sit_btn_opt');
+      var row = document.querySelector('#sit_ov .gw-sit-ov-top');
+      if (!opt || !row || !opt.querySelector('.btn_share') || /dmf-share-moved/.test(opt.className)) return;
+      addStyle('dmf-share-style', [
+        '#sit_ov .gw-sit-ov-top{align-items:center;flex-wrap:wrap}',
+        '#sit_ov .gw-sit-ov-top > #sit_btn_opt.dmf-share-moved{position:relative;top:auto;right:auto;left:auto;margin:0 0 0 2px;padding:0;border:0;border-radius:0;background:none;line-height:normal}',
+        '#sit_btn_opt.dmf-share-moved > button{width:36px;height:36px}',
+        '#sit_btn_opt.dmf-share-moved .sns_area{top:42px;left:0;right:auto}',
+        '#sit_btn_opt.dmf-share-moved .sns_area:before, #sit_btn_opt.dmf-share-moved .sns_area:after{left:13px;right:auto}'
+      ].join('\n'));
+      opt.className += ' dmf-share-moved';
+      row.appendChild(opt); // 원래 버튼·공유 창을 통째로 옮김(동작은 테마 그대로)
+    }
+
+    /* ---------- 3) 주문서 리본 ---------- */
+    function ribbonKind(name) {
+      if (/근조|謹弔|조의|장례/.test(name)) return 'geunjo';
+      if (/축하|祝|결혼|개업|축/.test(name)) return 'chukha';
+      return '';
+    }
+    function ribbonHelp() {
+      var rights = document.querySelectorAll('input[name^="rb_right_content["]');
+      if (!rights.length) return;
+      addStyle('dmf-ribbon-style', [
+        '.dmf-rb-label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600;color:#333;text-align:left}',
+        '.dmf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}',
+        '.dmf-chips-title{width:100%;font-size:12px;color:#888;text-align:left}',
+        '.dmf-chip{box-sizing:border-box;min-height:36px;margin:0;padding:6px 12px;border:1px solid #ddd;border-radius:18px;background:#fff;color:#333;font-family:inherit;font-size:13px;line-height:1.3;cursor:pointer;-webkit-appearance:none;appearance:none}',
+        '.dmf-chips .dmf-chip[aria-pressed="true"]{border-color:var(--main-color,#e07a5f) !important;background:var(--main-color,#e07a5f) !important;color:#fff !important}'
+      ].join('\n'));
+      for (var i = 0; i < rights.length; i++) {
+        (function (right) {
+          var m = /\[(\d+)\]/.exec(right.name);
+          if (!m) return;
+          var idx = m[1];
+          var box = right.parentNode;
+          if (!box || box.querySelector('.dmf-chips') || box.querySelector('.dmf-rb-label')) return;
+          var left = box.querySelector('input[name="rb_left_content[' + idx + ']"]');
+          var nameEl = box.querySelector('input[name="it_ribbon_name[' + idx + ']"]');
+          var kind = ribbonKind(nameEl ? nameEl.value : '');
+
+          if (!right.id) right.id = 'dmf-rb-right-' + idx;
+          var rl = el('label', 'dmf-rb-label', '오른쪽 리본 (경조사어)');
+          rl.setAttribute('for', right.id);
+          box.insertBefore(rl, right);
+          right.setAttribute('placeholder', kind ? '직접 쓰시거나 아래 문구를 눌러 주세요' : '경조사어를 써 주세요');
+
+          if (kind && CHIPS[kind]) {
+            var chips = el('div', 'dmf-chips');
+            chips.appendChild(el('span', 'dmf-chips-title', '자주 쓰는 문구 (누르면 채워집니다)'));
+            var list = CHIPS[kind];
+            var max = parseInt(right.getAttribute('maxlength'), 10);
+            for (var c = 0; c < list.length; c++) {
+              if (max > 0 && list[c].length > max) continue; // 글자 수 제한 지킴
+              (function (text) {
+                var chip = el('button', 'dmf-chip', text);
+                chip.type = 'button';
+                chip.setAttribute('aria-pressed', 'false');
+                chip.addEventListener('click', function () {
+                  right.value = text; // 누를 때만 채움(미리 채우지 않음)
+                  fire(right, 'input'); fire(right, 'change'); fire(right, 'keyup');
+                  markPressed();
+                });
+                chips.appendChild(chip);
+              })(list[c]);
+            }
+            var markPressed = function () {
+              var bs = chips.querySelectorAll('.dmf-chip');
+              for (var b = 0; b < bs.length; b++) bs[b].setAttribute('aria-pressed', bs[b].textContent === right.value ? 'true' : 'false');
+            };
+            right.addEventListener('input', markPressed);
+            box.insertBefore(chips, right.nextSibling);
+          }
+
+          if (left) {
+            if (!left.id) left.id = 'dmf-rb-left-' + idx;
+            var ll = el('label', 'dmf-rb-label', '왼쪽 리본 (보내는 분)');
+            ll.setAttribute('for', left.id);
+            box.insertBefore(ll, left);
+            left.setAttribute('placeholder', LEFT_EXAMPLE);
+          }
+        })(rights[i]);
+      }
+    }
+
+    /* ---------- 4-0) 주문서 영수증: '없음' 미리 고르기 ---------- */
+    // 원래 검사(orderfield_check)는 '하나는 꼭 고르기'만 본다. 원래 '없음' 라디오(값 빈칸)를 고르면 그대로 통과.
+    // 다른 것이 이미 골라져 있으면(뒤로 가기 등) 건드리지 않는다.
+    function receiptDefault() {
+      var none = document.getElementById('od_receipt_type_none');
+      if (!none || none.name !== 'od_receipt_type' || none.value !== '') return;
+      var radios = document.querySelectorAll('input[name="od_receipt_type"]');
+      for (var i = 0; i < radios.length; i++) if (radios[i].checked) return;
+      none.checked = true;
+      fire(none, 'change');
+    }
+
+    /* ---------- 4) 주문서 영수증 접기 ---------- */
+    function receiptFold() {
+      var none = document.getElementById('od_receipt_type_none');
+      if (!none) return;
+      var radioLi = none.closest ? none.closest('li') : null;
+      var list = radioLi && radioLi.parentNode;
+      if (!radioLi || !list || document.getElementById('dmf-rc')) return;
+      var radios = list.querySelectorAll('input[name="od_receipt_type"]');
+      if (radios.length < 2) return;
+      var notice = document.getElementById('sod_frm_receipt');
+      var extra = [document.getElementById('receipt_type1'), document.getElementById('receipt_type2')];
+
+      addStyle('dmf-rc-style', [
+        '.dmf-rc{list-style:none}',
+        '.dmf-rc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}',
+        '.dmf-rc-q{font-size:15px;font-weight:600;color:#333}',
+        '.dmf-rc-choices{display:flex;align-items:center;gap:14px}',
+        '.dmf-rc-none{display:inline-flex;align-items:center;min-height:36px}',
+        '.dmf-rc-toggle{margin:0;padding:8px 2px;border:0;background:none;color:#666;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer}',
+        '.dmf-rc-collapsed .dmf-rc-item{display:none !important}',
+        '.dmf-rc-note{list-style:none}'
+      ].join('\n'));
+
+      // 접힌 줄: "영수증이 필요하신가요?"  [○ 필요 없음]  [필요해요 ▾]
+      // 원래 검사가 '하나는 꼭 고르기'를 요구하므로 '없음' 라디오(원래 것)는 접힌 줄에 그대로 보이게 둔다.
+      // '없음'은 receiptDefault 가 미리 골라 둔다(v5, PM 12-02).
+      var row = el('li', 'dmf-rc');
+      row.id = 'dmf-rc';
+      var line = el('div', 'dmf-rc-row');
+      var q = el('span', 'dmf-rc-q', '영수증이 필요하신가요?');
+      var noneLabel = list.querySelector('label[for="od_receipt_type_none"]');
+      if (!noneLabel) return;
+      // 원래 라디오와 원래 라벨을 나란히 옮김(테마의 동그라미 모양이 '라디오 + 라벨' 구조에 붙어 있음)
+      var noneWrap = el('span', 'dmf-rc-none');
+      noneWrap.appendChild(none);
+      noneWrap.appendChild(document.createTextNode(' '));
+      noneWrap.appendChild(noneLabel);
+      noneLabel.textContent = '필요 없음';
+      var tg = el('button', 'dmf-rc-toggle', '필요해요');
+      tg.type = 'button';
+      tg.setAttribute('aria-expanded', 'false');
+      line.appendChild(q);
+      var right = el('span', 'dmf-rc-choices');
+      right.appendChild(noneWrap);
+      right.appendChild(tg);
+      line.appendChild(right);
+      row.appendChild(line);
+      list.insertBefore(row, radioLi);
+
+      // 안내 문구(영수증 요청 시 안내 사항)도 접힌 영역으로 옮김
+      if (notice) {
+        var noteLi = el('li', 'dmf-rc-note dmf-rc-item');
+        list.insertBefore(noteLi, radioLi);
+        noteLi.appendChild(notice);
+      }
+      radioLi.className += ' dmf-rc-item';
+      for (var i = 0; i < extra.length; i++) if (extra[i]) extra[i].className += ' dmf-rc-item';
+
+      var host = list;
+      function setOpen(open) {
+        host.className = host.className.replace(/\s*dmf-rc-collapsed/g, '') + (open ? '' : ' dmf-rc-collapsed');
+        tg.textContent = open ? '접기' : '필요해요';
+        tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      // '없음' 말고 다른 것이 이미 골라져 있으면(뒤로 가기 등) 펼친 채로 둠
+      var otherChecked = false;
+      for (var r = 0; r < radios.length; r++) if (radios[r].checked && radios[r] !== none) otherChecked = true;
+      setOpen(otherChecked);
+      tg.addEventListener('click', function () { setOpen(/dmf-rc-collapsed/.test(host.className)); });
+    }
+
+    /* ---------- 7) 주문서(회원): 쿠폰적용 버튼 눈에 띄게 [추정: 회원+쿠폰 화면 미확인] ---------- */
+    function couponEmphasis() {
+      if (!isMember()) return;
+      if (document.getElementById('dmf-cp-hint')) return;
+      var norm = function (n) { return (n.textContent || '').replace(/\s+/g, ''); };
+      var found = [];
+      var add = function (n) { if (n && found.indexOf(n) === -1) found.push(n); };
+      add(document.getElementById('od_coupon_btn'));
+      var byCls = document.querySelectorAll('.cp_btn, #sc_coupon_btn');
+      for (var i = 0; i < byCls.length; i++) add(byCls[i]);
+      var all = document.querySelectorAll('#forderform button, #forderform a, form[name="forderform"] button, form[name="forderform"] a');
+      for (var j = 0; j < all.length; j++) if (norm(all[j]) === '쿠폰적용') add(all[j]);
+      var btns = [];
+      for (var k = 0; k < found.length; k++) if (norm(found[k]).indexOf('쿠폰적용') !== -1) btns.push(found[k]);
+      if (!btns.length) return; // 버튼이 없으면 아무것도 하지 않음
+      addStyle('dmf-cp-strong-style', [
+        '.dmf-cp-strong{display:inline-block !important;margin-left:4px !important;padding:4px 12px !important;line-height:1.4 !important;background:#d93025 !important;border:1px solid #d93025 !important;color:#fff !important;font-weight:700 !important;border-radius:6px !important;box-shadow:0 0 0 3px rgba(217,48,37,.18) !important}',
+        '.dmf-cp-hint{display:inline-block;margin:4px 0 0 6px;padding:2px 8px;border-radius:10px;background:#fff4f2;color:#b3261e;font-size:12px;font-weight:700;line-height:1.5;vertical-align:middle;white-space:nowrap}'
+      ].join('\n'));
+      var main = btns[0];
+      for (var b = 0; b < btns.length; b++) {
+        if (btns[b].id === 'od_coupon_btn') main = btns[b];
+        btns[b].className += ' dmf-cp-strong';
+      }
+      var hint = el('span', 'dmf-cp-hint', '5,000원 할인쿠폰 사용 가능');
+      hint.id = 'dmf-cp-hint';
+      if (main.parentNode) main.parentNode.insertBefore(hint, main.nextSibling);
+      // 적용 뒤 버튼 글이 '변경'으로 바뀌면 강조·안내를 거둠, '쿠폰적용'으로 돌아오면 다시 보임
+      var sync = function () {
+        for (var c = 0; c < btns.length; c++) {
+          var on = norm(btns[c]).indexOf('쿠폰적용') !== -1;
+          btns[c].className = btns[c].className.replace(/\s*dmf-cp-strong/g, '') + (on ? ' dmf-cp-strong' : '');
+        }
+        hint.style.display = norm(main).indexOf('쿠폰적용') !== -1 ? '' : 'none';
+      };
+      if (window.MutationObserver) {
+        for (var m = 0; m < btns.length; m++) new MutationObserver(sync).observe(btns[m], { childList: true, characterData: true, subtree: true });
+      }
+    }
+  } catch (e) { /* 어떤 경우에도 페이지를 깨뜨리지 않음 */ }
+})();
+
+  });
+
+  /* ===== src/detail_wedding.js ===== */
+  add('detail_wedding', function () {
+/* 다모아플라워 결혼식 화환 상세 블록 (v1, 2026-12-04, 디자인 B안 v4 — PM 12-04 승인)
+ * 하는 일
+ *  1) /shop/item.php 에서 it_id 가 C200·C203·C204 이고 주소에 need=wedding 이 있을 때만,
+ *     원래 상품 영역(#sit) 바로 위에 9개 섹션을 넣는다. 그 밖의 페이지·상품에서는 아무것도 하지 않는다.
+ *  2) '결혼식 화환 보내기' → 이 상품의 옵션·구매 영역으로 내려가 잠깐 강조(바로구매는 손님이 직접 누름).
+ *  3) 세 가지 옵션 카드 → item.php?it_id=X&need=wedding.
+ *  4) '쿠폰 받기' → 비회원: 주문 로그인 화면과 같은 카카오 로그인(/bbs/login.php?provider=kakao&url=이 상품).
+ *     가입완료 화면에서 '보던 상품으로 돌아가기'가 이 상품이면 need=wedding 을 붙여 이 화면으로 돌아오게 함
+ *     (주문 로그인 화면 개선 v5e 의 돌아가기 동작은 그대로, 주소만 보탬). 회원: 쿠폰 쓰는 곳 안내 한 줄.
+ *  5) 마감 안내: 한국 시각 기준 저녁 7시까지 남은 시간, 7시가 지나면 다음 날 배송 문구(F3·F4·F5).
+ * 사실 기준: 기획 저장소 plan/손님안내문구_목록.md (F1 가격, F3~F5 마감, F7 결혼식 도착, F9 카톡, F10 수정 10분,
+ *            F11·F46 사진, F22 쿠폰, F49 배송비). 결혼식 접수 가능 시간 숫자는 넣지 않음(PM 미결).
+ * 요소를 못 찾거나 오류가 나면 아무것도 하지 않는다(원래 상품 페이지 그대로). 두 번 실행되어도 한 번만.
+ */
+(function () {
+  'use strict';
+  try {
+    if (window.__dmfWeddingV1) return;
+    window.__dmfWeddingV1 = true;
+
+    var RET_KEY = 'dmf_wedding_return_v1'; // localStorage, 쿠폰 받기로 가입하러 간 상품(30분)
+    var RET_TTL = 30 * 60 * 1000;
+    var KAKAO_HOME = 'https://pf.kakao.com/_pvYmX'; // 채널 홈(/chat 금지, PM 12-02)
+    var BASE = window.__DMF_ASSET_BASE || 'https://cdn.jsdelivr.net/gh/viewcorelab100-cyber/damoa-site-assets@v1.0.0/';
+    var IMG = BASE + 'img/detail_wedding/';
+    var PRODUCTS = {
+      C200: { name: '축하 3단 화환', price: '69,000원' },
+      C203: { name: '축하 고급 3단 화환', price: '95,000원' },
+      C204: { name: '축하 특대 3단 화환', price: '120,000원' }
+    };
+    // 배송갤러리 원본(사이트에 이미 있는 사진) + 디자인 v4와 같은 자르기 (원본 630폭 기준, 3:4 칸에 맞춤)
+    var GALLERY = [
+      { f: '1218140434_0y7MuKim_497c84b1b5831a602c708532ffe1d66f959f3515.jpg', w: '100%', l: '0%', t: '0%' },
+      { f: '859465_copy_859475_1218140434_KfaId4xN_ecde649f950db625f2522c33810a36e8cca9ed7b.jpg', w: '134.04%', l: '-12.77%', t: '-17.02%' },
+      { f: '859469_copy_859479_1218140434_lS87A6GV_b8da271ed9c5656200d60b0cc9dcc34f85c38cb3.jpg', w: '225%', l: '-119.64%', t: '-67.19%' },
+      { f: '859473_copy_859483_1218140434_av7QVy2K_fe50da6c5fb85cda73cfc8d67586a06d27961958.jpg', w: '233.33%', l: '-33.33%', t: '-29.44%' }
+    ];
+
+    var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
+    function getParam(name) {
+      var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search || '');
+      if (!m) return '';
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    function onReady(fn) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+      else fn();
+    }
+    function isMember() { return typeof window.g5_is_member !== 'undefined' && !!window.g5_is_member; }
+    function readRet() {
+      try {
+        var o = JSON.parse(window.localStorage.getItem(RET_KEY) || 'null');
+        if (!o || typeof o.ts !== 'number' || Date.now() - o.ts > RET_TTL || !PRODUCTS[o.it]) return null;
+        return o;
+      } catch (e) { return null; }
+    }
+    function delRet() { try { window.localStorage.removeItem(RET_KEY); } catch (e) { /* 무시 */ } }
+
+    /* ---------- 가입완료 화면: '보던 상품으로 돌아가기'에 need=wedding 보태기 ---------- */
+    if (path.indexOf('/bbs/register_result.php') !== -1) {
+      onReady(function () {
+        var ret = readRet();
+        if (!ret) return;
+        var tries = 0;
+        var timer = setInterval(function () {
+          try {
+            tries++;
+            var a = document.querySelector('#dmf-reg-card a.dmf-reg-btn');
+            if (a) {
+              clearInterval(timer);
+              if (a.getAttribute('href') === '/shop/item.php?it_id=' + ret.it) {
+                a.setAttribute('href', '/shop/item.php?it_id=' + ret.it + '&need=wedding');
+              }
+              delRet();
+            } else if (tries > 30) clearInterval(timer); // 최대 약 9초
+          } catch (e) { clearInterval(timer); }
+        }, 300);
+      });
+      return;
+    }
+
+    /* ---------- 상품 페이지(결혼식 화환 3상품 + need=wedding)만 ---------- */
+    if (path.indexOf('/shop/item.php') === -1) return;
+    var itId = getParam('it_id');
+    if (!PRODUCTS[itId] || getParam('need') !== 'wedding') return;
+
+    onReady(function () {
+      try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
+    });
+
+    function deadlineHTML() {
+      var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
+      var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
+      var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
+      if (mins > 0) {
+        var h = Math.floor(mins / 60), m = mins % 60;
+        return '오늘 저녁 7시 마감까지 <b>' + (h ? h + '시간 ' : '') + m + '분</b> 남았습니다' + sub;
+      }
+      var dow = k.getUTCDay(), weekend = (dow === 0 || dow === 6); // F4 평일 / F5 주말(공휴일은 알 수 없어 평일 문구)
+      return '지금 주문하시면 <b>내일 ' + (weekend ? '오후 1시 전후' : '오전 중') + '</b> 배송' + sub;
+    }
+
+    function html() {
+      var p = PRODUCTS[itId];
+      var img = function (f) { return IMG + f; };
+      var gal = '';
+      for (var i = 0; i < GALLERY.length; i++) {
+        var g = GALLERY[i];
+        gal += '<div class="dw-gal"><img loading="lazy" decoding="async" alt="축하 3단 화환" src="' +
+          (window.g5_url || '') + '/data/file/delivery_gallery/' + g.f + '" style="width:' + g.w + ';left:' + g.l + ';top:' + g.t + '"></div>';
+      }
+      var card = function (id, main) {
+        var q = PRODUCTS[id];
+        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=wedding">' +
+          '<img loading="lazy" src="' + img(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
+      };
+      var cta = function (extra) { return '<a class="dw-cta' + (extra || '') + '" href="#sit_ov" data-dw="buy">결혼식 화환 보내기</a>'; };
+      return '' +
+'<div class="dw-wrap">' +
+/* 1. 첫 화면 */
+'<section class="dw-sec dw-s1">' +
+  '<p class="dw-lead">결혼식 축하화환,</p>' +
+  '<h2 class="dw-t">예식 전에 화환이<br><span class="dw-box">먼저 도착해</span> 있어야 한다면</h2>' +
+  '<p class="dw-body">청첩장의 예식 시작 시각 기준<br><b>30분~1시간 전</b> 도착하도록 보내 드립니다</p>' +
+  '<div class="dw-hero"><img src="' + img(itId + '_1.jpg') + '" alt="' + p.name + '">' +
+    '<svg class="dw-stamp" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="dmf-dw-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.55)" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="10.5" fill="currentColor" letter-spacing="2.2"><textPath href="#dmf-dw-ring">DAMOA FLOWER · 결혼식 축하화환 ·</textPath></text><text class="dw-st-b" x="60" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">다모아</text><text class="dw-st-b" x="60" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">플라워</text></svg>' +
+  '</div>' +
+  '<div class="dw-icons">' +
+    '<div><img class="dw-emo-l" src="' + img('emoji/alarm_clock_3d.png') + '" alt="알람시계"><p>예식 전 도착</p><span>30분~1시간 전</span></div>' +
+    '<div><img class="dw-emo-l" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡"><p>문구 확인 카톡</p><span>10분 안 수정</span></div>' +
+    '<div><img class="dw-emo-l" src="' + img('emoji/camera_with_flash_3d.png') + '" alt="카메라"><p>배송완료 사진</p><span>도착하면 전송</span></div>' +
+  '</div>' +
+  '<div class="dw-mock">' +
+    '<p class="dw-brush">주문하면 <span class="dw-o">바로</span> 와요!</p>' +
+    '<div class="dw-kt">' +
+      '<div class="dw-kt-status"><span>3:15</span><i></i><span>LTE ▮▮▮</span></div>' +
+      '<div class="dw-kt-top"><span class="dw-kt-back">‹</span><b>다모아플라워</b><span class="dw-kt-ic">⌕ ☰</span></div>' +
+      '<div class="dw-kt-room">' +
+        '<div class="dw-kt-date">2026년 12월 4일 금요일</div>' +
+        '<div class="dw-kt-row"><div class="dw-kt-pf">다모아</div><div class="dw-kt-col"><div class="dw-kt-name">다모아플라워</div>' +
+          '<div class="dw-kt-msg"><div class="dw-kt-msg-wrap"><div class="dw-kt-band">알림톡 도착</div>' +
+            '<div class="dw-kt-body">[다모아플라워] 주문 접수 안내<br><br>김○○님, 주문이 접수되었습니다.<br>좋은 날 함께 축하드립니다.<br><br>배송 준비가 시작되면 내용을 바꾸기 어렵습니다.<br>아래 내용을 지금 한 번 확인해 주세요.<br><br>■ 상품: 축하 고급 3단 화환<br>■ 장소: ○○웨딩홀 3층 그랜드홀<br>■ 배송: 12월 6일(토) 오전 11시<br><span class="dw-kt-hl">■ 리본: 축 결혼 / ○○산업 대표 김○○</span><br><br>장소는 건물 이름·층·홀(호실)까지 꼭 확인해 주세요.<br>잘못 배송되는 일이 가장 많은 부분입니다.<br><br>틀린 곳이 있으면 오후 3시 25분까지 이 채팅방에 바로 적어 주세요. 아래 [채널 메뉴] → [주문수정]을 누르면 수정 양식이 나옵니다.<br>그 뒤에는 배송 준비가 시작되어 변경·취소가 어렵습니다.<br><br>도착하면 놓인 모습을 사진으로 보내 드립니다.</div>' +
+          '</div><span class="dw-kt-time">오후 3:15</span></div>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="dw-kt-menu"><span>☰ 채널 메뉴</span><span class="dw-kt-input">메시지 입력</span></div>' +
+    '</div>' +
+    '<p class="dw-mockcap">카카오톡 알림톡 · 예시 화면 (주문 접수 안내 문안 그대로)</p>' +
+  '</div>' +
+'</section>' +
+/* 2. 고민 */
+'<section class="dw-sec dw-s2">' +
+  '<span class="dw-label">주문 전 Check</span>' +
+  '<h2 class="dw-t">결혼식 화환,<br>이것 때문에 망설이셨나요?</h2>' +
+  '<div class="dw-qpanel">' +
+    '<div class="dw-q"><img class="dw-emo" src="' + img('emoji/alarm_clock_3d.png') + '" alt="알람시계"><span>오늘 예식인데, 시작 전에 도착할까?</span></div>' +
+    '<div class="dw-q"><img class="dw-emo" src="' + img('emoji/ribbon_3d.png') + '" alt="리본"><span>리본에 회사 이름이 맞게 들어갈까?</span></div>' +
+    '<div class="dw-q"><img class="dw-emo" src="' + img('emoji/mobile_phone_3d.png') + '" alt="휴대폰"><span>주문하고 나서 연락이 안 되면?</span></div>' +
+    '<div class="dw-q"><img class="dw-emo" src="' + img('emoji/receipt_3d.png') + '" alt="영수증"><span>회사 비용 처리 증빙은?</span></div>' +
+  '</div>' +
+'</section>' +
+/* 3. 주문 과정 비교 */
+'<section class="dw-sec dw-s3">' +
+  '<div class="dw-slogan"><p class="dw-body">주문 뒤에도 확인할 수 있게</p><p class="dw-brush">다모아는 <span class="dw-o">이렇게</span> 보냅니다</p></div>' +
+  '<div class="dw-vs"><div class="dw-bg"></div>' +
+    '<div class="dw-col dw-them"><h4>일반적인<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + img('C200_2.jpg') + '" alt=""></div>' +
+      '<div class="dw-row" data-k="문구">주문서에 입력</div><div class="dw-row" data-k="시간">희망 배송 시간 입력</div><div class="dw-row" data-k="확인">배송 완료</div><div class="dw-row" data-k="증빙">결제</div></div>' +
+    '<div class="dw-col dw-us"><h4>다모아<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + img('C203_2.jpg') + '" alt=""></div>' +
+      '<div class="dw-row">카톡으로 다시 확인<br>10분 안 수정</div><div class="dw-row">예식 시작<br>30분~1시간 전</div><div class="dw-row">도착하면 사진 전송<span class="dw-tag">사진으로 확인</span></div><div class="dw-row">카드 영수증 /<br>무통장 세금계산서</div></div>' +
+  '</div>' +
+  '<div class="dw-bars"><h3 class="dw-t">주문부터 도착까지</h3>' +
+    '<div class="dw-seg"><div>주문 접수</div><div>문구 확인</div><div>제작·배송</div><div>도착</div></div>' +
+    '<div class="dw-lbl"><span>사이트 주문</span><span>10분 안 수정</span><span>수정 마감 뒤</span><span>예식 30분~<br>1시간 전</span></div>' +
+  '</div>' +
+'</section>' +
+/* 4. 주문서 리본 문구 */
+'<section class="dw-sec dw-pad dw-gray dw-s4">' +
+  '<span class="dw-label">리본 문구</span>' +
+  '<h2 class="dw-t">문구가 고민이라면<br><span class="dw-box">누르면 채워집니다</span></h2>' +
+  '<p class="dw-body dw-sub">주문서에서 자주 쓰는 결혼식 문구를 눌러 고르고,<br>보내는 분은 회사·단체 이름으로 적을 수 있습니다</p>' +
+  '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
+    '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
+    '<div class="dw-fm-item"><img loading="lazy" src="' + img('C203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
+    '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">결혼을 축하드립니다</div>' +
+    '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
+    '<div class="dw-fm-chips"><span class="dw-on">결혼을 축하드립니다</span><span>祝 結婚</span><span>祝 華婚</span><span>祝 開業</span><span>祝 發展</span><span>祝 昇進</span></div>' +
+    '<div class="dw-fm-lab">왼쪽 리본 (보내는 분)</div><div class="dw-fm-in">○○주식회사 임직원 일동</div>' +
+  '</div></div></div>' +
+  '<p class="dw-mockcap">주문서 리본 칸 · 예시 화면</p>' +
+  '<div class="dw-ex"><div><b>오른쪽</b>결혼을 축하드립니다 · 祝 結婚 · 祝 華婚</div><div><b>왼쪽</b>○○주식회사 임직원 일동 · ○○산업 대표 김○○</div></div>' +
+  '<p class="dw-body" style="margin-top:12px">리본 글씨는 무료로 인쇄하고, 한자도 넣을 수 있습니다</p>' +
+  cta() +
+'</section>' +
+/* 5. 사진 */
+'<section class="dw-sec dw-pad dw-s5">' +
+  '<h2 class="dw-t">배송 완료되면<br><span class="dw-box">이런 사진을 보내 드립니다</span></h2>' +
+  '<p class="dw-body dw-sub">도착하면 배송완료 알림톡으로<br>놓인 모습 사진을 보내 드립니다</p>' +
+  '<div class="dw-t3"><div class="dw-kt-band">알림톡 도착</div>' +
+    '<div class="dw-kt-body">[다모아플라워] 배송 완료 안내<br><br>김○○님, ○○웨딩홀에 축하화환이 도착했습니다.<br>놓인 모습은 아래 [배송사진] 버튼으로 보실 수 있습니다.</div>' +
+    '<div class="dw-kt-btns"><span>채널 추가</span><span>배송사진</span></div></div>' +
+  '<p class="dw-mockcap">배송완료 알림톡 일부 · 예시 화면</p>' +
+  '<div class="dw-grid4">' + gal + '</div>' +
+'</section>' +
+/* 6. 혜택 */
+'<section class="dw-sec dw-pad dw-gray dw-s6">' +
+  '<h2 class="dw-t">주문하시면<br><span class="dw-box">챙겨 드리는 혜택</span></h2>' +
+  '<div class="dw-gets">' +
+    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/delivery_truck_3d.png') + '" alt="트럭"><div><b>배송비 <em>무료</em></b><span>일부 도서산간 지역만 추가 배송비가 있습니다</span></div></div>' +
+    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡"><div><b>리본 문구 확인 카톡</b><span>접수 즉시 보내 드리고, <em>10분 안에</em> 고칠 수 있습니다</span></div></div>' +
+    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/camera_with_flash_3d.png') + '" alt="카메라"><div><b>배송완료 사진</b><span>도착하면 놓인 모습을 사진으로 보내 드립니다</span></div></div>' +
+    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/receipt_3d.png') + '" alt="영수증"><div><b>증빙</b><span>카드 결제는 카드 영수증, 무통장 입금은 세금계산서 발행</span></div></div>' +
+    '<div class="dw-get"><img class="dw-emo-m" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><div><b>카카오 가입 <em>5,000원</em> 쿠폰</b><span>최소 주문금액 없음 · 가입 후 30일</span></div></div>' +
+  '</div>' +
+'</section>' +
+/* 7. 옵션 + 쿠폰 + 마감 */
+'<section class="dw-sec dw-pad dw-s7">' +
+  '<h3 class="dw-t">결혼식 화환 <span class="dw-box">세 가지 옵션</span></h3>' +
+  '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
+  '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
+    '<a class="dw-tk-stub" href="#" data-dw="coupon"><img class="dw-tk-emo" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><span>쿠폰<br>받기</span></a></div>' +
+  '<p class="dw-cp-msg" data-dw="cpmsg" role="status" hidden></p>' +
+  '<p class="dw-deadline" data-dw="deadline">' + deadlineHTML() + '</p>' +
+  cta(' dw-cta-s') +
+'</section>' +
+/* 8. 주문 전 Check */
+'<section class="dw-sec dw-pad dw-s8">' +
+  '<span class="dw-label">주문 전 Check</span>' +
+  '<h2 class="dw-t">결혼식 화환,<br>알고 주문하세요!</h2>' +
+  '<div class="dw-faq">' +
+    '<div class="dw-fq"><h4><i>Q</i>웨딩홀에 3단 화환이 들어가나요? 배송비는요?</h4><p>일부 예식장은 3단 화환을 받지 않습니다. 해당되면 발주 전에 연락드려 쌀화환 등으로 바꿀지 여쭙니다. 기본 배송비는 무료이며, 일부 도서산간 지역만 추가됩니다. 추가 금액은 주소로 확인해 주문 확인 때 안내드립니다.</p></div>' +
+    '<div class="dw-fq"><h4><i>Q</i>리본에는 어떻게 적나요?</h4><p>오른쪽 리본에 경조사어(예: 결혼을 축하드립니다), 왼쪽 리본에 보내는 분(예: ○○주식회사 임직원 일동)을 적습니다. 무료로 인쇄하고 한자도 됩니다.</p></div>' +
+    '<div class="dw-fq"><h4><i>Q</i>주문한 뒤에는 어디로 연락하나요?</h4><p>주문하시면 접수 안내가 카카오톡 채팅방으로 갑니다. 그 방에 바로 적어 주시면 됩니다. 채팅은 매일 오전 8시~오후 7시입니다. <a href="' + KAKAO_HOME + '">카카오톡 채널 열기</a></p></div>' +
+    '<div class="dw-fq"><h4><i>Q</i>결제와 증빙은 어떻게 하나요?</h4><p>신용카드와 무통장 입금으로 결제할 수 있습니다. 무통장 입금은 입금 확인 후 제작합니다. 카드 결제는 카드 영수증, 무통장 입금은 세금계산서를 발행해 드립니다.</p></div>' +
+  '</div>' +
+'</section>' +
+/* 9. 마지막 */
+'<section class="dw-sec dw-pad dw-gray dw-final dw-s9">' +
+  '<p class="dw-brush">저녁 7시 전에 <span class="dw-o">주문하세요</span></p>' +
+  '<p class="dw-body">7시 전 접수는 오늘 배송합니다.<br>문구가 고민되면 카톡으로 물어보세요.</p>' +
+  cta() +
+'</section>' +
+'</div>';
+    }
+
+    function goBuy(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var target = document.getElementById('sit_ov') || document.getElementById('sit_ov_btn') || document.getElementById('sit');
+      if (!target) return;
+      var off = 12;
+      var hd = document.querySelector('#header_compact, .site_header_bar');
+      try {
+        var pos = hd ? window.getComputedStyle(hd).position : '';
+        if (pos === 'fixed' || pos === 'sticky') off += hd.offsetHeight;
+      } catch (e) { /* 무시 */ }
+      var y = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off;
+      try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
+      var hl = [document.getElementById('sit_sel_option'), document.getElementById('sit_ov_btn')];
+      for (var i = 0; i < hl.length; i++) {
+        (function (n) {
+          if (!n) return;
+          n.className = n.className.replace(/\s*dmf-wed-focus/g, '');
+          void n.offsetWidth; // 다시 누르면 강조를 다시 보여 주기 위함
+          n.className += ' dmf-wed-focus';
+          setTimeout(function () { n.className = n.className.replace(/\s*dmf-wed-focus/g, ''); }, 2600);
+        })(hl[i]);
+      }
+    }
+
+    function onCoupon(ev, msg) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (isMember()) {
+        msg.textContent = '로그인되어 있습니다. 신규 회원 쿠폰은 주문서(결제 화면)의 \'쿠폰적용\'에서 쓰실 수 있습니다.';
+        msg.hidden = false;
+        return;
+      }
+      try { window.localStorage.setItem(RET_KEY, JSON.stringify({ it: itId, ts: Date.now() })); } catch (e) { /* 무시 */ }
+      var back = '/shop/item.php?it_id=' + itId + '&need=wedding';
+      // 주문 로그인 화면(v5e)의 카카오 버튼과 같은 주소 형식: /bbs/login.php?provider=kakao&url=...
+      var to = (window.g5_bbs_url || '/bbs') + '/login.php?provider=kakao&url=' + encodeURIComponent(back);
+      if (window.__DMF_NO_NAV) { msg.setAttribute('data-dw-dest', to); return; } // 시험 전용(실제 사이트에는 없음)
+      location.href = to;
+    }
+
+    function build() {
+      if (document.getElementById('dmf-wedding')) return;
+      var anchor = document.getElementById('sit');
+      if (!anchor || !anchor.parentNode) return;
+      if (isMember()) delRet();
+
+      // 붓글씨 글꼴은 이 블록을 띄울 때만 불러옴(Gmarket Sans 는 CSS @font-face, 쓰일 때만 내려받음)
+      if (!document.getElementById('dmf-wed-font')) {
+        var lk = document.createElement('link');
+        lk.id = 'dmf-wed-font';
+        lk.rel = 'stylesheet';
+        lk.href = 'https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap';
+        (document.head || document.documentElement).appendChild(lk);
+      }
+
+      var box = document.createElement('div');
+      box.id = 'dmf-wedding';
+      box.className = 'dmfw';
+      box.setAttribute('data-it', itId);
+      box.innerHTML = html();
+
+      var gi = box.querySelectorAll('.dw-gal img');
+      for (var i = 0; i < gi.length; i++) {
+        gi[i].onerror = function () { var t = this.parentNode; if (t) t.style.display = 'none'; };
+      }
+      var buys = box.querySelectorAll('[data-dw="buy"]');
+      for (var b = 0; b < buys.length; b++) buys[b].addEventListener('click', goBuy);
+      var msg = box.querySelector('[data-dw="cpmsg"]');
+      var cp = box.querySelector('[data-dw="coupon"]');
+      if (cp && msg) cp.addEventListener('click', function (ev) { onCoupon(ev, msg); });
+
+      anchor.parentNode.insertBefore(box, anchor);
+
+      var dl = box.querySelector('[data-dw="deadline"]');
+      if (dl) {
+        var t = setInterval(function () {
+          if (!document.body.contains(dl)) { clearInterval(t); return; }
+          dl.innerHTML = deadlineHTML();
+        }, 30000);
+      }
+    }
+  } catch (e) { /* 어떤 경우에도 페이지를 깨뜨리지 않음 */ }
+})();
+
+  });
+
+  /* 실행 시점: 예전에는 <head> 안에서 바로 실행되며 DOMContentLoaded 때 화면을 고쳤다.
+     defer 로 받은 이 파일은 그보다 앞서(문서 다 읽은 직후) 실행되므로, 테마 스크립트(jQuery ready 등)와 순서를 예전과
+     맞추려고 블록 전체를 DOMContentLoaded 에 실행한다. 블록 하나가 오류 나도 다른 블록은 실행된다. */
+  var ran = false;
+  function runAll() {
+    if (ran) return;
+    ran = true;
+    for (var i = 0; i < blocks.length; i++) {
+      try { blocks[i][1](); } catch (e) { try { console.warn('[다모아] ' + blocks[i][0] + ' 건너뜀', e); } catch (e2) { /* 무시 */ } }
+    }
+  }
+  if (window.__dmfDCL || document.readyState === 'complete') runAll();
+  else {
+    document.addEventListener('DOMContentLoaded', runAll);
+    window.addEventListener('load', runAll); // 이미 DOMContentLoaded 가 지난 경우 대비
+  }
+})();

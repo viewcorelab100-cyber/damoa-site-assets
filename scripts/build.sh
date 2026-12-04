@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# dist/site.js · dist/site.css 를 src/ 에서 다시 만든다. 사용: scripts/build.sh v1.0.0
+# dist 는 손으로 고치지 않는다(다음 빌드 때 덮어써짐).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+VER="${1:?버전을 주세요. 예: scripts/build.sh v1.0.0}"
+
+# 순서 = 예전 '추가 script' 안의 블록 순서(주문 로그인 → 상품 쿠폰 → UX 2차) + 결혼식 상세
+JS_BLOCKS=(login_fix coupon_notice ux_round2 detail_wedding)
+# CSS 순서 = 깜빡임 방지 → 회원 화면 휴대폰 보정 → 별점 숨김 → 결혼식 상세
+CSS_BLOCKS=(early member_mobile hide_stars detail_wedding)
+
+mkdir -p dist
+{
+  echo "/* 다모아플라워 사이트 보정 묶음 ${VER} — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */"
+  echo "(function () {"
+  echo "  var cs = document.currentScript;"
+  echo "  if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?\$/, '');"
+  echo "  window.__DMF_SITE_VER = '${VER}';"
+  echo "  var blocks = [];"
+  echo "  function add(name, fn) { blocks.push([name, fn]); }"
+  for b in "${JS_BLOCKS[@]}"; do
+    echo ""
+    echo "  /* ===== src/${b}.js ===== */"
+    echo "  add('${b}', function () {"
+    cat "src/${b}.js"
+    echo ""
+    echo "  });"
+  done
+  cat <<'EOF'
+
+  /* 실행 시점: 예전에는 <head> 안에서 바로 실행되며 DOMContentLoaded 때 화면을 고쳤다.
+     defer 로 받은 이 파일은 그보다 앞서(문서 다 읽은 직후) 실행되므로, 테마 스크립트(jQuery ready 등)와 순서를 예전과
+     맞추려고 블록 전체를 DOMContentLoaded 에 실행한다. 블록 하나가 오류 나도 다른 블록은 실행된다. */
+  var ran = false;
+  function runAll() {
+    if (ran) return;
+    ran = true;
+    for (var i = 0; i < blocks.length; i++) {
+      try { blocks[i][1](); } catch (e) { try { console.warn('[다모아] ' + blocks[i][0] + ' 건너뜀', e); } catch (e2) { /* 무시 */ } }
+    }
+  }
+  if (window.__dmfDCL || document.readyState === 'complete') runAll();
+  else {
+    document.addEventListener('DOMContentLoaded', runAll);
+    window.addEventListener('load', runAll); // 이미 DOMContentLoaded 가 지난 경우 대비
+  }
+})();
+EOF
+} > dist/site.js
+
+{
+  echo "/* 다모아플라워 사이트 보정 묶음 ${VER} — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */"
+  for b in "${CSS_BLOCKS[@]}"; do
+    echo ""
+    echo "/* ===== src/${b}.css ===== */"
+    cat "src/${b}.css"
+  done
+} > dist/site.css
+
+node --check dist/site.js
+echo "built ${VER}: dist/site.js $(wc -c < dist/site.js) bytes, dist/site.css $(wc -c < dist/site.css) bytes"

@@ -1,0 +1,7 @@
+/* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
+ * 예전에는 각 스크립트가 <head> 안에서 바로 실행되며 같은 일을 했다(외부 파일은 defer 라 늦게 실행되므로 이 부분만 앞당김).
+ *  - dmf-co-pending : 주문 경로 로그인 화면을 바꾸는 동안 잠깐 숨김(1.5초 안전장치, login_fix.js 와 같음)
+ *  - dmf-of-early   : 주문서에서 입력칸을 가리는 둥근 버튼·채팅 말풍선 숨김(ux_round2.js 와 같음)
+ */
+html.dmf-co-pending #mb_login{visibility:hidden}
+html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{display:none !important}

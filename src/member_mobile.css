@@ -1,0 +1,7 @@
+/* 회원으로 로그인하면 테마가 휴대폰에서도 왼쪽 '나의 쇼핑 정보' 메뉴(#shop-content-left.mypage_sidebar)를 화면 절반 폭으로 띄움.
+   767px 이하에서만 본문을 전체 폭으로 먼저 보여 주고, 그 메뉴는 본문 아래로 내림(숨기지 않음). PC는 그대로. */
+@media (max-width:767px){
+  #container.gw-flex{flex-direction:column !important}
+  #shop-content-left.mypage_sidebar{order:2 !important;width:100% !important;max-width:100% !important;flex:none !important;margin-top:24px !important}
+  #shop-content-left.mypage_sidebar ~ #shop-content-right{order:1 !important;width:100% !important;max-width:100% !important;flex:none !important;padding-left:20px !important;padding-right:20px !important;box-sizing:border-box !important}
+}
