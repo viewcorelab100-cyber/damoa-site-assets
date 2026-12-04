@@ -1227,6 +1227,8 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
+  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
+  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">결혼식 화환 <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
@@ -1573,6 +1575,8 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
+  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
+  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">근조화환 <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('B200') + card('B203', true) + card('B205') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
@@ -1728,6 +1732,9 @@
       { f: '859469_copy_859479_1218140434_lS87A6GV_b8da271ed9c5656200d60b0cc9dcc34f85c38cb3.jpg', w: '225%', l: '-119.64%', t: '-67.19%' },
       { f: '859473_copy_859483_1218140434_av7QVy2K_fe50da6c5fb85cda73cfc8d67586a06d27961958.jpg', w: '233.33%', l: '-33.33%', t: '-29.44%' }
     ];
+    // 첫 화면 사진: 실제 C203 사진에서 리본 글씨만 니즈에 맞게 바꾼 것(개업 開業을 祝賀드립니다/축 개업, 행사 昇進을 祝賀드립니다/축 승진, PM 12-04).
+    // 카드·다른 상품은 원래 사진. C200·C204 는 아직 원래 사진(결혼 리본).
+    var HERO = { C203: 'C203_1_{need}.webp' };
     var FAQ_SHIP = '기본 배송비는 무료이며, 일부 도서산간 지역만 추가됩니다. 추가 금액은 주소로 확인해 주문 확인 때 안내드립니다.';
     var FAQ_TIME = '저녁 7시까지 접수하시면 접수 후 3시간 내 도착합니다. 휴일과 일부 외곽 지역은 더 걸릴 수 있습니다. 저녁 7시 이후 접수는 다음 날 오전 중(주말·공휴일은 오후 1시 전후) 배송합니다.';
     var FAQ_CONTACT = ['주문한 뒤에는 어디로 연락하나요?', '주문하시면 접수 안내가 카카오톡 채팅방으로 갑니다. 그 방에 바로 적어 주시면 됩니다. 채팅은 매일 오전 8시~오후 7시입니다. <a href="' + KAKAO_HOME + '">카카오톡 채널 열기</a>'];
@@ -1882,7 +1889,7 @@
     '<li><i>2</i><b>리본 문구 확인</b><span>카톡으로 다시 안내</span></li>' +
     '<li><i>3</i><b>도착 사진</b><span>도착하면 전송</span></li></ol>' +
   '</div>' +
-  '<div class="dw-hero"><img fetchpriority="high" decoding="async" width="1000" height="1000" src="' + orig(itId + '_1.jpg') + '" alt="' + p.name + '">' +
+  '<div class="dw-hero"><img fetchpriority="high" decoding="async" width="1000" height="1000" src="' + (HERO[itId] ? IMG + HERO[itId].replace('{need}', NEED) : orig(itId + '_1.jpg')) + '" alt="' + p.name + '">' +
     '<svg class="dw-stamp" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="dmf-dw-ring-' + NEED + '" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.55)" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="10.5" fill="currentColor" letter-spacing="2.2"><textPath href="#dmf-dw-ring-' + NEED + '">' + C.stamp + '</textPath></text><text class="dw-st-b" x="60" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">다모아</text><text class="dw-st-b" x="60" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">플라워</text></svg>' +
   '</div>' +
   '<div class="dw-mock">' +
@@ -1970,6 +1977,8 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
+  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
+  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">' + C.label + ' <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +

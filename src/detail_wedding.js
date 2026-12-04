@@ -220,6 +220,8 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
+  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
+  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">결혼식 화환 <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
