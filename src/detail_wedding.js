@@ -124,7 +124,7 @@
 /* 1. 첫 화면 */
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">결혼식 축하화환,</p>' +
-  '<h2 class="dw-t">도착했을까 걱정하는 대신,<br><span class="dw-box">도착 사진</span>을 받아 보세요</h2>' +
+  '<h2 class="dw-t">몇천 원 아끼고<br>갔는지도 모르는 화환보다,<br><span class="dw-box">도착 사진까지 확인</span>하는 화환</h2>' +
   '<p class="dw-body"><b>예식 30분~1시간 전</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다</p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
@@ -220,8 +220,6 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
-  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
-  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">결혼식 화환 <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +

@@ -1131,7 +1131,7 @@
 /* 1. 첫 화면 */
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">결혼식 축하화환,</p>' +
-  '<h2 class="dw-t">도착했을까 걱정하는 대신,<br><span class="dw-box">도착 사진</span>을 받아 보세요</h2>' +
+  '<h2 class="dw-t">몇천 원 아끼고<br>갔는지도 모르는 화환보다,<br><span class="dw-box">도착 사진까지 확인</span>하는 화환</h2>' +
   '<p class="dw-body"><b>예식 30분~1시간 전</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다</p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
@@ -1227,8 +1227,6 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
-  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
-  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">결혼식 화환 <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
@@ -1479,7 +1477,7 @@
 /* 1. 첫 화면 */
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">근조화환,</p>' +
-  '<h2 class="dw-t">잘 갔을까 걱정하는 대신,<br><span class="dw-box">빈소에 놓인 사진</span>을 받아 보세요</h2>' +
+  '<h2 class="dw-t">몇천 원 아끼고<br>갔는지도 모르는 화환보다,<br><span class="dw-box">도착 사진까지 확인</span>하는 화환</h2>' +
   '<p class="dw-body">저녁 7시까지 접수하시면 오늘,<br><b>접수 후 3시간 내</b> 빈소 호실로</p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo dw-brand" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
@@ -1575,8 +1573,6 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
-  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
-  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">근조화환 <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('B200') + card('B203', true) + card('B205') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
@@ -1732,9 +1728,10 @@
       { f: '859469_copy_859479_1218140434_lS87A6GV_b8da271ed9c5656200d60b0cc9dcc34f85c38cb3.jpg', w: '225%', l: '-119.64%', t: '-67.19%' },
       { f: '859473_copy_859483_1218140434_av7QVy2K_fe50da6c5fb85cda73cfc8d67586a06d27961958.jpg', w: '233.33%', l: '-33.33%', t: '-29.44%' }
     ];
-    // 첫 화면 사진: 실제 C203 사진에서 리본 글씨만 니즈에 맞게 바꾼 것(개업 開業을 祝賀드립니다/축 개업, 행사 昇進을 祝賀드립니다/축 승진, PM 12-04).
-    // 카드·다른 상품은 원래 사진. C200·C204 는 아직 원래 사진(결혼 리본).
-    var HERO = { C203: 'C203_1_{need}.webp' };
+    // 상품 사진: 실제 사진(C200·C203·C204)에서 리본 글씨만 니즈에 맞게 바꾼 것(PM 12-04) — 이 블록 안에서는 결혼 리본이 안 보이게
+    //   개업 = 祝 開業 / 개업을 축하드립니다(C200), 開業을 祝賀드립니다 / 축 개업(C203·C204), 행사 = 같은 자리에 昇進·승진.
+    //   첫 화면·옵션 카드·주문 과정 비교·주문서 예시 사진 모두 이 교체본. 결혼식 블록은 원래 사진 그대로.
+    var pic = function (id) { return IMG + id + '_1_' + NEED + '.webp'; };
     var FAQ_SHIP = '기본 배송비는 무료이며, 일부 도서산간 지역만 추가됩니다. 추가 금액은 주소로 확인해 주문 확인 때 안내드립니다.';
     var FAQ_TIME = '저녁 7시까지 접수하시면 접수 후 3시간 내 도착합니다. 휴일과 일부 외곽 지역은 더 걸릴 수 있습니다. 저녁 7시 이후 접수는 다음 날 오전 중(주말·공휴일은 오후 1시 전후) 배송합니다.';
     var FAQ_CONTACT = ['주문한 뒤에는 어디로 연락하나요?', '주문하시면 접수 안내가 카카오톡 채팅방으로 갑니다. 그 방에 바로 적어 주시면 됩니다. 채팅은 매일 오전 8시~오후 7시입니다. <a href="' + KAKAO_HOME + '">카카오톡 채널 열기</a>'];
@@ -1743,7 +1740,6 @@
     var CFG = {
       opening: {
         label: '개업 화환', lead: '개업 축하화환,', cta: '개업 화환 보내기',
-        t1: '제때 갔을까 걱정하는 대신,', box: '매장 앞에 놓인 사진',
         body: '저녁 7시 전 접수는 <b>접수 후 3시간 내</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다',
         stamp: 'DAMOA FLOWER · 개업 축하화환 ·',
         ktPlace: '○○카페 1층(○○로 12)', ktWhen: '12월 4일(금) 접수 후 바로', ktRibbon: '祝 開業 / ○○산업 대표 김○○',
@@ -1762,7 +1758,6 @@
       },
       event: {
         label: '행사 화환', lead: '행사 축하화환,', cta: '행사 화환 보내기',
-        t1: '잘 도착했을까 걱정하는 대신,', box: '행사장에 놓인 사진',
         body: '저녁 7시 전 접수는 <b>접수 후 3시간 내</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다',
         stamp: 'DAMOA FLOWER · 행사 축하화환 ·',
         ktPlace: '○○빌딩 3층 대회의실', ktWhen: '12월 4일(금) 접수 후 바로', ktRibbon: '祝 就任 / ○○산업 임직원 일동',
@@ -1862,7 +1857,7 @@
       var card = function (id, main) {
         var q = PRODUCTS[id];
         return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=' + NEED + '">' +
-          '<img loading="lazy" src="' + orig(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
+          '<img loading="lazy" src="' + pic(id) + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
       };
       var chips = function () {
         var all = C.chips; // 주문서 축하 추천 문구(ux_round2.js CHIPS.chukha) 중 이 니즈에 맞는 것만 — 결혼 문구는 예시에서 뺌
@@ -1881,7 +1876,7 @@
 /* 1. 첫 화면 */
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">' + C.lead + '</p>' +
-  '<h2 class="dw-t">' + C.t1 + '<br><span class="dw-box">' + C.box + '</span>을 받아 보세요</h2>' +
+  '<h2 class="dw-t">몇천 원 아끼고<br>갔는지도 모르는 화환보다,<br><span class="dw-box">도착 사진까지 확인</span>하는 화환</h2>' +
   '<p class="dw-body">' + C.body + '</p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
@@ -1889,7 +1884,7 @@
     '<li><i>2</i><b>리본 문구 확인</b><span>카톡으로 다시 안내</span></li>' +
     '<li><i>3</i><b>도착 사진</b><span>도착하면 전송</span></li></ol>' +
   '</div>' +
-  '<div class="dw-hero"><img fetchpriority="high" decoding="async" width="1000" height="1000" src="' + (HERO[itId] ? IMG + HERO[itId].replace('{need}', NEED) : orig(itId + '_1.jpg')) + '" alt="' + p.name + '">' +
+  '<div class="dw-hero"><img fetchpriority="high" decoding="async" width="1000" height="1000" src="' + pic(itId) + '" alt="' + p.name + '">' +
     '<svg class="dw-stamp" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="dmf-dw-ring-' + NEED + '" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.55)" stroke="currentColor" stroke-width="1.5"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1"/><text font-size="10.5" fill="currentColor" letter-spacing="2.2"><textPath href="#dmf-dw-ring-' + NEED + '">' + C.stamp + '</textPath></text><text class="dw-st-b" x="60" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">다모아</text><text class="dw-st-b" x="60" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">플라워</text></svg>' +
   '</div>' +
   '<div class="dw-mock">' +
@@ -1925,9 +1920,9 @@
 '<section class="dw-sec dw-s3">' +
   '<div class="dw-slogan"><p class="dw-body">주문 뒤에도 확인할 수 있게</p><p class="dw-brush">다모아는 <span class="dw-o">이렇게</span> 보냅니다</p></div>' +
   '<div class="dw-vs"><div class="dw-bg"></div>' +
-    '<div class="dw-col dw-them"><h4>일반적인<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + orig('C200_2.jpg') + '" alt=""></div>' +
+    '<div class="dw-col dw-them"><h4>일반적인<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + pic('C200') + '" alt=""></div>' +
       '<div class="dw-row" data-k="문구">주문서에 입력</div><div class="dw-row" data-k="시간">희망 배송 시간 입력</div><div class="dw-row" data-k="확인">배송 완료</div><div class="dw-row" data-k="증빙">결제</div></div>' +
-    '<div class="dw-col dw-us"><h4>다모아<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + orig('C203_2.jpg') + '" alt=""></div>' +
+    '<div class="dw-col dw-us"><h4>다모아<br>주문 과정</h4><div class="dw-ph"><img loading="lazy" src="' + pic('C203') + '" alt=""></div>' +
       '<div class="dw-row">리본 문구를<br>카톡으로 다시 확인</div><div class="dw-row">' + C.row2 + '</div><div class="dw-row">도착하면 사진 전송<span class="dw-tag">사진으로 확인</span></div><div class="dw-row">카드 영수증 /<br>무통장 세금계산서</div></div>' +
   '</div>' +
   '<div class="dw-bars"><h3 class="dw-t">주문부터 도착까지</h3>' +
@@ -1942,7 +1937,7 @@
   '<p class="dw-body dw-sub">' + C.sub4 + '</p>' +
   '<div class="dw-formmock"><div class="dw-bar"><i></i></div><div class="dw-fm"><div class="dw-fm-box">' +
     '<div class="dw-fm-head"><b>리본 문구 1</b><span>리본 문구보기</span></div>' +
-    '<div class="dw-fm-item"><img loading="lazy" src="' + orig('C203_1.jpg') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
+    '<div class="dw-fm-item"><img loading="lazy" src="' + pic('C203') + '" alt=""><div><p><i></i>리본 메세지</p></div></div>' +
     '<div class="dw-fm-lab">오른쪽 리본 (경조사어)</div><div class="dw-fm-in dw-filled">' + C.chip + '</div>' +
     '<div class="dw-fm-ct">자주 쓰는 문구 (누르면 채워집니다)</div>' +
     '<div class="dw-fm-chips">' + chips() + '</div>' +
@@ -1977,8 +1972,6 @@
 '</section>' +
 /* 7. 옵션 + 쿠폰 + 마감 */
 '<section class="dw-sec dw-pad dw-s7">' +
-  /* 가격 프레이밍(PM 12-04) — 기존 s3 슬로건 본문 모양 그대로 */
-  '<div class="dw-slogan"><p class="dw-body">몇천 원 아끼고 <b>갔는지도 모르는 화환</b>보다,<br><b>도착 사진까지 확인하는 화환</b></p></div>' +
   '<h3 class="dw-t">' + C.label + ' <span class="dw-box">세 가지 옵션</span></h3>' +
   '<div class="dw-cards">' + card('C200') + card('C203', true) + card('C204') + '</div>' +
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
