@@ -1,20 +1,21 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.0 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.1 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.0';
+  window.__DMF_SITE_VER = 'v1.0.1';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
   /* ===== src/login_fix.js ===== */
   add('login_fix', function () {
-/* 다모아플라워 주문 로그인 화면 개선 (v5e, 2026-12-02 카카오·네이버 위·쿠폰 표시·비회원 아래, 가입완료 쿠폰 카드, 가입 뒤 사던 상품 주문서로)
- * 설치 위치: 관리자 > 기본환경설정 > 추가 script, css (모든 페이지 <head>)
+/* 다모아플라워 주문 로그인 화면 개선 (v6, 2026-12-04 테마 탭형 로그인 화면 대응 / v5e 2026-12-02 가입완료 쿠폰 카드·가입 뒤 사던 상품 주문서로)
+ * 설치 위치: damoa-site-assets dist/site.js (관리자 '추가 script' 의 불러오기 코드가 받음)
  * 하는 일
- *  1) /bbs/login.php 이 주문서(orderform)·장바구니(cart.php)로 가는 길일 때만:
- *     '카카오로 로그인'(테두리 위 '회원가입 시 5,000원 할인쿠폰' 표시) → '네이버로 로그인'(같은 크기, 표시 없음)
- *     → '회원가입 없이 주문'(동의 한 줄 + 비회원으로 주문하기) → 아이디 로그인 순서로 정리.
- *     개인정보 전문은 '보기'로 접어 둠. 일반 로그인 화면(주문 아님)은 그대로.
+ *  1) /bbs/login.php 이 주문서(orderform)·장바구니(cart.php)로 가는 길일 때만(provider 없음), 테마 탭형 화면(#gw_login)에:
+ *     맨 위 '카카오로 가입하고 5,000원 쿠폰 받기'(테마 카카오 로그인 링크 주소 그대로, 누르면 테마 링크를 대신 눌러 테마 동작 유지)
+ *     → 원래 비회원 구매(동의·'비회원으로 구매하기' 테마 요소 그대로, 큰 제목만 작은 구분선으로)
+ *     → 아래 작게 '네이버로 로그인' · '아이디로 로그인'(테마 탭 전환). 탭 줄은 숨기고, 비회원 쪽 일반 회원가입·쿠폰 말풍선은 숨김.
+ *     필요한 요소가 하나라도 없으면 아무것도 안 바꿈(원래 화면 그대로). 일반 로그인 화면(주문 아님)은 그대로.
  *  2) 그 화면에서 소셜 로그인을 누르면 30분 동안 "주문 중" 표시를 남김. 주문서에 도착하면 표시를 지움.
  *  3) 상품 페이지를 보면 마지막 상품 주소(상품 번호만)를 하루 동안 기억함(가입완료 화면의 '돌아가기'용).
  *  4) 가입완료 화면(/bbs/register_result.php 또는 #reg_result): 모든 신규 가입자에게 내용 맨 위에 쿠폰 카드.
@@ -31,8 +32,8 @@
 (function () {
   'use strict';
   try {
-    if (window.__dmfLoginFixV5d) return; // 두 번 실행 방지
-    window.__dmfLoginFixV5d = true;
+    if (window.__dmfLoginFixV6) return; // 두 번 실행 방지
+    window.__dmfLoginFixV6 = true;
     var FLAG_KEY = 'dmf_order_return_v1';
     var TTL_MS = 30 * 60 * 1000;
     var RETURN_TO = '/shop/orderform.php';
@@ -46,42 +47,27 @@
     // __DMF_PREVIEW_PATH 는 로컬 미리보기 파일 전용(실제 사이트에는 없음)
     var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
 
+    /* v6(12-04): 탭형 로그인 화면(#gw_login) — 색은 카카오 #FEE500·네이버 #03C75A·테마 --main-color 만 씀 */
     var CSS = [
-      '#mb_login.dmf-co-active{padding:20px 16px 24px;margin-top:8px}',
-      '.dmf-co{display:block}',
-      /* 비회원 묶음: 테두리·제목 없음 */
-      '.dmf-co #mb_login_notmb.dmf-guest{padding:0;margin:0;border:0;background:none;box-shadow:none}',
-      /* 동의 한 줄 */
-      '.dmf-co .dmf-agree{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:6px 4px;border:1px solid transparent;border-radius:8px;text-align:left}',
-      '.dmf-co .dmf-agree.dmf-agree-invalid{border-color:#d93025;background:#fdecea}',
-      '.dmf-co .dmf-agree-label{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:36px;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
-      '.dmf-co .dmf-agree input.dmf-agree-box{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--main-color,#e07a5f);-webkit-appearance:checkbox;appearance:auto;position:static;opacity:1;display:inline-block}',
-      '.dmf-co .dmf-agree-text{font-size:14px;color:#333;line-height:1.4}',
-      '.dmf-co .dmf-agree.dmf-agree-invalid .dmf-agree-text{color:#d93025}',
-      '.dmf-co .dmf-privacy-toggle{flex:0 0 auto;margin:0;padding:8px 4px;border:0;background:none;color:#888;font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}',
-      '.dmf-co #mb_login_notmb p.dmf-agree-error{background:none;margin:2px 4px 0;padding:0;color:#d93025;font-size:13px;text-align:left;line-height:1.4}',
-      '.dmf-co #mb_login_notmb p.dmf-agree-error:empty{display:none}',
-      '.dmf-co #guest_privacy.dmf-privacy{height:auto;margin:6px 0 0}',
-      '.dmf-co #guest_privacy.dmf-privacy .guest_privacy_inner{height:160px;margin:12px;padding-right:8px}',
-      '.dmf-co #guest_privacy.dmf-privacy.dmf-collapsed{display:none}',
-      /* 두 버튼: 모양·크기·글꼴 완전히 같게 */
-      '#mb_login .dmf-co .dmf-btn{box-sizing:border-box !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:8px;width:100% !important;height:52px !important;margin:0 !important;padding:0 16px !important;border:0 !important;border-radius:30px !important;font-family:inherit !important;font-size:16px !important;font-weight:700 !important;line-height:1 !important;color:#fff !important;text-decoration:none !important;cursor:pointer;background-image:none !important;-webkit-appearance:none;appearance:none}',
-      '#mb_login .dmf-co .dmf-btn:active{opacity:.85}',
-      '#mb_login .dmf-co .dmf-guest-btn{margin-top:8px !important;background-color:var(--main-color,#e07a5f) !important}',
-      '#mb_login .dmf-co .dmf-naver-wrap{margin:10px 0 0;padding:0}',
-      '#mb_login .dmf-co a.sns-naver.dmf-naver-btn{background-color:#03C75A !important}',
-      '#mb_login .dmf-co a.sns-naver.dmf-naver-btn > .ico, #mb_login .dmf-co a.sns-naver.dmf-naver-btn > .txt{display:none !important}',
-      '#mb_login .dmf-co .dmf-has-badge{position:relative;margin-top:14px}',
-      '#mb_login .dmf-co .dmf-has-badge:first-child{margin-top:12px}',
-      '.dmf-co .dmf-coupon-badge{position:absolute;top:-11px;right:18px;z-index:1;display:inline-block;padding:3px 10px;border-radius:12px;background:#d93025;color:#fff;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15);pointer-events:none}',
-      '.dmf-co .dmf-guest-title{margin:22px 0 6px;padding:14px 0 0;border-top:1px solid #eee;font-size:13px;color:#888;text-align:center}',
-      '#mb_login .dmf-co a.sns-kakao.dmf-kakao-btn{background-color:#FEE500 !important;color:rgba(0,0,0,.85) !important}',
-      '#mb_login .dmf-co a.sns-kakao.dmf-kakao-btn > .ico, #mb_login .dmf-co a.sns-kakao.dmf-kakao-btn > .txt{display:none !important}',
-      '.dmf-co .dmf-kakao-logo{display:inline-block;width:20px;height:18px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 18%27><path fill=%27%23000%27 d=%27M10 0C4.48 0 0 3.5 0 7.82c0 2.8 1.88 5.26 4.7 6.64l-.95 3.48c-.08.3.26.55.52.38l4.15-2.74c.52.07 1.05.1 1.58.1 5.52 0 10-3.5 10-7.82S15.52 0 10 0z%27/></svg>")}',
-      '.dmf-co .dmf-naver-logo{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:17px;font-weight:900;line-height:1;color:#fff}',
-      /* 아이디 로그인 */
-      '.dmf-co .dmf-member{margin:22px 0 0;padding:14px 0 0;border-top:1px solid #eee}',
-      '.dmf-co .dmf-member-title{font-size:13px;font-weight:400;margin:0 0 4px;color:#888;text-align:center}'
+      '#gw_login.dmf-co-active #tabs{display:none !important}',
+      '.dmf-co{margin:0 0 4px}',
+      '.dmf-co a.dmf-kakao{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0;padding:10px 16px;border:0;border-radius:30px;background:#FEE500;color:rgba(0,0,0,.85) !important;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none !important;word-break:keep-all;-webkit-tap-highlight-color:transparent}',
+      '.dmf-co a.dmf-kakao:active{opacity:.85}',
+      '.dmf-co a.dmf-kakao b{font-weight:800}',
+      '.dmf-co .dmf-kakao-logo{flex:0 0 auto;display:inline-block;width:20px;height:18px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 18%27><path fill=%27%23000%27 d=%27M10 0C4.48 0 0 3.5 0 7.82c0 2.8 1.88 5.26 4.7 6.64l-.95 3.48c-.08.3.26.55.52.38l4.15-2.74c.52.07 1.05.1 1.58.1 5.52 0 10-3.5 10-7.82S15.52 0 10 0z%27/></svg>")}',
+      '@media (max-width:480px){.dmf-co a.dmf-kakao{gap:6px;padding:10px 8px;font-size:15px;letter-spacing:-.4px}.dmf-co .dmf-kakao-logo{width:18px;height:16px}}',
+      '.dmf-co .dmf-kakao-sub{margin:8px 0 0;font-size:13px;line-height:1.45;color:#888;text-align:center;word-break:keep-all}',
+      /* 비회원 묶음: 원래 요소 그대로, 제목만 작은 구분선으로 */
+      '.dmf-or{display:flex;align-items:center;gap:10px;margin:26px 0 0;font-size:13px;color:#888;line-height:1.4;white-space:nowrap}',
+      '.dmf-or:before,.dmf-or:after{content:"";flex:1 1 auto;height:1px;background:#eee}',
+      '#gw_login.dmf-co-active #mb_login_od_wr .mb-login-argree{margin-top:14px !important}',
+      /* 아래 작은 링크 */
+      '.dmf-more{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 0;margin:28px 0 8px;padding:18px 0 0;border-top:1px solid #eee;font-size:14px;line-height:1.4}',
+      '.dmf-more a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;color:#333 !important;text-decoration:none !important;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+      '.dmf-more a + a{border-left:1px solid #eee}',
+      '.dmf-more .dmf-naver-logo{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:#03C75A;color:#fff;font-size:12px;font-weight:900;line-height:1}',
+      '.dmf-more [hidden]{display:none !important}',
+      '.dmf-more a[hidden] + a{border-left:0}'
     ].join('\n');
 
     /* 가입완료 쿠폰 카드 — 색은 여기서만 정함 */
@@ -166,15 +152,10 @@
     var isLogin = path.indexOf('/bbs/login.php') !== -1 && !getParam('provider');
     var urlParam = getParam('url');
     if (isLogin && (isOrderTarget(urlParam) || !urlParam)) {
-      // 주소에 주문서가 보이면 깜빡임 방지로 바꾸는 동안만 잠깐 숨김(최대 1.5초 안전장치).
-      // 주소에 url 이 없으면 숨기지 않고, 화면 안 hidden url 값으로만 판단한다.
+      // 깜빡임 방지: 불러오기 코드(관리자 '추가 script' 인라인)가 <html>에 dmf-co-pending 을 붙여 두면
+      // site.css(early.css)가 #gw_login 을 잠깐 숨긴다(최대 1.5초). 여기서는 바꾼 뒤 그 표시를 뗀다.
       var root = document.documentElement;
       var unhide = function () { root.className = root.className.replace(/\s*dmf-co-pending/g, ''); };
-      if (urlParam) {
-        root.className += ' dmf-co-pending';
-        addStyle('dmf-co-pending-style', 'html.dmf-co-pending #mb_login{visibility:hidden}');
-        setTimeout(unhide, 1500);
-      }
       onReady(function () {
         try { buildCheckout(); } catch (e) { /* 실패 시 원래 화면 그대로 */ }
         unhide();
@@ -191,137 +172,133 @@
       } catch (e) { /* 무시 */ }
     });
 
+    /* v6(12-04): 테마 탭형 로그인 화면(#gw_login: [로그인][비회원 바로구매] 탭)에 덧붙임.
+       맨 위 카카오 버튼(테마 카카오 링크 주소 그대로) → 원래 비회원 구매(동의·'비회원으로 구매하기' 그대로)
+       → 아래 작게 네이버로 로그인 · 아이디로 로그인(테마 탭 전환). 필요한 요소가 하나라도 없으면 아무것도 안 바꿈. */
     function buildCheckout() {
-      var wrap = document.getElementById('mb_login');
-      var form = document.forms.flogin || document.getElementById('flogin');
-      var guest = document.getElementById('mb_login_notmb');
-      var agree = document.getElementById('agree');
-      var privacy = document.getElementById('guest_privacy');
-      if (!wrap || !form || !guest || !agree || !privacy) return;
-      if (typeof window.guest_submit !== 'function') return;
-      if (form.parentNode !== wrap || guest.parentNode !== wrap) return;
-      if (!form.url || !isOrderTarget(form.url.value)) return;
       if (document.getElementById('dmf-co')) return; // 두 번 실행 방지
-      var snsBlock = document.getElementById('sns_login');
-      var naver = form.querySelector('a.sns-naver');
-      var kakao = form.querySelector('a.sns-kakao') || (snsBlock && snsBlock.querySelector('a.sns-kakao'));
+      var wrap = document.getElementById('gw_login');
+      var tabs = document.getElementById('tabs');
+      var memberPane = document.getElementById('gw-member-login');
+      var guestPane = document.getElementById('mb_login_od_wr');
+      var form = document.forms.flogin;
+      var agree = document.getElementById('agree');
+      if (!wrap || !tabs || !memberPane || !guestPane || !form || !agree) return;
+      if (!wrap.contains(tabs) || !wrap.contains(memberPane) || !wrap.contains(guestPane)) return;
+      if (!memberPane.contains(form) || !guestPane.contains(agree)) return;
+      if (typeof window.guest_submit !== 'function') return;
+      if (!form.url || !isOrderTarget(form.url.value)) return;
+      var tabMember = tabs.querySelector('[data-target="#gw-member-login"]');
+      var tabGuest = tabs.querySelector('[data-target="#mb_login_od_wr"]');
+      if (!tabMember || !tabGuest) return;
+      if (!guestPane.querySelector('a[href*="guest_submit"]')) return;
+      var sns = document.getElementById('sns_login');
+      var kakao = sns && sns.querySelector('a.sns-kakao[href]');
+      if (!kakao || !/[?&]provider=kakao/.test(kakao.getAttribute('href') || '')) return;
+      var naver = sns.querySelector('a.sns-naver[href]');
+      if (naver && !/[?&]provider=naver/.test(naver.getAttribute('href') || '')) naver = null;
 
       addStyle('dmf-co-style', CSS);
-
       function hide(n) { if (n) { n.setAttribute('data-dmf-hidden', '1'); n.style.display = 'none'; } }
 
+      // 소셜 로그인을 누르면(원래 버튼이든 아래 대신 버튼이든) 30분 '주문 중' 표시 — 가입완료 화면의 '주문 계속하기'용
+      function remember() {
+        store('set', { returnTo: orderPath(form.url && form.url.value), item: lastItemId(), ts: Date.now() });
+      }
+      kakao.addEventListener('click', remember, true);
+      if (naver) naver.addEventListener('click', remember, true);
+
+      // 대신 버튼: 주소는 테마 링크 그대로, 누르면 테마 원래 링크를 눌러 테마 동작(휴대폰 이동·PC 팝업)을 그대로 씀
+      function proxy(a, orig) {
+        a.href = orig.getAttribute('href');
+        a.addEventListener('click', function (ev) {
+          if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button > 0) return; // 새 탭 열기 등은 브라우저에 맡김
+          ev.preventDefault();
+          orig.click();
+        });
+        return a;
+      }
+
+      /* 1) 맨 위: 카카오 가입·로그인 (F22: 가입하면 5,000원 쿠폰 자동 지급, 최소 주문금액 없음) */
       var co = el('div', 'dmf-co');
       co.id = 'dmf-co';
+      var kb = proxy(el('a', 'dmf-kakao'), kakao);
+      kb.setAttribute('data-dmf', 'kakao');
+      var kl = el('span', 'dmf-kakao-logo');
+      kl.setAttribute('aria-hidden', 'true');
+      var kt = el('span', 'dmf-kakao-text');
+      kt.appendChild(document.createTextNode('카카오로 가입하고 '));
+      kt.appendChild(el('b', '', '5,000원 쿠폰'));
+      kt.appendChild(document.createTextNode(' 받기'));
+      kb.appendChild(kl);
+      kb.appendChild(kt);
+      co.appendChild(kb);
+      co.appendChild(el('p', 'dmf-kakao-sub', '가입하면 바로 지급 · 최소 주문금액 없음'));
+      wrap.insertBefore(co, tabs);
 
-      /* 1) 비회원: 원래 section 을 옮기고 원래 제목·안내·라벨·버튼은 숨김(삭제 안 함) */
-      guest.className += ' dmf-guest';
-      var oldChildren = Array.prototype.slice.call(guest.children);
-      for (var j = 0; j < oldChildren.length; j++) {
-        var k = oldChildren[j];
-        if (k === privacy || k === agree || k.tagName === 'SCRIPT') continue;
-        hide(k);
+      /* 2) 비회원 구매: 원래 요소 그대로. 큰 제목만 숨기고 작은 구분선, 아래 일반 회원가입(쿠폰 말풍선)은 숨김 */
+      hide(guestPane.querySelector('h2'));
+      var or = el('p', 'dmf-or', '또는 회원가입 없이 구매');
+      guestPane.insertBefore(or, guestPane.firstChild);
+      hide(guestPane.querySelector('.mb_login_odinfo_join'));
+      // 로그인 탭의 회원가입 버튼은 두고 말풍선만 숨김(쿠폰은 위 카카오 버튼에서 안내)
+      var tips = memberPane.querySelectorAll('.gw-member-join-container .gw-tooltip');
+      for (var t = 0; t < tips.length; t++) hide(tips[t].parentNode && tips[t].parentNode.tagName === 'UL' ? tips[t].parentNode : tips[t]);
+
+      /* 3) 아래 작게: 네이버로 로그인 · 아이디로 로그인 / (로그인 탭일 때) 비회원으로 구매하기 */
+      var more = el('div', 'dmf-more');
+      more.id = 'dmf-co-more';
+      var nb = null;
+      if (naver) {
+        nb = proxy(el('a', ''), naver);
+        nb.setAttribute('data-dmf', 'naver');
+        var nl = el('span', 'dmf-naver-logo', 'N');
+        nl.setAttribute('aria-hidden', 'true');
+        nb.appendChild(nl);
+        nb.appendChild(document.createTextNode('네이버로 로그인'));
+        more.appendChild(nb);
       }
+      var toMember = el('a', '', '아이디로 로그인');
+      toMember.href = '#gw-member-login';
+      toMember.setAttribute('role', 'button');
+      toMember.setAttribute('data-dmf', 'to-member');
+      var toGuest = el('a', '', '비회원으로 구매하기');
+      toGuest.href = '#mb_login_od_wr';
+      toGuest.setAttribute('role', 'button');
+      toGuest.setAttribute('data-dmf', 'to-guest');
+      more.appendChild(toMember);
+      more.appendChild(toGuest);
+      wrap.appendChild(more);
 
-      // 동의 한 줄: [체크칸] [필수] 개인정보 수집·이용 동의 ...... 보기
-      var agreeRow = el('div', 'dmf-agree');
-      var agreeLabel = el('label', 'dmf-agree-label');
-      agreeLabel.setAttribute('for', 'agree');
-      agree.checked = false; // 미리 체크하지 않음
-      agree.className += ' dmf-agree-box';
-      agreeLabel.appendChild(agree);
-      agreeLabel.appendChild(el('span', 'dmf-agree-text', '[필수] 개인정보 수집·이용 동의'));
-      var toggle = el('button', 'dmf-privacy-toggle', '보기');
-      toggle.type = 'button';
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-controls', 'guest_privacy');
-      agreeRow.appendChild(agreeLabel);
-      agreeRow.appendChild(toggle);
-      privacy.className += ' dmf-privacy dmf-collapsed';
-      toggle.addEventListener('click', function () {
-        var open = /dmf-collapsed/.test(privacy.className);
-        privacy.className = open ? privacy.className.replace(/\s*dmf-collapsed/g, '')
-                                 : privacy.className + ' dmf-collapsed';
-        toggle.textContent = open ? '닫기' : '보기';
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-
-      var err = el('p', 'dmf-agree-error');
-      err.id = 'dmf-agree-error';
-      err.setAttribute('role', 'alert');
-      err.setAttribute('aria-live', 'assertive');
-
-      var btn = el('button', 'dmf-btn dmf-guest-btn', '비회원으로 주문하기');
-      btn.type = 'button';
-      btn.addEventListener('click', function () {
-        if (!agree.checked) {
-          err.textContent = '동의에 체크해 주세요.';
-          agreeRow.className = agreeRow.className.replace(/\s*dmf-agree-invalid/g, '') + ' dmf-agree-invalid';
-          try { agreeRow.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { agreeRow.scrollIntoView(); }
-          try { agree.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
-          return;
+      function isActive(n) { return /(^|\s)active(\s|$)/.test(n.className); }
+      function sync() {
+        var m = isActive(memberPane) && !isActive(guestPane);
+        toMember.hidden = m;
+        if (nb) nb.hidden = m; // 로그인 탭에는 테마 네이버·카카오 버튼이 있음
+        toGuest.hidden = !m;
+      }
+      function setActive(n, on) {
+        n.className = on ? (isActive(n) ? n.className : n.className + ' active') : n.className.replace(/(^|\s)active(?=\s|$)/g, ' ').replace(/\s+$/, '');
+      }
+      function switchTo(li, pane, other) {
+        try { li.click(); } catch (e) { /* 아래에서 직접 맞춤 */ } // 테마 탭 동작 그대로
+        if (!isActive(pane) || isActive(other)) { // 테마 동작이 안 먹으면 직접
+          setActive(tabMember, li === tabMember); setActive(tabGuest, li === tabGuest);
+          setActive(pane, true); setActive(other, false);
         }
-        window.guest_submit(form); // 원래 함수 그대로(주문서로 POST)
+        sync();
+        try { co.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* 무시 */ }
+      }
+      toMember.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        switchTo(tabMember, memberPane, guestPane);
+        try { var id = document.getElementById('login_id'); if (id) id.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
       });
-      agree.addEventListener('change', function () {
-        if (agree.checked) {
-          err.textContent = '';
-          agreeRow.className = agreeRow.className.replace(/\s*dmf-agree-invalid/g, '');
-        }
+      toGuest.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        switchTo(tabGuest, guestPane, memberPane);
       });
-
-      var firstChild = guest.firstChild;
-      guest.insertBefore(agreeRow, firstChild);
-      guest.insertBefore(err, firstChild);
-      guest.insertBefore(privacy, firstChild);
-      guest.insertBefore(btn, firstChild);
-      // 비회원 묶음은 소셜 버튼 아래에 붙임(아래 3) 참고)
-
-      /* 2) 카카오·네이버: 원래 링크(주소 그대로)를 옮겨 같은 버튼 모양으로 (카카오 먼저) */
-      function socialBtn(a, cls, logoCls, logoText, label) {
-        if (!a) return;
-        var w = el('div', 'dmf-naver-wrap');
-        a.className += ' dmf-btn ' + cls;
-        a.setAttribute('aria-label', label);
-        a.removeAttribute('title');
-        var lg = el('span', logoCls, logoText);
-        lg.setAttribute('aria-hidden', 'true');
-        a.appendChild(lg);
-        a.appendChild(el('span', 'dmf-naver-text', label));
-        w.appendChild(a);
-        co.appendChild(w);
-        a.addEventListener('click', function () {
-          store('set', { returnTo: orderPath(form.url && form.url.value), item: lastItemId(), ts: Date.now() });
-        }, true);
-      }
-      // v5c(PM 12-02): 카카오(쿠폰 표시) → 네이버(같은 크기, 표시 없음)
-      socialBtn(kakao, 'dmf-kakao-btn', 'dmf-kakao-logo', '', '카카오로 로그인');
-      socialBtn(naver, 'dmf-naver-btn', 'dmf-naver-logo', 'N', '네이버로 로그인');
-      // 카카오 버튼 테두리 위 쿠폰 표시(신규회원 쿠폰 F22, 소셜 가입도 자동 지급 확인 12-02)
-      if (kakao && kakao.parentNode) {
-        kakao.parentNode.className += ' dmf-has-badge';
-        kakao.parentNode.appendChild(el('span', 'dmf-coupon-badge', '회원가입 시 5,000원 할인쿠폰'));
-      }
-      // 다른 소셜 버튼이 없으면 원래 '소셜계정으로 로그인' 블록은 숨김
-      if ((kakao || naver) && snsBlock) {
-        var leftIcons = snsBlock.querySelectorAll('a.sns-icon');
-        var anyShown = false;
-        for (var q = 0; q < leftIcons.length; q++) if (!leftIcons[q].getAttribute('data-dmf-hidden')) anyShown = true;
-        if (!anyShown) hide(snsBlock);
-      }
-
-      /* 3) 비회원: 소셜 버튼 아래로 */
-      var guestTitle = el('p', 'dmf-guest-title', '회원가입 없이 주문');
-      co.appendChild(guestTitle);
-      co.appendChild(guest);
-
-      /* 3) 아이디 로그인: 기존 form 을 그대로 옮김 */
-      var member = el('section', 'dmf-member');
-      member.appendChild(el('h2', 'dmf-member-title', '아이디로 로그인'));
-      member.appendChild(form);
-      co.appendChild(member);
-
-      hide(wrap.querySelector('h1'));
-      wrap.insertBefore(co, wrap.firstChild);
+      sync();
       wrap.className += ' dmf-co-active';
     }
 
