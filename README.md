@@ -18,6 +18,8 @@
 | `src/detail_base.css` · `detail_fonts.css` | 상세 블록 공통 레이아웃(결혼식·근조 같음)·글꼴. 빌드 때 `#dmf-need` 를 `#dmf-wedding`·`#dmf-funeral` 두 벌로 넣음. 니즈별 `detail_*.css` 는 **색 토큰만** |
 | `src/detail_chukha.js` | 개업·행사 상세 블록 — `item.php?it_id=C200·C203·C204&need=opening` / `need=event`. 결혼식과 디자인·색 같음(글만 다름), 사진은 `img/detail_wedding/` 재사용 |
 | `src/detail_funeral.js` / `.css` | 근조화환 상세 블록 — `item.php?it_id=B200·B203·B205&need=funeral` 에서만 표시(B204 흰 국화는 제외) |
+| `src/detail_daangn.js` / `.css` | 당근 광고 전용 첫 섹션 — 위 상세 블록 주소에 `dg=opening·promotion·exhibition·wedding·funeral` 이 같이 있으면(짝: promotion·exhibition→need=event) 1번 섹션 머리를 현장 사진 첫 화면 + '주문 전 Check' 망설임 섹션으로 바꿈. 상세 블록보다 먼저 실행되어 `window.__dmfDg` 만 정의, 옵션 카드·쿠폰 로그인 복귀·가입완료 돌아가기에 dg 유지. dg 없거나 짝이 안 맞으면 그대로 |
+| `img/daangn/` | 당근 첫 섹션 현장 사진 5장(AI 연출 이미지, 1000px WebP q82, 화면에 '연출 이미지' 표시) |
 | `img/detail_funeral/` | 근조 블록 상품 사진 3장 + 시계 이모지(Fluent 3D, MIT). 나머지 이모지는 `img/detail_wedding/emoji/` 를 같이 씀 |
 | `img/detail_wedding/` | 결혼식 블록 이미지(상품 사진, Fluent 3D 이모지 — MIT, `emoji/LICENSE.txt`) |
 | `dist/site.js`, `dist/site.css` | **사이트가 실제로 받는 파일**(src 를 이어 붙인 빌드 결과) |

@@ -118,7 +118,7 @@
             if (a) {
               clearInterval(timer);
               if (a.getAttribute('href') === '/shop/item.php?it_id=' + ret.it) {
-                a.setAttribute('href', '/shop/item.php?it_id=' + ret.it + '&need=' + n);
+                a.setAttribute('href', '/shop/item.php?it_id=' + ret.it + '&need=' + n + (window.__dmfDg && window.__dmfDg.ok(ret.dg, n) ? '&dg=' + ret.dg : '')); // v1.0.7: 당근(dg) 유지
               }
               delRet(n);
             } else if (tries > 30) clearInterval(timer); // 최대 약 9초
@@ -134,6 +134,7 @@
     var NEED = getParam('need');
     if (!PRODUCTS[itId] || !CFG.hasOwnProperty(NEED)) return;
     var C = CFG[NEED];
+    var DG = window.__dmfDg ? window.__dmfDg.get(NEED) : ''; // v1.0.7: 당근 광고 첫 섹션(detail_daangn.js), 없으면 ''
 
     onReady(function () {
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
@@ -164,7 +165,7 @@
       }
       var card = function (id, main) {
         var q = PRODUCTS[id];
-        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=' + NEED + '">' +
+        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=' + NEED + (DG ? '&amp;dg=' + DG : '') + '">' +
           '<img loading="lazy" src="' + pic(id) + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
       };
       var chips = function () {
@@ -338,8 +339,8 @@
         msg.hidden = false;
         return;
       }
-      try { window.localStorage.setItem(retKey(NEED), JSON.stringify({ it: itId, ts: Date.now() })); } catch (e) { /* 무시 */ }
-      var back = '/shop/item.php?it_id=' + itId + '&need=' + NEED;
+      try { window.localStorage.setItem(retKey(NEED), JSON.stringify({ it: itId, ts: Date.now(), dg: DG })); } catch (e) { /* 무시 */ }
+      var back = '/shop/item.php?it_id=' + itId + '&need=' + NEED + (DG ? '&dg=' + DG : '');
       // 주문 로그인 화면(v5e)의 카카오 버튼과 같은 주소 형식: /bbs/login.php?provider=kakao&url=...
       var to = (window.g5_bbs_url || '/bbs') + '/login.php?provider=kakao&url=' + encodeURIComponent(back);
       if (window.__DMF_NO_NAV) { msg.setAttribute('data-dw-dest', to); return; } // 시험 전용(실제 사이트에는 없음)
@@ -365,7 +366,7 @@
       box.id = 'dmf-' + NEED;
       box.className = 'dmfw';
       box.setAttribute('data-it', itId);
-      box.innerHTML = html();
+      if (!(DG && window.__dmfDg.fill(box, html(), DG))) box.innerHTML = html();
 
       var gi = box.querySelectorAll('.dw-gal img');
       for (var i = 0; i < gi.length; i++) {

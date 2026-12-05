@@ -1,0 +1,7 @@
+/* [다모아] 당근 광고 전용 첫 섹션(v1.0.7) — 주소에 dg 가 있을 때만 생기는 .dw-dg 두 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-need' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 시안(기획 저장소 assets/site_fix/daangn_hero_mock/review/*.html 의 <style>) 그대로, 범위만 .dw-dg 로 좁힘
+ * (기존 6번 혜택 목록 .dw-get span 모양은 그대로). */
+#dmf-need .dw-dg .dw-hero .dw-staged{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.8);color:var(--c-sub);font-size:var(--fs-cap);font-weight:var(--fw-light);line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-need .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
+#dmf-need .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}

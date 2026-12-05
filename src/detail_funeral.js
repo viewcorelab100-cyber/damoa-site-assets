@@ -78,7 +78,7 @@
             if (a) {
               clearInterval(timer);
               if (a.getAttribute('href') === '/shop/item.php?it_id=' + ret.it) {
-                a.setAttribute('href', '/shop/item.php?it_id=' + ret.it + '&need=funeral');
+                a.setAttribute('href', '/shop/item.php?it_id=' + ret.it + '&need=funeral' + (window.__dmfDg && window.__dmfDg.ok(ret.dg, 'funeral') ? '&dg=' + ret.dg : '')); // v1.0.7: 당근(dg) 유지
               }
               delRet();
             } else if (tries > 30) clearInterval(timer); // 최대 약 9초
@@ -92,6 +92,7 @@
     if (path.indexOf('/shop/item.php') === -1) return;
     var itId = getParam('it_id');
     if (!PRODUCTS[itId] || getParam('need') !== 'funeral') return;
+    var DG = window.__dmfDg ? window.__dmfDg.get('funeral') : ''; // v1.0.7: 당근 광고 첫 섹션(detail_daangn.js), 없으면 ''
 
     onReady(function () {
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
@@ -124,7 +125,7 @@
       }
       var card = function (id, main) {
         var q = PRODUCTS[id];
-        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=funeral">' +
+        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=funeral' + (DG ? '&amp;dg=' + DG : '') + '">' +
           (main ? '<span class="dw-pick">추천</span>' : '') + '<img loading="lazy" src="' + orig(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
       };
       var cta = function (extra) { return '<a class="dw-cta' + (extra || '') + '" href="#sit_ov" data-dw="buy">근조화환 보내기</a>'; };
@@ -290,8 +291,8 @@
         msg.hidden = false;
         return;
       }
-      try { window.localStorage.setItem(RET_KEY, JSON.stringify({ it: itId, ts: Date.now() })); } catch (e) { /* 무시 */ }
-      var back = '/shop/item.php?it_id=' + itId + '&need=funeral';
+      try { window.localStorage.setItem(RET_KEY, JSON.stringify({ it: itId, ts: Date.now(), dg: DG })); } catch (e) { /* 무시 */ }
+      var back = '/shop/item.php?it_id=' + itId + '&need=funeral' + (DG ? '&dg=' + DG : '');
       // 주문 로그인 화면(v5e)의 카카오 버튼과 같은 주소 형식: /bbs/login.php?provider=kakao&url=...
       var to = (window.g5_bbs_url || '/bbs') + '/login.php?provider=kakao&url=' + encodeURIComponent(back);
       if (window.__DMF_NO_NAV) { msg.setAttribute('data-dw-dest', to); return; } // 시험 전용(실제 사이트에는 없음)
@@ -317,7 +318,7 @@
       box.id = 'dmf-funeral';
       box.className = 'dmfw';
       box.setAttribute('data-it', itId);
-      box.innerHTML = html();
+      if (!(DG && window.__dmfDg.fill(box, html(), DG))) box.innerHTML = html();
 
       var gi = box.querySelectorAll('.dw-gal img');
       for (var i = 0; i < gi.length; i++) {

@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.6 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.7 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -1023,6 +1023,42 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 /* '근조화환 보내기' 뒤 구매 영역 잠깐 강조(테마 요소에 붙는 표시라 #dmf-funeral 밖) — 결혼식과 같은 모양, 색만 남색 */
 @keyframes dmfFunPulse{0%{box-shadow:0 0 0 0 rgba(47,66,96,.65)}70%{box-shadow:0 0 0 12px rgba(47,66,96,0)}100%{box-shadow:0 0 0 0 rgba(47,66,96,0)}}
 .dmf-fun-focus{outline:2px solid #2F4260 !important;outline-offset:4px;border-radius:8px;animation:dmfFunPulse 1.2s ease-out 2}
+
+/* ===== src/detail_daangn.css → #dmf-wedding ===== */
+/* [다모아] 당근 광고 전용 첫 섹션(v1.0.7) — 주소에 dg 가 있을 때만 생기는 .dw-dg 두 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-wedding' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 시안(기획 저장소 assets/site_fix/daangn_hero_mock/review/*.html 의 <style>) 그대로, 범위만 .dw-dg 로 좁힘
+ * (기존 6번 혜택 목록 .dw-get span 모양은 그대로). */
+#dmf-wedding .dw-dg .dw-hero .dw-staged{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.8);color:var(--c-sub);font-size:var(--fs-cap);font-weight:var(--fw-light);line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-wedding .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
+#dmf-wedding .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}
+
+/* ===== src/detail_daangn.css → #dmf-funeral ===== */
+/* [다모아] 당근 광고 전용 첫 섹션(v1.0.7) — 주소에 dg 가 있을 때만 생기는 .dw-dg 두 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-funeral' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 시안(기획 저장소 assets/site_fix/daangn_hero_mock/review/*.html 의 <style>) 그대로, 범위만 .dw-dg 로 좁힘
+ * (기존 6번 혜택 목록 .dw-get span 모양은 그대로). */
+#dmf-funeral .dw-dg .dw-hero .dw-staged{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.8);color:var(--c-sub);font-size:var(--fs-cap);font-weight:var(--fw-light);line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-funeral .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
+#dmf-funeral .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}
+
+/* ===== src/detail_daangn.css → #dmf-opening ===== */
+/* [다모아] 당근 광고 전용 첫 섹션(v1.0.7) — 주소에 dg 가 있을 때만 생기는 .dw-dg 두 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-opening' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 시안(기획 저장소 assets/site_fix/daangn_hero_mock/review/*.html 의 <style>) 그대로, 범위만 .dw-dg 로 좁힘
+ * (기존 6번 혜택 목록 .dw-get span 모양은 그대로). */
+#dmf-opening .dw-dg .dw-hero .dw-staged{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.8);color:var(--c-sub);font-size:var(--fs-cap);font-weight:var(--fw-light);line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-opening .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
+#dmf-opening .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}
+
+/* ===== src/detail_daangn.css → #dmf-event ===== */
+/* [다모아] 당근 광고 전용 첫 섹션(v1.0.7) — 주소에 dg 가 있을 때만 생기는 .dw-dg 두 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-event' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 시안(기획 저장소 assets/site_fix/daangn_hero_mock/review/*.html 의 <style>) 그대로, 범위만 .dw-dg 로 좁힘
+ * (기존 6번 혜택 목록 .dw-get span 모양은 그대로). */
+#dmf-event .dw-dg .dw-hero .dw-staged{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.8);color:var(--c-sub);font-size:var(--fs-cap);font-weight:var(--fw-light);line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-event .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
+#dmf-event .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}
 
 /* ===== src/coupon_popup.css ===== */
 /* 주문서 '쿠폰적용' 선택 창 휴대폰 보정 (2026-12-04, PM 아이폰 화면에서 창이 오른쪽으로 잘림)
