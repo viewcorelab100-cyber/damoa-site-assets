@@ -1,7 +1,7 @@
 /* 다모아플라워 당근 광고 전용 첫 섹션 (v1.0.7, 2026-12-05, PM 12-05 승인 방향)
  * 하는 일
  *  - 상세 블록(결혼식·근조·개업·행사)이 뜨는 주소에 dg=opening|promotion|exhibition|wedding|funeral 이 같이 있으면,
- *    블록 1번 섹션 머리(윗줄·제목·부제)를 당근용 첫 화면(현장 사진, '연출 이미지' 표시) + '주문 전 Check' 망설임 섹션으로 바꾼다.
+ *    블록 1번 섹션 머리(윗줄·제목·부제)를 당근용 첫 화면(현장 사진, 연출 표시 없음 — PM 12-05) + '주문 전 Check' 망설임 섹션으로 바꾼다.
  *    1번 섹션의 나머지(카톡 3단계·상품 사진·알림톡 예시)는 그대로(시안: '여기부터 기존 본문' 뒤에 카톡 3단계).
  *    기존 2번 섹션('주문 전 Check / OO, 이것 때문에 망설이셨나요?' 질문 목록)은 당근 망설임 섹션과 겹쳐 뺀다(PM 12-05). 3번 섹션부터는 그대로.
  *  - dg 와 need 짝: opening→opening, promotion·exhibition→event, wedding→wedding, funeral→funeral. 짝이 안 맞거나 모르는 값이면 아무것도 안 함.
@@ -57,7 +57,7 @@
         '<section class="dw-sec dw-s1 dw-dg" data-dg="' + dg + '"><p class="dw-lead">' + c.lead + '</p>' +
         '<h2 class="dw-t">' + c.t1 + '<br><span class="dw-box">' + c.t2 + '</span></h2>' +
         '<p class="dw-body">' + c.sub + '</p>' +
-        '<div class="dw-hero"><img class="dw-scene" fetchpriority="high" decoding="async" width="1000" height="1000" src="' + base + 'img/daangn/' + dg + '.webp" alt="' + c.alt + '"><span class="dw-staged">연출 이미지</span></div>' +
+        '<div class="dw-hero"><img class="dw-scene" fetchpriority="high" decoding="async" width="1000" height="1000" src="' + base + 'img/daangn/' + dg + '.webp" alt="' + c.alt + '"></div>' +
         '</section>' +
         '<section class="dw-sec dw-s2 dw-gray dw-dg"><span class="dw-label">주문 전 Check</span>' +
         '<h2 class="dw-t">' + c.title + ',<br>이것 때문에 망설이셨나요?</h2>' +
