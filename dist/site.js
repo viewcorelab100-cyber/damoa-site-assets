@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.8 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.9 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.8';
+  window.__DMF_SITE_VER = 'v1.0.9';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -1010,6 +1010,7 @@
  *     혼주인지는 묻지 않고, 신랑측인지 신부측인지만 고르게 한다(PM 12-06).
  * 하는 일 (주문서 /shop/orderform.php 에서만)
  *  1) 장바구니에 축하 상품이 있으면 '받으시는 분' 이름 칸 바로 위에 [신랑측] [신부측] [결혼식 아님] 버튼 3개를 넣는다.
+ *     휴대폰 주문서 = 이름 칸이 든 li 앞에 li 하나, PC 주문서(v1.0.9) = 이름 칸이 든 .div_tr 앞에 같은 표 모양 줄(.div_th 제목 + .div_td 버튼).
  *     축하 상품 = 주문서 숨은 칸 it_id[n] 이 'C' 로 시작(축하화환 분류 C200·C203·C204·C037 쌀화환 등) 또는 it_name[n] 에 '축하'.
  *     근조(B…)·그 밖의 상품만 있으면 아무것도 하지 않는다.
  *  2) 하나를 고르기 전에 결제 버튼(결제등록요청·주문하기)을 누르면 원래 동작 전에 막고, 버튼 바로 아래에 안내를 띄운 뒤 그 자리로 화면을 옮긴다.
@@ -1043,7 +1044,10 @@
       if (!form || !form.od_b_name) return;
       if (!hasChukha(form)) return;
       var nameInput = form.od_b_name;
+      // 휴대폰: <li> 줄 / PC: <div class="div_tr"> 줄(div_th 제목 + div_td 내용) — v1.0.9
       var nameLi = nameInput.closest ? nameInput.closest('li') : null;
+      var pc = false;
+      if (!nameLi) { nameLi = nameInput.closest ? nameInput.closest('.div_tr') : null; pc = !!nameLi; }
       if (!nameLi || !nameLi.parentNode) return;
       window.__dmfWeddingSide = true;
 
@@ -1051,8 +1055,9 @@
       var chosen = null; // 'groom' | 'bride' | 'none'
       var addedByUs = false; // 이 스크립트가 앞말을 붙였는지(결혼식 아님으로 바꿀 때만 뗌)
 
-      var li = document.createElement('li');
-      li.className = 'dmf-ws';
+      var li = document.createElement(pc ? 'div' : 'li');
+      var BASE_CLS = pc ? 'div_tr dmf-ws dmf-ws-pc' : 'dmf-ws';
+      li.className = BASE_CLS;
       li.id = 'dmf-ws';
       var title = document.createElement('p');
       title.className = 'dmf-ws-title';
@@ -1089,10 +1094,23 @@
       var help = document.createElement('p');
       help.className = 'dmf-ws-help';
       help.textContent = TEXT.help;
-      li.appendChild(title);
-      li.appendChild(group);
-      li.appendChild(err);
-      li.appendChild(help);
+      var box = li;
+      if (pc) {
+        // PC 표 모양 그대로: 왼쪽 제목 칸(div_th)에 제목, 오른쪽 내용 칸(div_td)에 버튼·안내
+        var th = document.createElement('div');
+        th.className = 'div_th';
+        var td = document.createElement('div');
+        td.className = 'div_td';
+        th.appendChild(title);
+        li.appendChild(th);
+        li.appendChild(td);
+        box = td;
+      } else {
+        li.appendChild(title);
+      }
+      box.appendChild(group);
+      box.appendChild(err);
+      box.appendChild(help);
       nameLi.parentNode.insertBefore(li, nameLi);
 
       function sideOf(key) {
@@ -1117,7 +1135,7 @@
       function choose(key) {
         chosen = key;
         for (var b = 0; b < btns.length; b++) btns[b].setAttribute('aria-checked', btns[b].getAttribute('data-side') === key ? 'true' : 'false');
-        li.className = 'dmf-ws dmf-ws-done';
+        li.className = BASE_CLS + ' dmf-ws-done';
         applyPrefix();
       }
 
@@ -1140,7 +1158,7 @@
           e.preventDefault();
           e.stopPropagation();
           if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-          li.className = 'dmf-ws dmf-ws-invalid';
+          li.className = BASE_CLS + ' dmf-ws-invalid';
           try { li.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) { li.scrollIntoView(); }
           try { btns[0].focus({ preventScroll: true }); } catch (e3) { /* 무시 */ }
           return;
@@ -1172,7 +1190,9 @@
         '.dmf-ws-err{display:none;margin:6px 0 0;font-size:13px;font-weight:700;color:#d93025;text-align:left}',
         '.dmf-ws-invalid .dmf-ws-err{display:block}',
         '.dmf-ws-invalid .dmf-ws-btn{border-color:#d93025}',
-        '.dmf-ws-help{margin:6px 0 0;font-size:12px;color:#888;text-align:left;line-height:1.4}'
+        '.dmf-ws-help{margin:6px 0 0;font-size:12px;color:#888;text-align:left;line-height:1.4}',
+        '.dmf-ws-pc .dmf-ws-title{margin:0}',
+        '.dmf-ws-pc .dmf-ws-btns{max-width:420px}'
       ].join('\n');
       var st = document.createElement('style');
       st.id = 'dmf-ws-style';
