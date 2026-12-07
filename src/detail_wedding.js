@@ -12,6 +12,7 @@
  *            F11·F46 사진, F22 쿠폰, F49 배송비).
  * v1.0.3(12-04): 첫 화면 문구 교체(PM), 아이콘 3개 줄 → 카톡 3단계 타임라인, 사진 섹션 '배송 예시' 표기, '10분 안 수정' 표현 삭제.
  *            결혼식 접수 가능 시간 숫자는 넣지 않음(PM 미결).
+ *  v1.0.13(PM 12-07): 주소에 need 가 아예 없어도 need_ref.js 가 고른 니즈가 이 블록이면 표시(화면만 — 카드·쿠폰 복귀 주소에 need 안 붙임, 복귀 localStorage 안 씀).
  * 요소를 못 찾거나 오류가 나면 아무것도 하지 않는다(원래 상품 페이지 그대로). 두 번 실행되어도 한 번만.
  */
 (function () {
@@ -84,8 +85,13 @@
     /* ---------- 상품 페이지(결혼식 화환 3상품 + need=wedding)만 ---------- */
     if (path.indexOf('/shop/item.php') === -1) return;
     var itId = getParam('it_id');
-    if (!PRODUCTS[itId] || getParam('need') !== 'wedding') return;
-    var DG = window.__dmfDg ? window.__dmfDg.get('wedding') : ''; // v1.0.7: 당근 광고 첫 섹션(detail_daangn.js), 없으면 ''
+    // v1.0.13(PM 12-07): 주소에 need 가 없으면 need_ref.js(window.__dmfNeed)가 정한 니즈(기억한 광고 니즈 또는 기본값)로 보여 준다 — 화면만.
+    //   이때(URL_NEED 거짓) 옵션 카드·쿠폰 복귀 주소에 need·dg 를 붙이지 않고 가입완료 복귀용 localStorage 도 쓰지 않는다(지금과 같은 주소·상태 유지).
+    var NR = window.__dmfNeed && window.__dmfNeed.itId === itId ? window.__dmfNeed : null;
+    var URL_NEED = NR ? NR.urlNeed === 'wedding' : getParam('need') === 'wedding';
+    if (!PRODUCTS[itId] || !(NR ? NR.need === 'wedding' : URL_NEED)) return;
+    var DG = URL_NEED && window.__dmfDg ? window.__dmfDg.get('wedding') : ''; // v1.0.7: 당근 광고 첫 섹션(detail_daangn.js), 없으면 ''
+    var NQ = URL_NEED ? '&amp;need=wedding' + (DG ? '&amp;dg=' + DG : '') : ''; // 옵션 카드 주소 뒤
 
     onReady(function () {
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
@@ -116,7 +122,7 @@
       }
       var card = function (id, main) {
         var q = PRODUCTS[id];
-        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + '&amp;need=wedding' + (DG ? '&amp;dg=' + DG : '') + '">' +
+        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + NQ + '">' +
           '<img loading="lazy" src="' + orig(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
       };
       var cta = function (extra) { return '<a class="dw-cta' + (extra || '') + '" href="#sit_ov" data-dw="buy">결혼식 화환 보내기</a>'; };
@@ -280,8 +286,8 @@
         msg.hidden = false;
         return;
       }
-      try { window.localStorage.setItem(RET_KEY, JSON.stringify({ it: itId, ts: Date.now(), dg: DG })); } catch (e) { /* 무시 */ }
-      var back = '/shop/item.php?it_id=' + itId + '&need=wedding' + (DG ? '&dg=' + DG : '');
+      if (URL_NEED) { try { window.localStorage.setItem(RET_KEY, JSON.stringify({ it: itId, ts: Date.now(), dg: DG })); } catch (e) { /* 무시 */ } }
+      var back = '/shop/item.php?it_id=' + itId + (URL_NEED ? '&need=wedding' + (DG ? '&dg=' + DG : '') : '');
       // 주문 로그인 화면(v5e)의 카카오 버튼과 같은 주소 형식: /bbs/login.php?provider=kakao&url=...
       var to = (window.g5_bbs_url || '/bbs') + '/login.php?provider=kakao&url=' + encodeURIComponent(back);
       if (window.__DMF_NO_NAV) { msg.setAttribute('data-dw-dest', to); return; } // 시험 전용(실제 사이트에는 없음)

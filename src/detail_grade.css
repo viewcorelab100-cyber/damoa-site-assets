@@ -35,13 +35,15 @@
 #dmf-need .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
 #dmf-need .dw-gtab .dw-off{color:var(--c-mute)}
 #dmf-need .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
-/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+/* 등급별 한 줄 + 현재 상품 표시 (6번 혜택 목록 .dw-gets/.dw-get 재사용). v1.0.13: 이동 버튼(.dw-go) 없앰 */
 #dmf-need .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
 #dmf-need .dw-gc .dw-get{gap:10px}
 #dmf-need .dw-gc .dw-get > div{flex:1;min-width:0}
 #dmf-need .dw-gc .dw-get b{font-size:14px}
 #dmf-need .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
 #dmf-need .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-need .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
 #dmf-need .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
 #dmf-need .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+/* v1.0.13(PM 12-07): 상세 블록 7번 섹션 안(카드 뒤·쿠폰 앞)에 들어간 경우 — 자리 여백만. 7번 섹션 좌우 여백(--gutter)만큼 바깥으로 넓혀
+ * 원래 블록처럼 화면 폭 회색 띠로 보이게 하고, 위아래는 7번 섹션 요소 사이 간격(--sp-l, 카드→쿠폰 간격과 같음)을 씀. 사진 카드는 JS 가 뺌. */
+#dmf-need.dmf-gc-inflow{width:auto;margin:var(--sp-l) calc(-1 * var(--gutter)) 0;background:transparent}

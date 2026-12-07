@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.12 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.13 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -1568,16 +1568,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-gcc .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
 #dmf-gcc .dw-gtab .dw-off{color:var(--c-mute)}
 #dmf-gcc .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
-/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+/* 등급별 한 줄 + 현재 상품 표시 (6번 혜택 목록 .dw-gets/.dw-get 재사용). v1.0.13: 이동 버튼(.dw-go) 없앰 */
 #dmf-gcc .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
 #dmf-gcc .dw-gc .dw-get{gap:10px}
 #dmf-gcc .dw-gc .dw-get > div{flex:1;min-width:0}
 #dmf-gcc .dw-gc .dw-get b{font-size:14px}
 #dmf-gcc .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
 #dmf-gcc .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-gcc .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
 #dmf-gcc .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
 #dmf-gcc .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+/* v1.0.13(PM 12-07): 상세 블록 7번 섹션 안(카드 뒤·쿠폰 앞)에 들어간 경우 — 자리 여백만. 7번 섹션 좌우 여백(--gutter)만큼 바깥으로 넓혀
+ * 원래 블록처럼 화면 폭 회색 띠로 보이게 하고, 위아래는 7번 섹션 요소 사이 간격(--sp-l, 카드→쿠폰 간격과 같음)을 씀. 사진 카드는 JS 가 뺌. */
+#dmf-gcc.dmf-gc-inflow{width:auto;margin:var(--sp-l) calc(-1 * var(--gutter)) 0;background:transparent}
 
 /* ===== src/detail_grade.css → #dmf-gcf ===== */
 /* [다모아] 등급 비교 블록(v1.0.10, v1.0.11 기본·특대 페이지 확장) — C200·C203·C204·B200·B203·B205 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
@@ -1617,16 +1619,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-gcf .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
 #dmf-gcf .dw-gtab .dw-off{color:var(--c-mute)}
 #dmf-gcf .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
-/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+/* 등급별 한 줄 + 현재 상품 표시 (6번 혜택 목록 .dw-gets/.dw-get 재사용). v1.0.13: 이동 버튼(.dw-go) 없앰 */
 #dmf-gcf .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
 #dmf-gcf .dw-gc .dw-get{gap:10px}
 #dmf-gcf .dw-gc .dw-get > div{flex:1;min-width:0}
 #dmf-gcf .dw-gc .dw-get b{font-size:14px}
 #dmf-gcf .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
 #dmf-gcf .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-gcf .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
 #dmf-gcf .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
 #dmf-gcf .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+/* v1.0.13(PM 12-07): 상세 블록 7번 섹션 안(카드 뒤·쿠폰 앞)에 들어간 경우 — 자리 여백만. 7번 섹션 좌우 여백(--gutter)만큼 바깥으로 넓혀
+ * 원래 블록처럼 화면 폭 회색 띠로 보이게 하고, 위아래는 7번 섹션 요소 사이 간격(--sp-l, 카드→쿠폰 간격과 같음)을 씀. 사진 카드는 JS 가 뺌. */
+#dmf-gcf.dmf-gc-inflow{width:auto;margin:var(--sp-l) calc(-1 * var(--gutter)) 0;background:transparent}
 
 /* ===== src/coupon_popup.css ===== */
 /* 주문서 '쿠폰적용' 선택 창 휴대폰 보정 (2026-12-04, PM 아이폰 화면에서 창이 오른쪽으로 잘림)

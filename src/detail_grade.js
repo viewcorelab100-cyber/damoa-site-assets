@@ -4,15 +4,18 @@
  *    need 가 있든 없든 나온다. 다른 상품(C201·C202 등)·페이지에서는 아무것도 하지 않는다.
  *  - 디자인·문구·사진·비교표는 어느 페이지에서나 같다. 고급 카드 강조색·표의 고급 칸·'추천'은 늘 고급에 둔다(승인 디자인).
  *    페이지마다 바뀌는 것은 '현재 상품' 표시뿐: 사진 카드의 '지금 보는 상품' 알약, 등급별 줄의 '지금 보고 계신 상품'.
- *    나머지 두 등급은 카드가 링크, 줄에는 '○○ 보기 ›' 버튼(v1.0.11).
- *  - 모든 링크 끝에 #dmf-buy 를 붙인다 → 도착 페이지가 상품 사진·가격·바로구매 영역에서 시작(src/grade_jump.js, v1.0.11 A안).
+ *    v1.0.13(PM 12-07): 블록 안에는 이동이 하나도 없다 — '○○ 보기 ›' 버튼·사진 카드 링크 모두 없앰(카드는 링크 아닌 상자).
  *  - 넣는 자리(need·dg 와 상관없이 모두 같음, 메인 결정 12-07 — 승인된 상세 블록 첫 화면·당근 dg 섹션은 v1.0.9 그대로):
  *    상품 가격·구매 영역 아래, 상품정보 탭 머리(#sit_tab) 바로 위(없으면 #sit_inf_explan 앞).
  *    틀은 #dmf-gcc(축하 색)·#dmf-gcf(근조 색) — 상세 블록(#dmf-wedding 등)과 id 가 겹치지 않게 따로 둠.
- *  - '○○ 보기 ›'·사진 카드 → item.php?it_id=X (+ 지금 주소의 need·dg 가 이 상품에 맞는 값이면 이어 붙임) + #dmf-buy.
  *  - 개업(need=opening)·행사(need=event)는 상세 블록과 같은 '리본 글씨만 바꾼' 사진(C200_1_opening.webp 등)을 쓴다(PM 12-04 결정과 같게).
  * 문구·배치·색 정본: 기획 저장소 assets/site_fix/grade_compare_mock/gen.py (wedding_C203.html·funeral_B203.html). 지시 외 변경 금지.
  * 사실 기준: plan/손님안내문구_목록.md F1(가격 69,000/95,000/120,000), F41(생화 비중 표기 — PM 12-07: 중/중상/상 비교 허용, 혼합 각주 필수).
+ *  - v1.0.13(PM 12-07): 상세 블록이 뜨는 need 페이지는 7번 섹션 카드 뒤·쿠폰 앞에 사진 카드 없이 넣고 구매 영역 아래 블록은 없앰.
+ *    축하 고급 줄 장소 낱말 = need 따라(식장·매장·행사장·없음).
+ *  - v1.0.13(PM 12-07): 주소에 need 가 아예 없으면 상세 블록이 need_ref.js 가 정한 니즈(같은 탭 2시간 안 기억한 광고 니즈, 없으면 축하=wedding·근조=funeral)로
+ *    뜨므로 여기서도 같은 니즈로 7번 섹션 안에 넣는다(고급 줄 낱말도 그 니즈). 주소는 바꾸지 않는다.
+ *    need 가 있는데 이 상품에 안 맞는 값(예: C204&need=funeral)이면 상세 블록이 없으므로 v1.0.11 자리(구매 영역 아래)·모양(사진 카드 포함) 그대로.
  * 오류가 나거나 자리를 못 찾으면 아무것도 하지 않는다(원래 상품 페이지 그대로). 두 번 실행되어도 한 번만.
  */
 (function () {
@@ -60,34 +63,38 @@
     var c = FAM.hasOwnProperty(itId) ? CFG[FAM[itId]] : null;
     if (!c) return;
 
-    // 이 상품에 맞는 need·dg 만 이어 붙임(모르는 값은 버림)
-    var need = getParam('need');
+    // need: 이 상품에 맞는 값만(모르는 값은 버림). 주소에 need 가 없으면 상세 블록과 같은 기본값(축하=wedding, 근조=funeral, v1.0.13).
+    //   need_ref.js(window.__dmfNeed)가 있으면 그 값(기억한 광고 니즈 포함)을 그대로 따른다 — 상세 블록과 늘 같은 니즈.
+    var NR = window.__dmfNeed && window.__dmfNeed.itId === itId ? window.__dmfNeed : null;
+    var rawNeed = getParam('need');
+    var need = NR ? NR.need : (rawNeed ? (c.needs.indexOf(rawNeed) === -1 ? '' : rawNeed) : c.needs[0]);
     if (c.needs.indexOf(need) === -1) need = '';
-    var dg = (need && window.__dmfDg) ? window.__dmfDg.get(need) : '';
-    var qs = (need ? '&amp;need=' + need : '') + (dg ? '&amp;dg=' + dg : '');
     var suffix = (need === 'opening' || need === 'event') ? '_' + need : '';
+    // v1.0.13(PM 12-07): 축하 고급 줄의 장소 낱말만 need 따라(결혼식=식장·개업=매장·행사=행사장·need 없음=낱말 없음). 근조는 그대로.
+    if (FAM[itId] === 'C203') {
+      var PLACE = { wedding: '식장 ', opening: '매장 ', event: '행사장 ' };
+      c.results.C203 = (PLACE[need] || '') + '입구 화환 줄에서 비어 보이지 않는 구성';
+    }
 
-    function sectionHTML(lazy) {
+    function sectionHTML(lazy, noPhotos) {
       var ld = lazy ? ' loading="lazy"' : '';
       var cards = '', gets = '';
       for (var k = 0; k < c.ids.length; k++) {
-        // hi = 고급(강조색, 승인 디자인 그대로 늘 고급) / cur = 지금 페이지 상품(알약·'지금 보고 계신 상품', 링크 없음)
+        // hi = 고급(강조색, 승인 디자인 그대로 늘 고급) / cur = 지금 페이지 상품(알약·'지금 보고 계신 상품'). 링크는 없음(v1.0.13)
         var id = c.ids[k], hi = (k === 1), cur = (id === itId), mk = '', cap = '', ms = c.marks[id];
         for (var n = 0; n < ms.length; n++) {
           mk += '<span class="dw-mk" style="left:' + ms[n][0].toFixed(1) + '%;top:' + ms[n][1].toFixed(1) + '%"><i>' + (n + 1) + '</i></span>';
           cap += '<li><i>' + (n + 1) + '</i><span>' + ms[n][2] + '</span></li>';
         }
         if (!cap) cap = '<li class="dw-none">표준 구성</li>';
-        var href = '/shop/item.php?it_id=' + id + qs + '#dmf-buy';
-        var tag = cur ? 'div' : 'a';
-        cards += '<' + tag + ' class="dw-card' + (hi ? ' dw-main' : '') + (cur ? ' dw-cur' : '') + '"' + (cur ? '' : ' href="' + href + '"') + '>' +
+        cards += '<div class="dw-card' + (hi ? ' dw-main' : '') + (cur ? ' dw-cur' : '') + '">' +
           '<div class="dw-ph"><img' + ld + ' decoding="async" width="1000" height="1000" src="' + BASE + 'img/' + c.dir + id + '_1' + suffix + '.webp" alt="' + c.names[id] + '">' + mk + '</div>' +
           (cur ? '<span class="dw-pick">지금 보는 상품</span>' : '') +
           '<div class="dw-nm">' + GRADE[k][0] + '</div><div class="dw-pr">' + GRADE[k][1] + '</div>' +
-          '<ul class="dw-gcap">' + cap + '</ul></' + tag + '>';
+          '<ul class="dw-gcap">' + cap + '</ul></div>';
         gets += '<div class="dw-get"><div><b>' + GRADE[k][0] + ' 3단<small>' + GRADE[k][1] + '</small></b>' +
           '<span>' + c.results[id] + '</span></div>' +
-          (cur ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '<a class="dw-go" href="' + href + '">' + GRADE[k][0] + ' 보기 ›</a>') + '</div>';
+          (cur ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '') + '</div>';
       }
       var hi = ' class="dw-hi"';
       var tab = '<table class="dw-gtab"><colgroup><col class="dw-c0"><col><col><col></colgroup>' +
@@ -102,7 +109,7 @@
       return '<section class="dw-sec dw-gc" aria-label="등급 비교">' +
         '<span class="dw-label">등급 비교</span>' +
         '<h2 class="dw-t">같은 3단 화환,<br>무엇이 다를까요?</h2>' +
-        '<div class="dw-cards">' + cards + '</div>' + tab +
+        (noPhotos ? '' : '<div class="dw-cards">' + cards + '</div>') + tab +
         '<div class="dw-gets">' + gets + '</div>' +
         '<p class="dw-ex-note">※ 생화와 조화를 함께 써서 만들며, 꽃 구성은 지역·계절에 따라 조금씩 다를 수 있습니다.</p>' +
         '</section>';
@@ -112,10 +119,27 @@
       if (document.querySelector('.dw-gc')) return;
       var tp = document.createElement('template');
       if (!('content' in tp)) return;
+      if (document.getElementById(c.box)) return;
+      // v1.0.13(PM 12-07): 상세 블록(need=wedding·opening·event·funeral, need 없으면 기본값)이 떠 있으면 7번 섹션 '세 가지 옵션' 카드 바로 뒤·쿠폰 앞에 넣는다.
+      // 7번 카드가 이미 사진·가격을 보여 주므로 이 자리에서는 비교 블록의 사진 카드를 뺀다(배지·제목·표·등급별 줄·각주는 그대로).
+      // 이때 구매 영역 아래 블록은 만들지 않는다(중복 없음). 7번 자리를 못 찾으면 아래 원래 자리(v1.0.11)로.
+      var s7 = need ? document.querySelector('#dmf-' + need + ' .dw-s7') : null;
+      var s7cards = s7 && s7.querySelector(':scope > .dw-cards');
+      var s7next = s7cards && s7cards.nextElementSibling;
+      if (s7next) {
+        var inf = document.createElement('div');
+        inf.id = c.box;
+        inf.className = 'dmfw dmf-gc-inflow';
+        inf.setAttribute('data-it', itId);
+        tp.innerHTML = sectionHTML(false, true);
+        inf.appendChild(tp.content);
+        s7.insertBefore(inf, s7next);
+        return;
+      }
       // 모든 경우 같은 자리: 상품 가격·구매 영역 아래, 상품정보 탭 머리(상품정보·사용후기…) 바로 위(메인 결정 12-07 — 상세 블록·당근 첫 화면은 그대로 둠).
       // 화면 폭 그대로·어느 탭을 보든 보임. 탭 구조가 없으면 상세설명 바로 위. 틀은 상세 블록과 겹치지 않는 #dmf-gcc(축하)·#dmf-gcf(근조).
       var anchor = document.getElementById('sit_tab') || document.getElementById('sit_inf_explan');
-      if (!anchor || !anchor.parentNode || document.getElementById(c.box)) return;
+      if (!anchor || !anchor.parentNode) return;
       var own = document.createElement('div');
       own.id = c.box;
       own.className = 'dmfw dmf-gc-only';
