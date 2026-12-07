@@ -20,6 +20,7 @@
 | `src/detail_chukha.js` | 개업·행사 상세 블록 — `item.php?it_id=C200·C203·C204&need=opening` / `need=event`. 결혼식과 디자인·색 같음(글만 다름), 사진은 `img/detail_wedding/` 재사용 |
 | `src/detail_funeral.js` / `.css` | 근조화환 상세 블록 — `item.php?it_id=B200·B203·B205&need=funeral` 에서만 표시(B204 흰 국화는 제외) |
 | `src/detail_daangn.js` / `.css` | 당근 광고 전용 첫 섹션 — 위 상세 블록 주소에 `dg=opening·promotion·exhibition·wedding·funeral` 이 같이 있으면(짝: promotion·exhibition→need=event) 1번 섹션 머리를 현장 사진 첫 화면 + '주문 전 Check' 망설임 섹션으로 바꿈. 상세 블록보다 먼저 실행되어 `window.__dmfDg` 만 정의, 옵션 카드·쿠폰 로그인 복귀·가입완료 돌아가기에 dg 유지. dg 없거나 짝이 안 맞으면 그대로 |
+| `src/detail_grade.js` / `.css` | 등급 비교 블록(v1.0.10, PM 12-07 시안) — `item.php?it_id=C203`(축하, 주황)·`B203`(근조, 남색)에서만, need 있든 없든. 상세 블록이 있으면 그 맨 앞(당근 dg 가 있으면 당근 두 섹션 아래), 없으면 상품정보 탭 머리(`#sit_tab`) 바로 위에 `#dmf-wedding`/`#dmf-funeral.dmf-gc-only` 틀로. 기본·특대 보기 링크에 지금 주소의 need·dg 유지. 사진은 기존 `img/detail_*` WebP 재사용(개업·행사는 리본 교체본), CSS 는 `detail_base` 위에 `#dmf-need` 네 벌로 빌드 |
 | `img/daangn/` | 당근 첫 섹션 현장 사진 5장(AI 연출 이미지, 1000px WebP q82, 화면에 '연출 이미지' 표시) |
 | `img/detail_funeral/` | 근조 블록 상품 사진 3장 + 시계 이모지(Fluent 3D, MIT). 나머지 이모지는 `img/detail_wedding/emoji/` 를 같이 씀 |
 | `img/detail_wedding/` | 결혼식 블록 이미지(상품 사진, Fluent 3D 이모지 — MIT, `emoji/LICENSE.txt`) |

@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.9 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.10 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -1059,6 +1059,194 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-event .dw-dg .dw-hero .dw-staged{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.8);color:var(--c-sub);font-size:var(--fs-cap);font-weight:var(--fw-light);line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
 #dmf-event .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
 #dmf-event .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}
+
+/* ===== src/detail_grade.css → #dmf-wedding ===== */
+/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-wedding' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
+ * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
+#dmf-wedding .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
+#dmf-wedding .dw-gc .dw-t{font-size:22px;margin-top:12px}
+#dmf-wedding .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-wedding .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
+#dmf-wedding .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
+#dmf-wedding .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
+#dmf-wedding .dw-gc .dw-card .dw-ph{position:relative}
+#dmf-wedding .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
+#dmf-wedding .dw-gc .dw-card .dw-nm{font-size:12px}
+/* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
+#dmf-wedding .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
+#dmf-wedding .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-wedding .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
+#dmf-wedding .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
+#dmf-wedding .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-wedding .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
+#dmf-wedding .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-wedding .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
+/* 비교표 */
+#dmf-wedding .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
+#dmf-wedding .dw-gtab col.dw-c0{width:25%}
+#dmf-wedding .dw-gtab th,#dmf-wedding .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
+#dmf-wedding .dw-gtab tr:last-child th,#dmf-wedding .dw-gtab tr:last-child td{border-bottom:0}
+#dmf-wedding .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
+#dmf-wedding .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
+#dmf-wedding .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
+#dmf-wedding .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
+#dmf-wedding .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
+#dmf-wedding .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
+#dmf-wedding .dw-gtab .dw-off{color:var(--c-mute)}
+#dmf-wedding .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
+/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+#dmf-wedding .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
+#dmf-wedding .dw-gc .dw-get{gap:10px}
+#dmf-wedding .dw-gc .dw-get > div{flex:1;min-width:0}
+#dmf-wedding .dw-gc .dw-get b{font-size:14px}
+#dmf-wedding .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
+#dmf-wedding .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+#dmf-wedding .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
+#dmf-wedding .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
+#dmf-wedding .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+
+/* ===== src/detail_grade.css → #dmf-funeral ===== */
+/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-funeral' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
+ * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
+#dmf-funeral .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
+#dmf-funeral .dw-gc .dw-t{font-size:22px;margin-top:12px}
+#dmf-funeral .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-funeral .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
+#dmf-funeral .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
+#dmf-funeral .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
+#dmf-funeral .dw-gc .dw-card .dw-ph{position:relative}
+#dmf-funeral .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
+#dmf-funeral .dw-gc .dw-card .dw-nm{font-size:12px}
+/* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
+#dmf-funeral .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
+#dmf-funeral .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-funeral .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
+#dmf-funeral .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
+#dmf-funeral .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-funeral .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
+#dmf-funeral .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-funeral .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
+/* 비교표 */
+#dmf-funeral .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
+#dmf-funeral .dw-gtab col.dw-c0{width:25%}
+#dmf-funeral .dw-gtab th,#dmf-funeral .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
+#dmf-funeral .dw-gtab tr:last-child th,#dmf-funeral .dw-gtab tr:last-child td{border-bottom:0}
+#dmf-funeral .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
+#dmf-funeral .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
+#dmf-funeral .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
+#dmf-funeral .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
+#dmf-funeral .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
+#dmf-funeral .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
+#dmf-funeral .dw-gtab .dw-off{color:var(--c-mute)}
+#dmf-funeral .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
+/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+#dmf-funeral .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
+#dmf-funeral .dw-gc .dw-get{gap:10px}
+#dmf-funeral .dw-gc .dw-get > div{flex:1;min-width:0}
+#dmf-funeral .dw-gc .dw-get b{font-size:14px}
+#dmf-funeral .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
+#dmf-funeral .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+#dmf-funeral .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
+#dmf-funeral .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
+#dmf-funeral .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+
+/* ===== src/detail_grade.css → #dmf-opening ===== */
+/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-opening' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
+ * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
+#dmf-opening .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
+#dmf-opening .dw-gc .dw-t{font-size:22px;margin-top:12px}
+#dmf-opening .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-opening .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
+#dmf-opening .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
+#dmf-opening .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
+#dmf-opening .dw-gc .dw-card .dw-ph{position:relative}
+#dmf-opening .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
+#dmf-opening .dw-gc .dw-card .dw-nm{font-size:12px}
+/* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
+#dmf-opening .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
+#dmf-opening .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-opening .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
+#dmf-opening .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
+#dmf-opening .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-opening .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
+#dmf-opening .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-opening .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
+/* 비교표 */
+#dmf-opening .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
+#dmf-opening .dw-gtab col.dw-c0{width:25%}
+#dmf-opening .dw-gtab th,#dmf-opening .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
+#dmf-opening .dw-gtab tr:last-child th,#dmf-opening .dw-gtab tr:last-child td{border-bottom:0}
+#dmf-opening .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
+#dmf-opening .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
+#dmf-opening .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
+#dmf-opening .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
+#dmf-opening .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
+#dmf-opening .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
+#dmf-opening .dw-gtab .dw-off{color:var(--c-mute)}
+#dmf-opening .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
+/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+#dmf-opening .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
+#dmf-opening .dw-gc .dw-get{gap:10px}
+#dmf-opening .dw-gc .dw-get > div{flex:1;min-width:0}
+#dmf-opening .dw-gc .dw-get b{font-size:14px}
+#dmf-opening .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
+#dmf-opening .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+#dmf-opening .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
+#dmf-opening .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
+#dmf-opening .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+
+/* ===== src/detail_grade.css → #dmf-event ===== */
+/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
+ * 빌드 때 '#dmf-event' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
+ * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
+#dmf-event .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
+#dmf-event .dw-gc .dw-t{font-size:22px;margin-top:12px}
+#dmf-event .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-event .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
+#dmf-event .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
+#dmf-event .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
+#dmf-event .dw-gc .dw-card .dw-ph{position:relative}
+#dmf-event .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
+#dmf-event .dw-gc .dw-card .dw-nm{font-size:12px}
+/* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
+#dmf-event .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
+#dmf-event .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-event .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
+#dmf-event .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
+#dmf-event .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-event .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
+#dmf-event .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-event .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
+/* 비교표 */
+#dmf-event .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
+#dmf-event .dw-gtab col.dw-c0{width:25%}
+#dmf-event .dw-gtab th,#dmf-event .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
+#dmf-event .dw-gtab tr:last-child th,#dmf-event .dw-gtab tr:last-child td{border-bottom:0}
+#dmf-event .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
+#dmf-event .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
+#dmf-event .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
+#dmf-event .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
+#dmf-event .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
+#dmf-event .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
+#dmf-event .dw-gtab .dw-off{color:var(--c-mute)}
+#dmf-event .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
+/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
+#dmf-event .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
+#dmf-event .dw-gc .dw-get{gap:10px}
+#dmf-event .dw-gc .dw-get > div{flex:1;min-width:0}
+#dmf-event .dw-gc .dw-get b{font-size:14px}
+#dmf-event .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
+#dmf-event .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+#dmf-event .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
+#dmf-event .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
+#dmf-event .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
 
 /* ===== src/coupon_popup.css ===== */
 /* 주문서 '쿠폰적용' 선택 창 휴대폰 보정 (2026-12-04, PM 아이폰 화면에서 창이 오른쪽으로 잘림)

@@ -5,10 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VER="${1:?버전을 주세요. 예: scripts/build.sh v1.0.0}"
 
-# 순서 = 예전 '추가 script' 안의 블록 순서(주문 로그인 → 상품 쿠폰 → UX 2차) + 주문서 결혼식 신랑측·신부측 + 당근 첫 섹션 도우미(상세 블록보다 먼저, 화면은 안 바꿈) + 결혼식 상세 + 근조 상세 + 개업·행사 상세
-JS_BLOCKS=(login_fix coupon_notice ux_round2 wedding_side detail_daangn detail_wedding detail_funeral detail_chukha)
-# CSS 순서 = 깜빡임 방지 → 회원 화면 휴대폰 보정 → 별점 숨김 → 상세 글꼴 → 상세 공통(결혼식·근조·개업·행사) → 니즈별 색 → 주문서 쿠폰 창
-CSS_BLOCKS=(early member_mobile hide_stars detail_fonts detail_base@wedding detail_base@funeral detail_base@opening detail_base@event detail_wedding detail_funeral detail_daangn@wedding detail_daangn@funeral detail_daangn@opening detail_daangn@event coupon_popup)
+# 순서 = 예전 '추가 script' 안의 블록 순서(주문 로그인 → 상품 쿠폰 → UX 2차) + 주문서 결혼식 신랑측·신부측 + 당근 첫 섹션 도우미(상세 블록보다 먼저, 화면은 안 바꿈) + 결혼식 상세 + 근조 상세 + 개업·행사 상세 + 등급 비교(상세 블록이 다 들어간 뒤, 그 안 맨 앞에 끼움)
+JS_BLOCKS=(login_fix coupon_notice ux_round2 wedding_side detail_daangn detail_wedding detail_funeral detail_chukha detail_grade)
+# CSS 순서 = 깜빡임 방지 → 회원 화면 휴대폰 보정 → 별점 숨김 → 상세 글꼴 → 상세 공통(결혼식·근조·개업·행사) → 니즈별 색 → 당근 첫 섹션 → 등급 비교 → 주문서 쿠폰 창
+CSS_BLOCKS=(early member_mobile hide_stars detail_fonts detail_base@wedding detail_base@funeral detail_base@opening detail_base@event detail_wedding detail_funeral detail_daangn@wedding detail_daangn@funeral detail_daangn@opening detail_daangn@event detail_grade@wedding detail_grade@funeral detail_grade@opening detail_grade@event coupon_popup)
 # 'detail_base@니즈' = 상세 블록 공통 레이아웃을 #dmf-<니즈> 범위로 한 벌 넣음(파일 안 '#dmf-need' 를 바꿈). 색은 detail_<니즈>.css 가 정함.
 
 mkdir -p dist
