@@ -2,7 +2,7 @@
  * 색: 근조 B안 남색·회청(기획 저장소 assets/site_fix/detail_funeral_v1/funeral_B_2sec.html, PM 12-04 승인).
  * 결혼식의 주황 자리 → 남색, 회색 자리 → 회청빛 회색. 이모지는 채도만 낮춤(색 토큰 --emo-filter).
  */
-#dmf-funeral{
+#dmf-funeral,#dmf-gcf{
   --c-accent:#2F4260;
   --c-accent-card:#3A4F70;
   --c-accent-1:#C9D3E0;

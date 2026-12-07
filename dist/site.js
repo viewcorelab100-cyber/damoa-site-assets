@@ -2403,11 +2403,9 @@
  * 하는 일
  *  - /shop/item.php 에서 it_id 가 C203(축하 고급, 주황) 또는 B203(근조 고급, 남색)일 때만 '등급 비교' 섹션 하나를 넣는다.
  *    need 가 있든 없든 나온다. 다른 상품·페이지에서는 아무것도 하지 않는다.
- *  - 넣는 자리
- *    · 그 상품의 상세 블록(#dmf-wedding·#dmf-opening·#dmf-event·#dmf-funeral)이 떠 있으면 그 블록 맨 앞(1번 섹션 바로 위).
- *      당근(dg) 첫 섹션이 있으면 당근 두 섹션('첫 화면' + '주문 전 Check' 망설임 — 가격 답 "3단 69,000원부터" 포함) 바로 아래,
- *      기존 본문(카톡 3단계부터) 위. 당근 광고 문구와 이어지는 첫 화면은 그대로 두고, 가격 이야기가 시작된 바로 다음에 비교를 보여 줌.
- *    · 상세 블록이 없으면(need 없음 등) 상품 설명 영역 맨 위(탭 머리 #sit_tab 바로 앞, 없으면 #sit_inf_explan 앞)에 이 섹션만.
+ *  - 넣는 자리(need·dg 와 상관없이 모두 같음, 메인 결정 12-07 — 승인된 상세 블록 첫 화면·당근 dg 섹션은 v1.0.9 그대로):
+ *    상품 가격·구매 영역 아래, 상품정보 탭 머리(#sit_tab) 바로 위(없으면 #sit_inf_explan 앞).
+ *    틀은 #dmf-gcc(축하 색)·#dmf-gcf(근조 색) — 상세 블록(#dmf-wedding 등)과 id 가 겹치지 않게 따로 둠.
  *  - '기본 보기 ›'·'특대 보기 ›'·사진 카드 → item.php?it_id=X (+ 지금 주소의 need·dg 가 이 상품에 맞는 값이면 이어 붙임).
  *  - 개업(need=opening)·행사(need=event)는 상세 블록과 같은 '리본 글씨만 바꾼' 사진(C200_1_opening.webp 등)을 쓴다(PM 12-04 결정과 같게).
  * 문구·배치·색 정본: 기획 저장소 assets/site_fix/grade_compare_mock/gen.py (wedding_C203.html·funeral_B203.html). 지시 외 변경 금지.
@@ -2434,7 +2432,7 @@
     // 사진 위 표시 위치(%) = 시안 gen.py 의 pct() 결과 그대로(700×700 원본 → 3:4 칸)
     var CFG = {
       C203: {
-        box: 'dmf-wedding', needs: ['wedding', 'opening', 'event'], dir: 'detail_wedding/', ids: ['C200', 'C203', 'C204'],
+        box: 'dmf-gcc', needs: ['wedding', 'opening', 'event'], dir: 'detail_wedding/', ids: ['C200', 'C203', 'C204'],
         names: { C200: '축하 3단 화환', C203: '축하 고급 3단 화환', C204: '축하 특대 3단 화환' },
         marks: {
           C200: [],
@@ -2444,7 +2442,7 @@
         results: { C200: '정갈하게 마음을 전하는 표준 구성', C203: '식장 입구 화환 줄에서 비어 보이지 않는 구성', C204: '여러 화환 사이에서도 가장 먼저 눈에 띄는 구성' }
       },
       B203: {
-        box: 'dmf-funeral', needs: ['funeral'], dir: 'detail_funeral/', ids: ['B200', 'B203', 'B205'],
+        box: 'dmf-gcf', needs: ['funeral'], dir: 'detail_funeral/', ids: ['B200', 'B203', 'B205'],
         names: { B200: '근조 3단 화환', B203: '근조 고급 3단 화환', B205: '근조 특대 3단 화환' },
         marks: {
           B200: [],
@@ -2508,27 +2506,17 @@
       if (document.querySelector('.dw-gc')) return;
       var tp = document.createElement('template');
       if (!('content' in tp)) return;
-      // 1) 상세 블록이 떠 있으면 그 안 맨 앞(당근 섹션이 있으면 그 아래)
-      var box = need ? document.getElementById('dmf-' + need) : null;
-      var wrap = box && box.getAttribute('data-it') === itId ? box.querySelector(':scope > .dw-wrap') : null;
-      if (wrap && wrap.firstElementChild) {
-        var ref = wrap.firstElementChild;
-        while (ref && /(^|\s)dw-dg(\s|$)/.test(ref.className)) ref = ref.nextElementSibling;
-        tp.innerHTML = sectionHTML(ref !== wrap.firstElementChild); // 맨 앞이면 첫 화면이라 바로 받음, 당근 아래면 나중에
-        wrap.insertBefore(tp.content, ref || null);
-        return;
-      }
-      // 2) 상세 블록이 없으면 상품 설명 영역 맨 위에 이 섹션만(같은 디자인 틀 #dmf-wedding / #dmf-funeral 안에).
-      //    탭 머리(상품정보·사용후기…) 바로 위 = 화면 폭 그대로·어느 탭을 보든 보임. 탭 구조가 없으면 상세설명 바로 위.
-      var explan = document.getElementById('sit_tab') || document.getElementById('sit_inf_explan');
-      if (!explan || !explan.parentNode || document.getElementById(c.box)) return;
+      // 모든 경우 같은 자리: 상품 가격·구매 영역 아래, 상품정보 탭 머리(상품정보·사용후기…) 바로 위(메인 결정 12-07 — 상세 블록·당근 첫 화면은 그대로 둠).
+      // 화면 폭 그대로·어느 탭을 보든 보임. 탭 구조가 없으면 상세설명 바로 위. 틀은 상세 블록과 겹치지 않는 #dmf-gcc(축하)·#dmf-gcf(근조).
+      var anchor = document.getElementById('sit_tab') || document.getElementById('sit_inf_explan');
+      if (!anchor || !anchor.parentNode || document.getElementById(c.box)) return;
       var own = document.createElement('div');
       own.id = c.box;
       own.className = 'dmfw dmf-gc-only';
       own.setAttribute('data-it', itId);
       tp.innerHTML = '<div class="dw-wrap">' + sectionHTML(true) + '</div>';
       own.appendChild(tp.content);
-      explan.parentNode.insertBefore(own, explan);
+      anchor.parentNode.insertBefore(own, anchor);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { build(); } catch (e) { /* 원래대로 */ } });

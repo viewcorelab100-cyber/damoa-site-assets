@@ -968,10 +968,480 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-event img.dw-emo,#dmf-event img.dw-emo-m,#dmf-event img.dw-emo-l,#dmf-event img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-event img.dw-brand{filter:none}
 
+/* ===== src/detail_base.css → #dmf-gcc ===== */
+/* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
+ * 이 파일의 '#dmf-gcc' 는 빌드 때 scripts/build.sh 가 #dmf-wedding · #dmf-funeral 두 벌로 바꿔 넣는다.
+ * 레이아웃·크기·모양 값은 여기 한 곳에만 둔다. 색은 전부 var(--c-*) 이고, 값은 니즈별 파일(detail_wedding.css /
+ * detail_funeral.css)이 정한다(PM 12-04: "디자인은 유지하고 색만 바꾼다"). 카톡·주문서 예시 화면의 앱 색(노랑·흰·회색)은 니즈와 상관없어 그대로 둔다.
+ * 디자인 원본: 기획 저장소 assets/site_fix/detail_v4/wedding_B_full.html (v1.0.2 그대로 + v1.0.3 승인 변경만)
+ */
+#dmf-gcc{
+  --font-title:"DmfGmarket","Pretendard Variable","Pretendard",sans-serif;
+  --font-body:"DmfGmarket","Pretendard Variable","Pretendard",sans-serif;
+  --font-app:"Pretendard Variable","Pretendard","Apple SD Gothic Neo",sans-serif;
+  --font-brush:"Nanum Brush Script",cursive;
+  --fw-title:700;
+  --fw-body:500;
+  --fw-light:300;
+  --fs-cap:11px;
+  --fs-body:13px;
+  --fs-title:27px;
+  --fs-sub:19px;
+  --fs-brush:40px;
+  --lh-body:1.65;
+  --lh-title:1.3;
+  --ls-title:-0.04em;
+  --r-s:4px;
+  --r-panel:16px;
+  --r-pill:999px;
+  --sp-s:8px;
+  --sp-m:16px;
+  --sp-l:28px;
+  --sp-xl:56px;
+  --gutter:22px;
+  --emo-s:30px;
+  --emo-m:40px;
+  --emo-l:52px;
+}
+
+/* ===== 바깥 틀 + 테마 영향 줄이기 ===== */
+#dmf-gcc{display:block;clear:both;width:100%;margin:0;padding:0;background:var(--c-white);color:var(--c-ink);font-family:var(--font-body);font-size:var(--fs-body);font-weight:var(--fw-body);line-height:var(--lh-body);letter-spacing:normal;text-align:center;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#dmf-gcc.dmfw *{box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;list-style:none;float:none;text-indent:0;text-transform:none;max-width:none}
+#dmf-gcc .dw-wrap{max-width:480px;margin:0 auto;overflow:hidden}
+#dmf-gcc .dw-sec{display:block;text-align:center;position:relative}
+#dmf-gcc.dmfw img{display:block;width:100%;height:auto}
+#dmf-gcc.dmfw b,#dmf-gcc.dmfw strong{font-weight:var(--fw-title)}
+#dmf-gcc .dw-t{font-family:var(--font-title);font-weight:700;font-size:var(--fs-title);line-height:var(--lh-title);letter-spacing:var(--ls-title)}
+#dmf-gcc .dw-t .dw-o{color:var(--c-accent)}
+#dmf-gcc .dw-t .dw-box{display:inline-block;background:var(--c-accent);color:var(--c-white);padding:2px 6px 0}
+#dmf-gcc .dw-lead{font-size:14px;font-weight:var(--fw-light)}
+#dmf-gcc .dw-body{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcc .dw-body b{color:var(--c-ink);font-weight:var(--fw-title)}
+#dmf-gcc .dw-label{display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:500;font-size:12px;border-radius:var(--r-pill);padding:5px 18px 3px}
+#dmf-gcc .dw-brush{font-family:var(--font-brush);font-size:var(--fs-brush);line-height:1.05;transform:rotate(-4deg);color:var(--c-ink);font-weight:400}
+#dmf-gcc .dw-brush .dw-o{color:var(--c-accent)}
+#dmf-gcc.dmfw small{font-size:11px;font-weight:var(--fw-light)}
+
+/* --- 1 첫 화면 --- */
+#dmf-gcc .dw-s1{background:var(--c-white);padding-top:var(--sp-xl)}
+#dmf-gcc .dw-s1 .dw-t{margin-top:var(--sp-m)}
+#dmf-gcc .dw-s1 .dw-body{margin-top:var(--sp-m)}
+#dmf-gcc .dw-hero{position:relative;margin-top:var(--sp-m)}
+#dmf-gcc .dw-hero img{aspect-ratio:1/1;object-fit:cover;object-position:50% 35%;mix-blend-mode:multiply}
+#dmf-gcc .dw-stamp{position:absolute;left:10px;top:44%;width:104px;height:104px;transform:rotate(-14deg);color:var(--c-stamp)}
+#dmf-gcc .dw-stamp text{font-family:var(--font-body);font-size:10.5px;font-weight:500;letter-spacing:2.2px}
+#dmf-gcc .dw-stamp text.dw-st-b{font-size:13px;font-weight:700;letter-spacing:0}
+#dmf-gcc .dw-mock{padding:var(--sp-xl) 0}
+#dmf-gcc .dw-mock .dw-brush{font-size:34px}
+#dmf-gcc .dw-mockcap{margin-top:10px;font-size:var(--fs-cap);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcc img.dw-emo{width:var(--emo-s);height:var(--emo-s);flex:none}
+#dmf-gcc img.dw-emo-m{width:var(--emo-m);height:var(--emo-m);flex:none}
+#dmf-gcc img.dw-emo-l{width:var(--emo-l);height:var(--emo-l);display:block;margin:0 auto}
+
+/* 카톡 화면(예시) */
+#dmf-gcc .dw-kt{margin:var(--sp-m) auto 0;width:300px;border:7px solid #1F1F1F;border-radius:36px;overflow:hidden;background:var(--c-kt-room);text-align:left;font-family:var(--font-app);font-weight:400;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+#dmf-gcc .dw-kt-status{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 2px;font-size:11px;font-weight:600;color:#111}
+#dmf-gcc .dw-kt-status i{display:block;width:80px;height:20px;background:#000;border-radius:12px}
+#dmf-gcc .dw-kt-top{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;font-size:14px;color:#111}
+#dmf-gcc .dw-kt-top b{flex:1;font-weight:700}
+#dmf-gcc .dw-kt-back{font-size:24px;line-height:1}
+#dmf-gcc .dw-kt-ic{font-size:13px;letter-spacing:6px}
+#dmf-gcc .dw-kt-room{padding:4px 10px 14px}
+#dmf-gcc .dw-kt-date{margin:0 auto 10px;width:fit-content;background:rgba(0,0,0,.12);color:#fff;font-size:10px;border-radius:10px;padding:2px 10px}
+#dmf-gcc .dw-kt-row{display:flex;gap:7px;align-items:flex-start}
+#dmf-gcc .dw-kt-pf{flex:none;width:36px;height:36px;border-radius:14px;background:var(--c-accent);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;letter-spacing:-.04em}
+#dmf-gcc .dw-kt-col{min-width:0}
+#dmf-gcc .dw-kt-name{font-size:11px;color:#3A3F45;margin-bottom:4px}
+#dmf-gcc .dw-kt-msg{display:flex;align-items:flex-end;gap:4px}
+#dmf-gcc .dw-kt-msg-wrap{background:#fff;border-radius:4px 12px 12px 12px;overflow:hidden;width:200px}
+#dmf-gcc .dw-kt-band{background:var(--c-kt-band);color:#191919;font-size:11.5px;font-weight:700;padding:8px 11px}
+#dmf-gcc .dw-kt-body{padding:10px 11px 12px;font-size:10.5px;line-height:1.55;color:#191919;word-break:keep-all}
+#dmf-gcc .dw-kt-hl{background:#FFF2CC;font-weight:700}
+#dmf-gcc .dw-kt-time{flex:none;font-size:9px;color:#555}
+#dmf-gcc .dw-kt-menu{display:flex;gap:8px;align-items:center;background:#fff;padding:9px 12px 14px;font-size:11px;color:#777}
+#dmf-gcc .dw-kt-menu span:first-child{font-weight:700;color:#333}
+#dmf-gcc .dw-kt-input{flex:1;background:#F4F4F4;border-radius:14px;padding:5px 10px}
+
+/* --- 2 고민 --- */
+#dmf-gcc .dw-s2{background:var(--c-white);padding:var(--sp-xl) var(--gutter) var(--sp-l)}
+#dmf-gcc .dw-s2 .dw-t{margin-top:var(--sp-m);font-size:24px}
+#dmf-gcc .dw-qpanel{margin-top:var(--sp-l);background:var(--c-gray-bg);padding:14px 18px 24px}
+#dmf-gcc .dw-q{display:flex;gap:12px;align-items:center;text-align:left;padding:11px 4px;border-bottom:1px solid var(--c-line);font-size:14px}
+#dmf-gcc .dw-q:last-child{border-bottom:0}
+
+/* --- 3 주문 과정 비교 --- */
+#dmf-gcc .dw-s3{background:var(--c-white);padding:var(--sp-l) var(--gutter) var(--sp-xl)}
+#dmf-gcc .dw-slogan{margin-top:var(--sp-m)}
+#dmf-gcc .dw-slogan .dw-body{margin-bottom:12px}
+#dmf-gcc .dw-vs{margin-top:var(--sp-l);position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding-top:16px;padding-right:28px}
+#dmf-gcc .dw-vs .dw-bg{position:absolute;left:0;right:28px;top:16px;bottom:0;background:var(--c-gray-panel);border-radius:var(--r-panel)}
+#dmf-gcc .dw-col{position:relative;padding:18px 10px 18px}
+#dmf-gcc .dw-col h4{font-family:var(--font-title);font-weight:700;font-size:14px;line-height:1.3}
+#dmf-gcc .dw-col .dw-ph{margin:10px auto 6px;width:84%;aspect-ratio:1/1;overflow:hidden}
+#dmf-gcc .dw-col .dw-ph img{height:100%;object-fit:cover;object-position:50% 30%;mix-blend-mode:multiply}
+#dmf-gcc .dw-col.dw-them{color:var(--c-sub)}
+#dmf-gcc .dw-col.dw-them h4{color:var(--c-mute)}
+#dmf-gcc .dw-col.dw-us{background:var(--c-accent-card);color:var(--c-white);border-radius:var(--r-s);margin-top:-16px;padding-top:34px;margin-bottom:-12px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+#dmf-gcc .dw-col.dw-us .dw-ph{background:#fff}
+#dmf-gcc .dw-col.dw-us .dw-ph img{mix-blend-mode:normal}
+#dmf-gcc .dw-row{height:60px;display:flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1.35;position:relative}
+#dmf-gcc .dw-col.dw-them .dw-row{font-weight:var(--fw-light)}
+#dmf-gcc .dw-col.dw-us .dw-row{font-family:var(--font-title);font-weight:700;font-size:12px;letter-spacing:-0.03em}
+#dmf-gcc .dw-col.dw-them .dw-row:after{content:attr(data-k);position:absolute;right:-18px;top:50%;transform:translateY(-50%);background:var(--c-pill);color:#fff;font-size:9.5px;border-radius:var(--r-pill);padding:1px 6px;z-index:2;white-space:nowrap;font-weight:500}
+#dmf-gcc .dw-tag{position:absolute;right:-40px;top:50%;margin-top:-12px;font-family:var(--font-brush);font-size:15px;line-height:1;background:var(--c-tag-bg);color:var(--c-tag-ink);padding:3px 5px;transform:rotate(-8deg);box-shadow:0 1px 2px rgba(0,0,0,.15);white-space:nowrap;font-weight:400}
+#dmf-gcc .dw-bars{margin-top:var(--sp-xl)}
+#dmf-gcc .dw-bars .dw-t{font-size:17px}
+#dmf-gcc .dw-seg{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--sp-m)}
+#dmf-gcc .dw-seg div{font-family:var(--font-title);font-weight:500;font-size:11px;padding:7px 2px 5px;color:var(--c-ink)}
+#dmf-gcc .dw-seg div:nth-child(1){background:var(--c-accent-1)}
+#dmf-gcc .dw-seg div:nth-child(2){background:var(--c-accent-2)}
+#dmf-gcc .dw-seg div:nth-child(3){background:var(--c-accent);color:#fff}
+#dmf-gcc .dw-seg div:nth-child(4){background:var(--c-accent-3);color:#fff}
+#dmf-gcc .dw-lbl{display:grid;grid-template-columns:repeat(4,1fr);font-size:11.5px;margin-top:6px;line-height:1.35;font-weight:var(--fw-light)}
+
+/* 공통 섹션 */
+#dmf-gcc .dw-pad{padding:var(--sp-xl) var(--gutter)}
+#dmf-gcc .dw-gray{background:var(--c-gray-bg)}
+#dmf-gcc .dw-pad .dw-t{font-size:24px}
+#dmf-gcc .dw-label + .dw-t{margin-top:16px}
+#dmf-gcc .dw-sub{margin-top:var(--sp-s)}
+
+/* --- 4 주문서 리본 화면(예시) --- */
+#dmf-gcc .dw-formmock{margin:var(--sp-l) auto 0;width:300px;border:7px solid #2A2A2A;border-radius:34px;background:#fff;overflow:hidden;text-align:left;font-family:var(--font-app)}
+#dmf-gcc .dw-formmock .dw-bar{height:30px;background:#2A2A2A;display:flex;justify-content:center;align-items:flex-end;padding-bottom:6px}
+#dmf-gcc .dw-formmock .dw-bar i{display:block;width:84px;height:14px;background:#000;border-radius:10px}
+#dmf-gcc .dw-fm{padding:14px 12px 16px}
+#dmf-gcc .dw-fm-box{border:1px solid #E6E6E6;border-radius:12px;background:#FAFAFA;padding:14px 12px}
+#dmf-gcc .dw-fm-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #E6E6E6}
+#dmf-gcc .dw-fm-head b{font-size:14px;font-weight:800}
+#dmf-gcc .dw-fm-head span{font-size:11px;border:1px solid #E1E1E1;border-radius:14px;padding:3px 9px;background:#fff;color:#555}
+#dmf-gcc .dw-fm-item{display:flex;gap:10px;align-items:center;margin-top:10px}
+#dmf-gcc .dw-fm-item img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+#dmf-gcc .dw-fm-item p{font-size:12px;display:flex;align-items:center;gap:6px}
+#dmf-gcc .dw-fm-item p i{width:14px;height:14px;border-radius:50%;border:4px solid var(--c-site-main);background:#fff;display:inline-block}
+#dmf-gcc .dw-fm-lab{margin-top:12px;font-size:12px;font-weight:700}
+#dmf-gcc .dw-fm-in{margin-top:5px;border:1px solid #E1E1E1;border-radius:10px;background:#fff;padding:8px 10px;font-size:12.5px}
+#dmf-gcc .dw-fm-in.dw-filled{border-color:var(--c-site-main);box-shadow:0 0 0 3px rgba(224,122,95,.15)}
+#dmf-gcc .dw-fm-ct{margin-top:8px;font-size:10.5px;color:#999;font-weight:var(--fw-light)}
+#dmf-gcc .dw-fm-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#dmf-gcc .dw-fm-chips span{border:1px solid #DDD;border-radius:16px;background:#fff;font-size:11.5px;padding:4px 10px}
+#dmf-gcc .dw-fm-chips span.dw-on{background:var(--c-site-main);border-color:var(--c-site-main);color:#fff}
+#dmf-gcc .dw-ex{margin-top:var(--sp-m);display:grid;gap:8px;text-align:left}
+#dmf-gcc .dw-ex div{background:var(--c-white);border-left:4px solid var(--c-accent);padding:10px 12px;font-size:13px}
+#dmf-gcc .dw-ex b{font-family:var(--font-title);font-weight:700;margin-right:6px}
+#dmf-gcc .dw-cta{margin-top:var(--sp-l);display:block;width:100%;background:var(--c-accent);color:#fff;font-family:var(--font-title);font-weight:700;font-size:18px;line-height:1.3;text-align:center;border-radius:var(--r-pill);padding:16px 16px 14px;cursor:pointer;-webkit-appearance:none;appearance:none}
+#dmf-gcc .dw-cta:active{opacity:.85}
+#dmf-gcc .dw-cta.dw-cta-s{margin-top:var(--sp-m)}
+
+/* --- 5 사진 --- */
+#dmf-gcc .dw-t3{margin:var(--sp-l) auto 0;width:240px;background:#fff;border-radius:4px 12px 12px 12px;overflow:hidden;text-align:left;font-family:var(--font-app);font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.08);outline:10px solid var(--c-kt-room)}
+#dmf-gcc .dw-kt-btns{display:grid;gap:6px;padding:0 11px 12px}
+#dmf-gcc .dw-kt-btns span{background:var(--c-kt-btn);border-radius:6px;text-align:center;font-size:11px;padding:8px 0;color:#191919}
+#dmf-gcc .dw-s5 .dw-mockcap{margin-top:18px}
+#dmf-gcc .dw-grid4{margin-top:var(--sp-l);display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* 사진은 사이트 배송갤러리 원본을 그대로 쓰고, 디자인과 같은 부분만 보이게 잘라 보여 줌(파일을 새로 만들지 않음) */
+#dmf-gcc .dw-gal{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:var(--r-s);background:var(--c-gray-bg)}
+#dmf-gcc .dw-gal img{position:absolute;height:auto;max-width:none}
+
+/* --- 6 혜택 --- */
+#dmf-gcc .dw-gets{margin-top:var(--sp-l);background:var(--c-white);border-radius:var(--r-panel);padding:8px 16px}
+#dmf-gcc .dw-get{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 0;border-bottom:1px solid var(--c-line)}
+#dmf-gcc .dw-get:last-child{border-bottom:0}
+#dmf-gcc .dw-get b{display:block;font-family:var(--font-title);font-weight:700;font-size:14px}
+#dmf-gcc .dw-get span{font-size:12px;color:var(--c-body2);font-weight:var(--fw-light)}
+#dmf-gcc .dw-get em{font-style:normal;color:var(--c-accent)}
+
+/* --- 7 옵션·쿠폰·마감 --- */
+#dmf-gcc .dw-cards{margin-top:var(--sp-l);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#dmf-gcc .dw-card{display:block;background:var(--c-gray-bg);padding-bottom:10px;color:var(--c-ink)}
+#dmf-gcc .dw-card img{aspect-ratio:3/4;object-fit:cover;mix-blend-mode:multiply}
+#dmf-gcc .dw-card .dw-nm{margin-top:8px;font-size:11px;color:var(--c-sub);line-height:1.35;font-weight:var(--fw-light)}
+#dmf-gcc .dw-card .dw-pr{font-family:var(--font-title);font-weight:700;font-size:15px}
+#dmf-gcc .dw-card.dw-main{background:var(--c-accent-card);color:#fff}
+#dmf-gcc .dw-card.dw-main .dw-nm{color:#fff}
+#dmf-gcc .dw-card.dw-main img{mix-blend-mode:normal}
+#dmf-gcc .dw-ticket{margin-top:var(--sp-l);display:flex;filter:drop-shadow(0 6px 12px var(--c-ticket-shadow))}
+#dmf-gcc .dw-tk-main{flex:1;position:relative;background:var(--c-accent);color:#fff;padding:16px 10px 14px 18px;text-align:left;border-radius:10px 0 0 10px;-webkit-mask:radial-gradient(circle 10px at 0 50%,transparent 9.5px,#000 10px);mask:radial-gradient(circle 10px at 0 50%,transparent 9.5px,#000 10px)}
+#dmf-gcc .dw-tk-cap{display:inline-block;font-size:10.5px;font-weight:var(--fw-body);background:rgba(255,255,255,.22);border-radius:var(--r-pill);padding:2px 8px}
+#dmf-gcc .dw-tk-amt{display:block;font-family:var(--font-title);font-weight:700;font-size:38px;line-height:1.15;margin-top:4px;letter-spacing:-.02em}
+#dmf-gcc .dw-tk-amt small{font-size:20px;margin-left:2px;font-weight:700}
+#dmf-gcc .dw-tk-note{display:block;font-size:10.5px;font-weight:var(--fw-light);opacity:.95}
+#dmf-gcc .dw-tk-stub{width:86px;position:relative;background:var(--c-white);color:var(--c-accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--c-accent);border-left:2px dashed var(--c-accent);border-radius:0 10px 10px 0;font-family:var(--font-title);font-weight:700;font-size:13px;line-height:1.25;cursor:pointer;-webkit-mask:radial-gradient(circle 10px at 100% 50%,transparent 9.5px,#000 10px);mask:radial-gradient(circle 10px at 100% 50%,transparent 9.5px,#000 10px)}
+#dmf-gcc img.dw-tk-emo{width:30px;height:30px}
+#dmf-gcc .dw-cp-msg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--c-cp-bg);color:var(--c-ink);font-size:13px;line-height:1.5;text-align:left}
+#dmf-gcc .dw-cp-msg[hidden]{display:none}
+#dmf-gcc .dw-deadline{margin-top:var(--sp-m);font-size:14px}
+#dmf-gcc .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
+#dmf-gcc .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+
+/* --- 8 자주 묻는 것 --- */
+#dmf-gcc .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
+#dmf-gcc .dw-fq{background:var(--c-gray-bg);padding:16px}
+#dmf-gcc .dw-fq h4{display:flex;gap:8px;align-items:flex-start;font-family:var(--font-title);font-weight:700;font-size:14px;line-height:1.4}
+#dmf-gcc .dw-fq h4 i{flex:none;font-style:normal;background:var(--c-accent);color:#fff;font-size:11px;padding:2px 6px 1px;margin-top:1px}
+#dmf-gcc .dw-fq p{margin-top:8px;font-size:13px;color:var(--c-body2);font-weight:var(--fw-light)}
+#dmf-gcc .dw-fq a{color:var(--c-accent);font-weight:700;text-decoration:underline}
+
+/* --- 9 마지막 --- */
+#dmf-gcc .dw-final .dw-brush{font-size:32px}
+#dmf-gcc .dw-final .dw-body{margin-top:18px}
+
+/* --- v1.0.3 추가 (PM 승인): 카톡 3단계 타임라인(아이콘 줄 대체)·배송 예시 표기·추천 꼬리표(근조)·사진 흐림(근조) --- */
+#dmf-gcc .dw-tl{margin:var(--sp-l) var(--gutter) 0;background:var(--c-white);border:1px solid var(--c-line);border-radius:var(--r-panel);padding:var(--sp-m) var(--sp-s)}
+#dmf-gcc .dw-tl-cap{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font-title);font-weight:500;font-size:12px}
+#dmf-gcc img.dw-tl-emo{width:20px;height:20px}
+#dmf-gcc .dw-tl ol{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;position:relative}
+#dmf-gcc .dw-tl ol:before{content:"";position:absolute;left:16.7%;right:16.7%;top:12px;height:2px;background:var(--c-accent-1)}
+#dmf-gcc .dw-tl li{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 2px}
+#dmf-gcc .dw-tl li i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:11px;line-height:1}
+#dmf-gcc .dw-tl li b{margin-top:6px;font-family:var(--font-title);font-weight:700;font-size:13px;line-height:1.3}
+#dmf-gcc .dw-tl li span{margin-top:2px;font-size:11px;color:var(--c-sub);font-weight:var(--fw-light);line-height:1.35}
+#dmf-gcc .dw-ex-note{margin-top:var(--sp-s);font-size:var(--fs-cap);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcc .dw-card{position:relative}
+#dmf-gcc .dw-pick{position:absolute;left:6px;top:6px;z-index:1;background:var(--c-white);color:var(--c-accent);font-family:var(--font-title);font-weight:700;font-size:10.5px;line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-gcc .dw-gal .dw-blur{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#dmf-gcc img.dw-emo,#dmf-gcc img.dw-emo-m,#dmf-gcc img.dw-emo-l,#dmf-gcc img.dw-tk-emo{filter:var(--emo-filter)}
+#dmf-gcc img.dw-brand{filter:none}
+
+/* ===== src/detail_base.css → #dmf-gcf ===== */
+/* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
+ * 이 파일의 '#dmf-gcf' 는 빌드 때 scripts/build.sh 가 #dmf-wedding · #dmf-funeral 두 벌로 바꿔 넣는다.
+ * 레이아웃·크기·모양 값은 여기 한 곳에만 둔다. 색은 전부 var(--c-*) 이고, 값은 니즈별 파일(detail_wedding.css /
+ * detail_funeral.css)이 정한다(PM 12-04: "디자인은 유지하고 색만 바꾼다"). 카톡·주문서 예시 화면의 앱 색(노랑·흰·회색)은 니즈와 상관없어 그대로 둔다.
+ * 디자인 원본: 기획 저장소 assets/site_fix/detail_v4/wedding_B_full.html (v1.0.2 그대로 + v1.0.3 승인 변경만)
+ */
+#dmf-gcf{
+  --font-title:"DmfGmarket","Pretendard Variable","Pretendard",sans-serif;
+  --font-body:"DmfGmarket","Pretendard Variable","Pretendard",sans-serif;
+  --font-app:"Pretendard Variable","Pretendard","Apple SD Gothic Neo",sans-serif;
+  --font-brush:"Nanum Brush Script",cursive;
+  --fw-title:700;
+  --fw-body:500;
+  --fw-light:300;
+  --fs-cap:11px;
+  --fs-body:13px;
+  --fs-title:27px;
+  --fs-sub:19px;
+  --fs-brush:40px;
+  --lh-body:1.65;
+  --lh-title:1.3;
+  --ls-title:-0.04em;
+  --r-s:4px;
+  --r-panel:16px;
+  --r-pill:999px;
+  --sp-s:8px;
+  --sp-m:16px;
+  --sp-l:28px;
+  --sp-xl:56px;
+  --gutter:22px;
+  --emo-s:30px;
+  --emo-m:40px;
+  --emo-l:52px;
+}
+
+/* ===== 바깥 틀 + 테마 영향 줄이기 ===== */
+#dmf-gcf{display:block;clear:both;width:100%;margin:0;padding:0;background:var(--c-white);color:var(--c-ink);font-family:var(--font-body);font-size:var(--fs-body);font-weight:var(--fw-body);line-height:var(--lh-body);letter-spacing:normal;text-align:center;word-break:keep-all;-webkit-font-smoothing:antialiased}
+#dmf-gcf.dmfw *{box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;list-style:none;float:none;text-indent:0;text-transform:none;max-width:none}
+#dmf-gcf .dw-wrap{max-width:480px;margin:0 auto;overflow:hidden}
+#dmf-gcf .dw-sec{display:block;text-align:center;position:relative}
+#dmf-gcf.dmfw img{display:block;width:100%;height:auto}
+#dmf-gcf.dmfw b,#dmf-gcf.dmfw strong{font-weight:var(--fw-title)}
+#dmf-gcf .dw-t{font-family:var(--font-title);font-weight:700;font-size:var(--fs-title);line-height:var(--lh-title);letter-spacing:var(--ls-title)}
+#dmf-gcf .dw-t .dw-o{color:var(--c-accent)}
+#dmf-gcf .dw-t .dw-box{display:inline-block;background:var(--c-accent);color:var(--c-white);padding:2px 6px 0}
+#dmf-gcf .dw-lead{font-size:14px;font-weight:var(--fw-light)}
+#dmf-gcf .dw-body{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcf .dw-body b{color:var(--c-ink);font-weight:var(--fw-title)}
+#dmf-gcf .dw-label{display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:500;font-size:12px;border-radius:var(--r-pill);padding:5px 18px 3px}
+#dmf-gcf .dw-brush{font-family:var(--font-brush);font-size:var(--fs-brush);line-height:1.05;transform:rotate(-4deg);color:var(--c-ink);font-weight:400}
+#dmf-gcf .dw-brush .dw-o{color:var(--c-accent)}
+#dmf-gcf.dmfw small{font-size:11px;font-weight:var(--fw-light)}
+
+/* --- 1 첫 화면 --- */
+#dmf-gcf .dw-s1{background:var(--c-white);padding-top:var(--sp-xl)}
+#dmf-gcf .dw-s1 .dw-t{margin-top:var(--sp-m)}
+#dmf-gcf .dw-s1 .dw-body{margin-top:var(--sp-m)}
+#dmf-gcf .dw-hero{position:relative;margin-top:var(--sp-m)}
+#dmf-gcf .dw-hero img{aspect-ratio:1/1;object-fit:cover;object-position:50% 35%;mix-blend-mode:multiply}
+#dmf-gcf .dw-stamp{position:absolute;left:10px;top:44%;width:104px;height:104px;transform:rotate(-14deg);color:var(--c-stamp)}
+#dmf-gcf .dw-stamp text{font-family:var(--font-body);font-size:10.5px;font-weight:500;letter-spacing:2.2px}
+#dmf-gcf .dw-stamp text.dw-st-b{font-size:13px;font-weight:700;letter-spacing:0}
+#dmf-gcf .dw-mock{padding:var(--sp-xl) 0}
+#dmf-gcf .dw-mock .dw-brush{font-size:34px}
+#dmf-gcf .dw-mockcap{margin-top:10px;font-size:var(--fs-cap);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcf img.dw-emo{width:var(--emo-s);height:var(--emo-s);flex:none}
+#dmf-gcf img.dw-emo-m{width:var(--emo-m);height:var(--emo-m);flex:none}
+#dmf-gcf img.dw-emo-l{width:var(--emo-l);height:var(--emo-l);display:block;margin:0 auto}
+
+/* 카톡 화면(예시) */
+#dmf-gcf .dw-kt{margin:var(--sp-m) auto 0;width:300px;border:7px solid #1F1F1F;border-radius:36px;overflow:hidden;background:var(--c-kt-room);text-align:left;font-family:var(--font-app);font-weight:400;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+#dmf-gcf .dw-kt-status{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 2px;font-size:11px;font-weight:600;color:#111}
+#dmf-gcf .dw-kt-status i{display:block;width:80px;height:20px;background:#000;border-radius:12px}
+#dmf-gcf .dw-kt-top{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;font-size:14px;color:#111}
+#dmf-gcf .dw-kt-top b{flex:1;font-weight:700}
+#dmf-gcf .dw-kt-back{font-size:24px;line-height:1}
+#dmf-gcf .dw-kt-ic{font-size:13px;letter-spacing:6px}
+#dmf-gcf .dw-kt-room{padding:4px 10px 14px}
+#dmf-gcf .dw-kt-date{margin:0 auto 10px;width:fit-content;background:rgba(0,0,0,.12);color:#fff;font-size:10px;border-radius:10px;padding:2px 10px}
+#dmf-gcf .dw-kt-row{display:flex;gap:7px;align-items:flex-start}
+#dmf-gcf .dw-kt-pf{flex:none;width:36px;height:36px;border-radius:14px;background:var(--c-accent);color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;letter-spacing:-.04em}
+#dmf-gcf .dw-kt-col{min-width:0}
+#dmf-gcf .dw-kt-name{font-size:11px;color:#3A3F45;margin-bottom:4px}
+#dmf-gcf .dw-kt-msg{display:flex;align-items:flex-end;gap:4px}
+#dmf-gcf .dw-kt-msg-wrap{background:#fff;border-radius:4px 12px 12px 12px;overflow:hidden;width:200px}
+#dmf-gcf .dw-kt-band{background:var(--c-kt-band);color:#191919;font-size:11.5px;font-weight:700;padding:8px 11px}
+#dmf-gcf .dw-kt-body{padding:10px 11px 12px;font-size:10.5px;line-height:1.55;color:#191919;word-break:keep-all}
+#dmf-gcf .dw-kt-hl{background:#FFF2CC;font-weight:700}
+#dmf-gcf .dw-kt-time{flex:none;font-size:9px;color:#555}
+#dmf-gcf .dw-kt-menu{display:flex;gap:8px;align-items:center;background:#fff;padding:9px 12px 14px;font-size:11px;color:#777}
+#dmf-gcf .dw-kt-menu span:first-child{font-weight:700;color:#333}
+#dmf-gcf .dw-kt-input{flex:1;background:#F4F4F4;border-radius:14px;padding:5px 10px}
+
+/* --- 2 고민 --- */
+#dmf-gcf .dw-s2{background:var(--c-white);padding:var(--sp-xl) var(--gutter) var(--sp-l)}
+#dmf-gcf .dw-s2 .dw-t{margin-top:var(--sp-m);font-size:24px}
+#dmf-gcf .dw-qpanel{margin-top:var(--sp-l);background:var(--c-gray-bg);padding:14px 18px 24px}
+#dmf-gcf .dw-q{display:flex;gap:12px;align-items:center;text-align:left;padding:11px 4px;border-bottom:1px solid var(--c-line);font-size:14px}
+#dmf-gcf .dw-q:last-child{border-bottom:0}
+
+/* --- 3 주문 과정 비교 --- */
+#dmf-gcf .dw-s3{background:var(--c-white);padding:var(--sp-l) var(--gutter) var(--sp-xl)}
+#dmf-gcf .dw-slogan{margin-top:var(--sp-m)}
+#dmf-gcf .dw-slogan .dw-body{margin-bottom:12px}
+#dmf-gcf .dw-vs{margin-top:var(--sp-l);position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding-top:16px;padding-right:28px}
+#dmf-gcf .dw-vs .dw-bg{position:absolute;left:0;right:28px;top:16px;bottom:0;background:var(--c-gray-panel);border-radius:var(--r-panel)}
+#dmf-gcf .dw-col{position:relative;padding:18px 10px 18px}
+#dmf-gcf .dw-col h4{font-family:var(--font-title);font-weight:700;font-size:14px;line-height:1.3}
+#dmf-gcf .dw-col .dw-ph{margin:10px auto 6px;width:84%;aspect-ratio:1/1;overflow:hidden}
+#dmf-gcf .dw-col .dw-ph img{height:100%;object-fit:cover;object-position:50% 30%;mix-blend-mode:multiply}
+#dmf-gcf .dw-col.dw-them{color:var(--c-sub)}
+#dmf-gcf .dw-col.dw-them h4{color:var(--c-mute)}
+#dmf-gcf .dw-col.dw-us{background:var(--c-accent-card);color:var(--c-white);border-radius:var(--r-s);margin-top:-16px;padding-top:34px;margin-bottom:-12px;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+#dmf-gcf .dw-col.dw-us .dw-ph{background:#fff}
+#dmf-gcf .dw-col.dw-us .dw-ph img{mix-blend-mode:normal}
+#dmf-gcf .dw-row{height:60px;display:flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1.35;position:relative}
+#dmf-gcf .dw-col.dw-them .dw-row{font-weight:var(--fw-light)}
+#dmf-gcf .dw-col.dw-us .dw-row{font-family:var(--font-title);font-weight:700;font-size:12px;letter-spacing:-0.03em}
+#dmf-gcf .dw-col.dw-them .dw-row:after{content:attr(data-k);position:absolute;right:-18px;top:50%;transform:translateY(-50%);background:var(--c-pill);color:#fff;font-size:9.5px;border-radius:var(--r-pill);padding:1px 6px;z-index:2;white-space:nowrap;font-weight:500}
+#dmf-gcf .dw-tag{position:absolute;right:-40px;top:50%;margin-top:-12px;font-family:var(--font-brush);font-size:15px;line-height:1;background:var(--c-tag-bg);color:var(--c-tag-ink);padding:3px 5px;transform:rotate(-8deg);box-shadow:0 1px 2px rgba(0,0,0,.15);white-space:nowrap;font-weight:400}
+#dmf-gcf .dw-bars{margin-top:var(--sp-xl)}
+#dmf-gcf .dw-bars .dw-t{font-size:17px}
+#dmf-gcf .dw-seg{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--sp-m)}
+#dmf-gcf .dw-seg div{font-family:var(--font-title);font-weight:500;font-size:11px;padding:7px 2px 5px;color:var(--c-ink)}
+#dmf-gcf .dw-seg div:nth-child(1){background:var(--c-accent-1)}
+#dmf-gcf .dw-seg div:nth-child(2){background:var(--c-accent-2)}
+#dmf-gcf .dw-seg div:nth-child(3){background:var(--c-accent);color:#fff}
+#dmf-gcf .dw-seg div:nth-child(4){background:var(--c-accent-3);color:#fff}
+#dmf-gcf .dw-lbl{display:grid;grid-template-columns:repeat(4,1fr);font-size:11.5px;margin-top:6px;line-height:1.35;font-weight:var(--fw-light)}
+
+/* 공통 섹션 */
+#dmf-gcf .dw-pad{padding:var(--sp-xl) var(--gutter)}
+#dmf-gcf .dw-gray{background:var(--c-gray-bg)}
+#dmf-gcf .dw-pad .dw-t{font-size:24px}
+#dmf-gcf .dw-label + .dw-t{margin-top:16px}
+#dmf-gcf .dw-sub{margin-top:var(--sp-s)}
+
+/* --- 4 주문서 리본 화면(예시) --- */
+#dmf-gcf .dw-formmock{margin:var(--sp-l) auto 0;width:300px;border:7px solid #2A2A2A;border-radius:34px;background:#fff;overflow:hidden;text-align:left;font-family:var(--font-app)}
+#dmf-gcf .dw-formmock .dw-bar{height:30px;background:#2A2A2A;display:flex;justify-content:center;align-items:flex-end;padding-bottom:6px}
+#dmf-gcf .dw-formmock .dw-bar i{display:block;width:84px;height:14px;background:#000;border-radius:10px}
+#dmf-gcf .dw-fm{padding:14px 12px 16px}
+#dmf-gcf .dw-fm-box{border:1px solid #E6E6E6;border-radius:12px;background:#FAFAFA;padding:14px 12px}
+#dmf-gcf .dw-fm-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #E6E6E6}
+#dmf-gcf .dw-fm-head b{font-size:14px;font-weight:800}
+#dmf-gcf .dw-fm-head span{font-size:11px;border:1px solid #E1E1E1;border-radius:14px;padding:3px 9px;background:#fff;color:#555}
+#dmf-gcf .dw-fm-item{display:flex;gap:10px;align-items:center;margin-top:10px}
+#dmf-gcf .dw-fm-item img{width:52px;height:52px;border-radius:8px;object-fit:cover}
+#dmf-gcf .dw-fm-item p{font-size:12px;display:flex;align-items:center;gap:6px}
+#dmf-gcf .dw-fm-item p i{width:14px;height:14px;border-radius:50%;border:4px solid var(--c-site-main);background:#fff;display:inline-block}
+#dmf-gcf .dw-fm-lab{margin-top:12px;font-size:12px;font-weight:700}
+#dmf-gcf .dw-fm-in{margin-top:5px;border:1px solid #E1E1E1;border-radius:10px;background:#fff;padding:8px 10px;font-size:12.5px}
+#dmf-gcf .dw-fm-in.dw-filled{border-color:var(--c-site-main);box-shadow:0 0 0 3px rgba(224,122,95,.15)}
+#dmf-gcf .dw-fm-ct{margin-top:8px;font-size:10.5px;color:#999;font-weight:var(--fw-light)}
+#dmf-gcf .dw-fm-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#dmf-gcf .dw-fm-chips span{border:1px solid #DDD;border-radius:16px;background:#fff;font-size:11.5px;padding:4px 10px}
+#dmf-gcf .dw-fm-chips span.dw-on{background:var(--c-site-main);border-color:var(--c-site-main);color:#fff}
+#dmf-gcf .dw-ex{margin-top:var(--sp-m);display:grid;gap:8px;text-align:left}
+#dmf-gcf .dw-ex div{background:var(--c-white);border-left:4px solid var(--c-accent);padding:10px 12px;font-size:13px}
+#dmf-gcf .dw-ex b{font-family:var(--font-title);font-weight:700;margin-right:6px}
+#dmf-gcf .dw-cta{margin-top:var(--sp-l);display:block;width:100%;background:var(--c-accent);color:#fff;font-family:var(--font-title);font-weight:700;font-size:18px;line-height:1.3;text-align:center;border-radius:var(--r-pill);padding:16px 16px 14px;cursor:pointer;-webkit-appearance:none;appearance:none}
+#dmf-gcf .dw-cta:active{opacity:.85}
+#dmf-gcf .dw-cta.dw-cta-s{margin-top:var(--sp-m)}
+
+/* --- 5 사진 --- */
+#dmf-gcf .dw-t3{margin:var(--sp-l) auto 0;width:240px;background:#fff;border-radius:4px 12px 12px 12px;overflow:hidden;text-align:left;font-family:var(--font-app);font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.08);outline:10px solid var(--c-kt-room)}
+#dmf-gcf .dw-kt-btns{display:grid;gap:6px;padding:0 11px 12px}
+#dmf-gcf .dw-kt-btns span{background:var(--c-kt-btn);border-radius:6px;text-align:center;font-size:11px;padding:8px 0;color:#191919}
+#dmf-gcf .dw-s5 .dw-mockcap{margin-top:18px}
+#dmf-gcf .dw-grid4{margin-top:var(--sp-l);display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* 사진은 사이트 배송갤러리 원본을 그대로 쓰고, 디자인과 같은 부분만 보이게 잘라 보여 줌(파일을 새로 만들지 않음) */
+#dmf-gcf .dw-gal{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:var(--r-s);background:var(--c-gray-bg)}
+#dmf-gcf .dw-gal img{position:absolute;height:auto;max-width:none}
+
+/* --- 6 혜택 --- */
+#dmf-gcf .dw-gets{margin-top:var(--sp-l);background:var(--c-white);border-radius:var(--r-panel);padding:8px 16px}
+#dmf-gcf .dw-get{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 0;border-bottom:1px solid var(--c-line)}
+#dmf-gcf .dw-get:last-child{border-bottom:0}
+#dmf-gcf .dw-get b{display:block;font-family:var(--font-title);font-weight:700;font-size:14px}
+#dmf-gcf .dw-get span{font-size:12px;color:var(--c-body2);font-weight:var(--fw-light)}
+#dmf-gcf .dw-get em{font-style:normal;color:var(--c-accent)}
+
+/* --- 7 옵션·쿠폰·마감 --- */
+#dmf-gcf .dw-cards{margin-top:var(--sp-l);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#dmf-gcf .dw-card{display:block;background:var(--c-gray-bg);padding-bottom:10px;color:var(--c-ink)}
+#dmf-gcf .dw-card img{aspect-ratio:3/4;object-fit:cover;mix-blend-mode:multiply}
+#dmf-gcf .dw-card .dw-nm{margin-top:8px;font-size:11px;color:var(--c-sub);line-height:1.35;font-weight:var(--fw-light)}
+#dmf-gcf .dw-card .dw-pr{font-family:var(--font-title);font-weight:700;font-size:15px}
+#dmf-gcf .dw-card.dw-main{background:var(--c-accent-card);color:#fff}
+#dmf-gcf .dw-card.dw-main .dw-nm{color:#fff}
+#dmf-gcf .dw-card.dw-main img{mix-blend-mode:normal}
+#dmf-gcf .dw-ticket{margin-top:var(--sp-l);display:flex;filter:drop-shadow(0 6px 12px var(--c-ticket-shadow))}
+#dmf-gcf .dw-tk-main{flex:1;position:relative;background:var(--c-accent);color:#fff;padding:16px 10px 14px 18px;text-align:left;border-radius:10px 0 0 10px;-webkit-mask:radial-gradient(circle 10px at 0 50%,transparent 9.5px,#000 10px);mask:radial-gradient(circle 10px at 0 50%,transparent 9.5px,#000 10px)}
+#dmf-gcf .dw-tk-cap{display:inline-block;font-size:10.5px;font-weight:var(--fw-body);background:rgba(255,255,255,.22);border-radius:var(--r-pill);padding:2px 8px}
+#dmf-gcf .dw-tk-amt{display:block;font-family:var(--font-title);font-weight:700;font-size:38px;line-height:1.15;margin-top:4px;letter-spacing:-.02em}
+#dmf-gcf .dw-tk-amt small{font-size:20px;margin-left:2px;font-weight:700}
+#dmf-gcf .dw-tk-note{display:block;font-size:10.5px;font-weight:var(--fw-light);opacity:.95}
+#dmf-gcf .dw-tk-stub{width:86px;position:relative;background:var(--c-white);color:var(--c-accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--c-accent);border-left:2px dashed var(--c-accent);border-radius:0 10px 10px 0;font-family:var(--font-title);font-weight:700;font-size:13px;line-height:1.25;cursor:pointer;-webkit-mask:radial-gradient(circle 10px at 100% 50%,transparent 9.5px,#000 10px);mask:radial-gradient(circle 10px at 100% 50%,transparent 9.5px,#000 10px)}
+#dmf-gcf img.dw-tk-emo{width:30px;height:30px}
+#dmf-gcf .dw-cp-msg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--c-cp-bg);color:var(--c-ink);font-size:13px;line-height:1.5;text-align:left}
+#dmf-gcf .dw-cp-msg[hidden]{display:none}
+#dmf-gcf .dw-deadline{margin-top:var(--sp-m);font-size:14px}
+#dmf-gcf .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
+#dmf-gcf .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+
+/* --- 8 자주 묻는 것 --- */
+#dmf-gcf .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
+#dmf-gcf .dw-fq{background:var(--c-gray-bg);padding:16px}
+#dmf-gcf .dw-fq h4{display:flex;gap:8px;align-items:flex-start;font-family:var(--font-title);font-weight:700;font-size:14px;line-height:1.4}
+#dmf-gcf .dw-fq h4 i{flex:none;font-style:normal;background:var(--c-accent);color:#fff;font-size:11px;padding:2px 6px 1px;margin-top:1px}
+#dmf-gcf .dw-fq p{margin-top:8px;font-size:13px;color:var(--c-body2);font-weight:var(--fw-light)}
+#dmf-gcf .dw-fq a{color:var(--c-accent);font-weight:700;text-decoration:underline}
+
+/* --- 9 마지막 --- */
+#dmf-gcf .dw-final .dw-brush{font-size:32px}
+#dmf-gcf .dw-final .dw-body{margin-top:18px}
+
+/* --- v1.0.3 추가 (PM 승인): 카톡 3단계 타임라인(아이콘 줄 대체)·배송 예시 표기·추천 꼬리표(근조)·사진 흐림(근조) --- */
+#dmf-gcf .dw-tl{margin:var(--sp-l) var(--gutter) 0;background:var(--c-white);border:1px solid var(--c-line);border-radius:var(--r-panel);padding:var(--sp-m) var(--sp-s)}
+#dmf-gcf .dw-tl-cap{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font-title);font-weight:500;font-size:12px}
+#dmf-gcf img.dw-tl-emo{width:20px;height:20px}
+#dmf-gcf .dw-tl ol{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;position:relative}
+#dmf-gcf .dw-tl ol:before{content:"";position:absolute;left:16.7%;right:16.7%;top:12px;height:2px;background:var(--c-accent-1)}
+#dmf-gcf .dw-tl li{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 2px}
+#dmf-gcf .dw-tl li i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:11px;line-height:1}
+#dmf-gcf .dw-tl li b{margin-top:6px;font-family:var(--font-title);font-weight:700;font-size:13px;line-height:1.3}
+#dmf-gcf .dw-tl li span{margin-top:2px;font-size:11px;color:var(--c-sub);font-weight:var(--fw-light);line-height:1.35}
+#dmf-gcf .dw-ex-note{margin-top:var(--sp-s);font-size:var(--fs-cap);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcf .dw-card{position:relative}
+#dmf-gcf .dw-pick{position:absolute;left:6px;top:6px;z-index:1;background:var(--c-white);color:var(--c-accent);font-family:var(--font-title);font-weight:700;font-size:10.5px;line-height:1;border-radius:var(--r-pill);padding:4px 8px 3px}
+#dmf-gcf .dw-gal .dw-blur{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#dmf-gcf img.dw-emo,#dmf-gcf img.dw-emo-m,#dmf-gcf img.dw-emo-l,#dmf-gcf img.dw-tk-emo{filter:var(--emo-filter)}
+#dmf-gcf img.dw-brand{filter:none}
+
 /* ===== src/detail_wedding.css ===== */
 /* [다모아] 축하 상세 블록(결혼식·개업·행사) — 색 토큰만(레이아웃은 detail_base.css). 값은 v1.0.2 디자인 B안 주황 그대로.
  * 개업(#dmf-opening)·행사(#dmf-event)도 결혼식과 같은 축하 색을 쓴다(PM 12-04). */
-#dmf-wedding,#dmf-opening,#dmf-event{
+#dmf-wedding,#dmf-opening,#dmf-event,#dmf-gcc{
   --c-accent:#F5991D;
   --c-accent-card:#FFA506;
   --c-accent-1:#FCD38A;
@@ -1000,7 +1470,7 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
  * 색: 근조 B안 남색·회청(기획 저장소 assets/site_fix/detail_funeral_v1/funeral_B_2sec.html, PM 12-04 승인).
  * 결혼식의 주황 자리 → 남색, 회색 자리 → 회청빛 회색. 이모지는 채도만 낮춤(색 토큰 --emo-filter).
  */
-#dmf-funeral{
+#dmf-funeral,#dmf-gcf{
   --c-accent:#2F4260;
   --c-accent-card:#3A4F70;
   --c-accent-1:#C9D3E0;
@@ -1060,193 +1530,99 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-event .dw-dg .dw-hero img.dw-scene{mix-blend-mode:normal;object-position:50% 50%}
 #dmf-event .dw-dg .dw-get span{font-family:var(--font-title);font-weight:700;font-size:14px;color:var(--c-ink)}
 
-/* ===== src/detail_grade.css → #dmf-wedding ===== */
+/* ===== src/detail_grade.css → #dmf-gcc ===== */
 /* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
- * 빌드 때 '#dmf-wedding' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 빌드 때 '#dmf-gcc' 를 #dmf-gcc(축하)·#dmf-gcf(근조) 두 벌로 넣는다(공통 틀 detail_base 도 같은 두 벌).
  * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
  * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
-#dmf-wedding .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
-#dmf-wedding .dw-gc .dw-t{font-size:22px;margin-top:12px}
-#dmf-wedding .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-wedding .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
-#dmf-wedding .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
-#dmf-wedding .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
-#dmf-wedding .dw-gc .dw-card .dw-ph{position:relative}
-#dmf-wedding .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
-#dmf-wedding .dw-gc .dw-card .dw-nm{font-size:12px}
+#dmf-gcc .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
+#dmf-gcc .dw-gc .dw-t{font-size:22px;margin-top:12px}
+#dmf-gcc .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcc .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
+#dmf-gcc .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
+#dmf-gcc .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
+#dmf-gcc .dw-gc .dw-card .dw-ph{position:relative}
+#dmf-gcc .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
+#dmf-gcc .dw-gc .dw-card .dw-nm{font-size:12px}
 /* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
-#dmf-wedding .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
-#dmf-wedding .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-wedding .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
-#dmf-wedding .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
-#dmf-wedding .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-wedding .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
-#dmf-wedding .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-wedding .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
+#dmf-gcc .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
+#dmf-gcc .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-gcc .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
+#dmf-gcc .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
+#dmf-gcc .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-gcc .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
+#dmf-gcc .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcc .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
 /* 비교표 */
-#dmf-wedding .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
-#dmf-wedding .dw-gtab col.dw-c0{width:25%}
-#dmf-wedding .dw-gtab th,#dmf-wedding .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
-#dmf-wedding .dw-gtab tr:last-child th,#dmf-wedding .dw-gtab tr:last-child td{border-bottom:0}
-#dmf-wedding .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
-#dmf-wedding .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
-#dmf-wedding .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
-#dmf-wedding .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
-#dmf-wedding .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
-#dmf-wedding .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
-#dmf-wedding .dw-gtab .dw-off{color:var(--c-mute)}
-#dmf-wedding .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
+#dmf-gcc .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
+#dmf-gcc .dw-gtab col.dw-c0{width:25%}
+#dmf-gcc .dw-gtab th,#dmf-gcc .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
+#dmf-gcc .dw-gtab tr:last-child th,#dmf-gcc .dw-gtab tr:last-child td{border-bottom:0}
+#dmf-gcc .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
+#dmf-gcc .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
+#dmf-gcc .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
+#dmf-gcc .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
+#dmf-gcc .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
+#dmf-gcc .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
+#dmf-gcc .dw-gtab .dw-off{color:var(--c-mute)}
+#dmf-gcc .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
 /* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
-#dmf-wedding .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
-#dmf-wedding .dw-gc .dw-get{gap:10px}
-#dmf-wedding .dw-gc .dw-get > div{flex:1;min-width:0}
-#dmf-wedding .dw-gc .dw-get b{font-size:14px}
-#dmf-wedding .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
-#dmf-wedding .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-wedding .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
-#dmf-wedding .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
-#dmf-wedding .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+#dmf-gcc .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
+#dmf-gcc .dw-gc .dw-get{gap:10px}
+#dmf-gcc .dw-gc .dw-get > div{flex:1;min-width:0}
+#dmf-gcc .dw-gc .dw-get b{font-size:14px}
+#dmf-gcc .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
+#dmf-gcc .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+#dmf-gcc .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
+#dmf-gcc .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
+#dmf-gcc .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
 
-/* ===== src/detail_grade.css → #dmf-funeral ===== */
+/* ===== src/detail_grade.css → #dmf-gcf ===== */
 /* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
- * 빌드 때 '#dmf-funeral' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 빌드 때 '#dmf-gcf' 를 #dmf-gcc(축하)·#dmf-gcf(근조) 두 벌로 넣는다(공통 틀 detail_base 도 같은 두 벌).
  * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
  * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
-#dmf-funeral .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
-#dmf-funeral .dw-gc .dw-t{font-size:22px;margin-top:12px}
-#dmf-funeral .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-funeral .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
-#dmf-funeral .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
-#dmf-funeral .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
-#dmf-funeral .dw-gc .dw-card .dw-ph{position:relative}
-#dmf-funeral .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
-#dmf-funeral .dw-gc .dw-card .dw-nm{font-size:12px}
+#dmf-gcf .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
+#dmf-gcf .dw-gc .dw-t{font-size:22px;margin-top:12px}
+#dmf-gcf .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcf .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
+#dmf-gcf .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
+#dmf-gcf .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
+#dmf-gcf .dw-gc .dw-card .dw-ph{position:relative}
+#dmf-gcf .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
+#dmf-gcf .dw-gc .dw-card .dw-nm{font-size:12px}
 /* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
-#dmf-funeral .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
-#dmf-funeral .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-funeral .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
-#dmf-funeral .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
-#dmf-funeral .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-funeral .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
-#dmf-funeral .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-funeral .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
+#dmf-gcf .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
+#dmf-gcf .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-gcf .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
+#dmf-gcf .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
+#dmf-gcf .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
+#dmf-gcf .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
+#dmf-gcf .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
+#dmf-gcf .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
 /* 비교표 */
-#dmf-funeral .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
-#dmf-funeral .dw-gtab col.dw-c0{width:25%}
-#dmf-funeral .dw-gtab th,#dmf-funeral .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
-#dmf-funeral .dw-gtab tr:last-child th,#dmf-funeral .dw-gtab tr:last-child td{border-bottom:0}
-#dmf-funeral .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
-#dmf-funeral .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
-#dmf-funeral .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
-#dmf-funeral .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
-#dmf-funeral .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
-#dmf-funeral .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
-#dmf-funeral .dw-gtab .dw-off{color:var(--c-mute)}
-#dmf-funeral .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
+#dmf-gcf .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
+#dmf-gcf .dw-gtab col.dw-c0{width:25%}
+#dmf-gcf .dw-gtab th,#dmf-gcf .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
+#dmf-gcf .dw-gtab tr:last-child th,#dmf-gcf .dw-gtab tr:last-child td{border-bottom:0}
+#dmf-gcf .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
+#dmf-gcf .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
+#dmf-gcf .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
+#dmf-gcf .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
+#dmf-gcf .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
+#dmf-gcf .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
+#dmf-gcf .dw-gtab .dw-off{color:var(--c-mute)}
+#dmf-gcf .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
 /* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
-#dmf-funeral .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
-#dmf-funeral .dw-gc .dw-get{gap:10px}
-#dmf-funeral .dw-gc .dw-get > div{flex:1;min-width:0}
-#dmf-funeral .dw-gc .dw-get b{font-size:14px}
-#dmf-funeral .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
-#dmf-funeral .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-funeral .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
-#dmf-funeral .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
-#dmf-funeral .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
-
-/* ===== src/detail_grade.css → #dmf-opening ===== */
-/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
- * 빌드 때 '#dmf-opening' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
- * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
- * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
-#dmf-opening .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
-#dmf-opening .dw-gc .dw-t{font-size:22px;margin-top:12px}
-#dmf-opening .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-opening .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
-#dmf-opening .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
-#dmf-opening .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
-#dmf-opening .dw-gc .dw-card .dw-ph{position:relative}
-#dmf-opening .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
-#dmf-opening .dw-gc .dw-card .dw-nm{font-size:12px}
-/* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
-#dmf-opening .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
-#dmf-opening .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-opening .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
-#dmf-opening .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
-#dmf-opening .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-opening .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
-#dmf-opening .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-opening .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
-/* 비교표 */
-#dmf-opening .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
-#dmf-opening .dw-gtab col.dw-c0{width:25%}
-#dmf-opening .dw-gtab th,#dmf-opening .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
-#dmf-opening .dw-gtab tr:last-child th,#dmf-opening .dw-gtab tr:last-child td{border-bottom:0}
-#dmf-opening .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
-#dmf-opening .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
-#dmf-opening .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
-#dmf-opening .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
-#dmf-opening .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
-#dmf-opening .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
-#dmf-opening .dw-gtab .dw-off{color:var(--c-mute)}
-#dmf-opening .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
-/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
-#dmf-opening .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
-#dmf-opening .dw-gc .dw-get{gap:10px}
-#dmf-opening .dw-gc .dw-get > div{flex:1;min-width:0}
-#dmf-opening .dw-gc .dw-get b{font-size:14px}
-#dmf-opening .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
-#dmf-opening .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-opening .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
-#dmf-opening .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
-#dmf-opening .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
-
-/* ===== src/detail_grade.css → #dmf-event ===== */
-/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
- * 빌드 때 '#dmf-event' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
- * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
- * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
-#dmf-event .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
-#dmf-event .dw-gc .dw-t{font-size:22px;margin-top:12px}
-#dmf-event .dw-gc .dw-sub{font-size:var(--fs-body);color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-event .dw-gc .dw-cards{margin-top:var(--sp-m);gap:6px}
-#dmf-event .dw-gc .dw-card{background:var(--c-white);padding-bottom:8px}
-#dmf-event .dw-gc .dw-card.dw-main{background:var(--c-accent-card)}
-#dmf-event .dw-gc .dw-card .dw-ph{position:relative}
-#dmf-event .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
-#dmf-event .dw-gc .dw-card .dw-nm{font-size:12px}
-/* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
-#dmf-event .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
-#dmf-event .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-event .dw-gcap{margin-top:6px;padding:0 6px;text-align:left;font-size:12px;line-height:1.4;font-weight:var(--fw-body)}
-#dmf-event .dw-gcap li{display:flex;gap:4px;align-items:flex-start;margin-top:3px}
-#dmf-event .dw-gcap li i{flex:none;display:grid;place-items:center;width:17px;height:17px;margin-top:0;border-radius:50%;background:var(--c-accent);color:var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}
-#dmf-event .dw-card.dw-main .dw-gcap li i{background:var(--c-white);color:var(--c-accent)}
-#dmf-event .dw-gcap .dw-none{color:var(--c-sub);font-weight:var(--fw-light)}
-#dmf-event .dw-card.dw-main .dw-gcap .dw-none{color:var(--c-white)}
-/* 비교표 */
-#dmf-event .dw-gtab{margin-top:var(--sp-m);width:100%;border-collapse:collapse;table-layout:fixed;background:var(--c-white);border-radius:var(--r-s);overflow:hidden}
-#dmf-event .dw-gtab col.dw-c0{width:25%}
-#dmf-event .dw-gtab th,#dmf-event .dw-gtab td{padding:9px 2px 8px;font-size:13px;line-height:1.3;border-bottom:1px solid var(--c-line);vertical-align:middle}
-#dmf-event .dw-gtab tr:last-child th,#dmf-event .dw-gtab tr:last-child td{border-bottom:0}
-#dmf-event .dw-gtab thead th{font-family:var(--font-title);font-weight:700;font-size:13px;padding:10px 2px 8px}
-#dmf-event .dw-gtab thead th small{display:block;font-size:12px;font-weight:500}
-#dmf-event .dw-gtab tbody th{font-size:12px;color:var(--c-sub);font-weight:var(--fw-body);text-align:left;padding-left:10px}
-#dmf-event .dw-gtab .dw-hi{background:var(--c-cp-bg);font-family:var(--font-title);font-weight:700;color:var(--c-ink)}
-#dmf-event .dw-gtab thead .dw-hi{background:var(--c-accent-card);color:var(--c-white)}
-#dmf-event .dw-gtab .dw-dots{letter-spacing:1px;color:var(--c-accent);font-size:12px}
-#dmf-event .dw-gtab .dw-off{color:var(--c-mute)}
-#dmf-event .dw-gtab .dw-price{font-family:var(--font-title);font-weight:700}
-/* 등급별 한 줄 + 이동 버튼 (6번 혜택 목록 .dw-gets/.dw-get 재사용) */
-#dmf-event .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
-#dmf-event .dw-gc .dw-get{gap:10px}
-#dmf-event .dw-gc .dw-get > div{flex:1;min-width:0}
-#dmf-event .dw-gc .dw-get b{font-size:14px}
-#dmf-event .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
-#dmf-event .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
-#dmf-event .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
-#dmf-event .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
-#dmf-event .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
+#dmf-gcf .dw-gc .dw-gets{margin-top:var(--sp-m);padding:4px 14px}
+#dmf-gcf .dw-gc .dw-get{gap:10px}
+#dmf-gcf .dw-gc .dw-get > div{flex:1;min-width:0}
+#dmf-gcf .dw-gc .dw-get b{font-size:14px}
+#dmf-gcf .dw-gc .dw-get b small{font-size:12px;font-weight:500;color:var(--c-sub);margin-left:4px}
+#dmf-gcf .dw-gc .dw-get div span{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+#dmf-gcf .dw-go{flex:none;display:inline-block;border:1.5px solid var(--c-accent);color:var(--c-accent);background:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1;border-radius:var(--r-pill);padding:8px 11px 7px;white-space:nowrap}
+#dmf-gcf .dw-get .dw-now{flex:none;display:inline-block;background:var(--c-accent);color:var(--c-white);font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1.25;border-radius:var(--r-pill);padding:6px 10px 5px;text-align:center}
+#dmf-gcf .dw-gc .dw-ex-note{font-size:12px;margin-top:12px;text-align:left}
 
 /* ===== src/coupon_popup.css ===== */
 /* 주문서 '쿠폰적용' 선택 창 휴대폰 보정 (2026-12-04, PM 아이폰 화면에서 창이 오른쪽으로 잘림)

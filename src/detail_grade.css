@@ -1,5 +1,5 @@
 /* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
- * 빌드 때 '#dmf-need' 를 #dmf-wedding·#dmf-funeral·#dmf-opening·#dmf-event 네 벌로 넣는다.
+ * 빌드 때 '#dmf-need' 를 #dmf-gcc(축하)·#dmf-gcf(근조) 두 벌로 넣는다(공통 틀 detail_base 도 같은 두 벌).
  * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
  * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
 #dmf-need .dw-gc{background:var(--c-gray-bg);padding:var(--sp-l) var(--gutter) var(--sp-l)}
