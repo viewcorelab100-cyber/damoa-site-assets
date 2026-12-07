@@ -1,4 +1,4 @@
-/* [다모아] 등급 비교 블록(v1.0.10) — C203·B203 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
+/* [다모아] 등급 비교 블록(v1.0.10, v1.0.11 기본·특대 페이지 확장) — C200·C203·C204·B200·B203·B205 상품 페이지에서만 생기는 .dw-gc 섹션 안에서만 적용.
  * 빌드 때 '#dmf-need' 를 #dmf-gcc(축하)·#dmf-gcf(근조) 두 벌로 넣는다(공통 틀 detail_base 도 같은 두 벌).
  * 값은 PM 12-07 승인 시안(기획 저장소 assets/site_fix/grade_compare_mock/gen.py 의 GC_CSS) 그대로. 색은 전부 기존 var(--c-*) 토큰.
  * 공통 틀(.dw-cards·.dw-card·.dw-gets·.dw-get·.dw-label·.dw-t 등)은 detail_base.css 를 그대로 씀. */
@@ -11,6 +11,8 @@
 #dmf-need .dw-gc .dw-card .dw-ph{position:relative}
 #dmf-need .dw-gc .dw-pick{position:static;display:inline-block;margin:8px 0 -2px;font-size:12px;padding:4px 8px 3px}
 #dmf-need .dw-gc .dw-card .dw-nm{font-size:12px}
+/* v1.0.11: 현재 상품이 고급이 아닐 때(흰 카드) 알약만 색을 뒤집어 보이게 함 — 카드 배경은 칠하지 않음(고급 강조와 겹치지 않게) */
+#dmf-need .dw-gc .dw-card.dw-cur:not(.dw-main) .dw-pick{background:var(--c-accent);color:var(--c-white)}
 /* 사진 위 표시: 번호 동그라미 + 점선 고리, 사진 아래 같은 번호 글 */
 #dmf-need .dw-mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px dashed var(--c-accent);border-radius:50%;box-shadow:0 0 0 1.5px var(--c-white),inset 0 0 0 1.5px var(--c-white);z-index:2}
 #dmf-need .dw-mk i{position:absolute;right:-10px;top:-10px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--c-accent);color:var(--c-white);box-shadow:0 0 0 1.5px var(--c-white);font-style:normal;font-family:var(--font-title);font-weight:700;font-size:12px;line-height:1}

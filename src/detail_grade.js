@@ -1,11 +1,15 @@
-/* 다모아플라워 등급 비교 블록 (v1.0.10, 2026-12-07, PM 12-07 승인 시안 그대로)
+/* 다모아플라워 등급 비교 블록 (v1.0.10, 2026-12-07, PM 12-07 승인 시안 그대로 / v1.0.11 기본·특대 페이지로 확장, PM 12-07)
  * 하는 일
- *  - /shop/item.php 에서 it_id 가 C203(축하 고급, 주황) 또는 B203(근조 고급, 남색)일 때만 '등급 비교' 섹션 하나를 넣는다.
- *    need 가 있든 없든 나온다. 다른 상품·페이지에서는 아무것도 하지 않는다.
+ *  - /shop/item.php 에서 it_id 가 축하 C200·C203·C204(주황) 또는 근조 B200·B203·B205(남색)일 때만 '등급 비교' 섹션 하나를 넣는다.
+ *    need 가 있든 없든 나온다. 다른 상품(C201·C202 등)·페이지에서는 아무것도 하지 않는다.
+ *  - 디자인·문구·사진·비교표는 어느 페이지에서나 같다. 고급 카드 강조색·표의 고급 칸·'추천'은 늘 고급에 둔다(승인 디자인).
+ *    페이지마다 바뀌는 것은 '현재 상품' 표시뿐: 사진 카드의 '지금 보는 상품' 알약, 등급별 줄의 '지금 보고 계신 상품'.
+ *    나머지 두 등급은 카드가 링크, 줄에는 '○○ 보기 ›' 버튼(v1.0.11).
+ *  - 모든 링크 끝에 #dmf-buy 를 붙인다 → 도착 페이지가 상품 사진·가격·바로구매 영역에서 시작(src/grade_jump.js, v1.0.11 A안).
  *  - 넣는 자리(need·dg 와 상관없이 모두 같음, 메인 결정 12-07 — 승인된 상세 블록 첫 화면·당근 dg 섹션은 v1.0.9 그대로):
  *    상품 가격·구매 영역 아래, 상품정보 탭 머리(#sit_tab) 바로 위(없으면 #sit_inf_explan 앞).
  *    틀은 #dmf-gcc(축하 색)·#dmf-gcf(근조 색) — 상세 블록(#dmf-wedding 등)과 id 가 겹치지 않게 따로 둠.
- *  - '기본 보기 ›'·'특대 보기 ›'·사진 카드 → item.php?it_id=X (+ 지금 주소의 need·dg 가 이 상품에 맞는 값이면 이어 붙임).
+ *  - '○○ 보기 ›'·사진 카드 → item.php?it_id=X (+ 지금 주소의 need·dg 가 이 상품에 맞는 값이면 이어 붙임) + #dmf-buy.
  *  - 개업(need=opening)·행사(need=event)는 상세 블록과 같은 '리본 글씨만 바꾼' 사진(C200_1_opening.webp 등)을 쓴다(PM 12-04 결정과 같게).
  * 문구·배치·색 정본: 기획 저장소 assets/site_fix/grade_compare_mock/gen.py (wedding_C203.html·funeral_B203.html). 지시 외 변경 금지.
  * 사실 기준: plan/손님안내문구_목록.md F1(가격 69,000/95,000/120,000), F41(생화 비중 표기 — PM 12-07: 중/중상/상 비교 허용, 혼합 각주 필수).
@@ -26,7 +30,7 @@
     }
     var itId = getParam('it_id');
 
-    var BASE = window.__DMF_ASSET_BASE || 'https://cdn.jsdelivr.net/gh/viewcorelab100-cyber/damoa-site-assets@v1.0.10/';
+    var BASE = window.__DMF_ASSET_BASE || 'https://cdn.jsdelivr.net/gh/viewcorelab100-cyber/damoa-site-assets@v1.0.11/';
     var GRADE = [['기본', '69,000원'], ['고급', '95,000원'], ['특대', '120,000원']];
     // 사진 위 표시 위치(%) = 시안 gen.py 의 pct() 결과 그대로(700×700 원본 → 3:4 칸)
     var CFG = {
@@ -51,7 +55,9 @@
         results: { B200: '정갈하게 마음을 전하는 표준 구성', B203: '빈소 앞 화환 줄에서 비어 보이지 않는 구성', B205: '여러 화환 사이에서도 가장 먼저 눈에 띄는 구성' }
       }
     };
-    var c = CFG.hasOwnProperty(itId) ? CFG[itId] : null;
+    // 페이지 상품 → 같은 계열 설정(기본·고급·특대 모두 같은 블록, v1.0.11)
+    var FAM = { C200: 'C203', C203: 'C203', C204: 'C203', B200: 'B203', B203: 'B203', B205: 'B203' };
+    var c = FAM.hasOwnProperty(itId) ? CFG[FAM[itId]] : null;
     if (!c) return;
 
     // 이 상품에 맞는 need·dg 만 이어 붙임(모르는 값은 버림)
@@ -65,22 +71,23 @@
       var ld = lazy ? ' loading="lazy"' : '';
       var cards = '', gets = '';
       for (var k = 0; k < c.ids.length; k++) {
-        var id = c.ids[k], main = (id === itId), mk = '', cap = '', ms = c.marks[id];
+        // hi = 고급(강조색, 승인 디자인 그대로 늘 고급) / cur = 지금 페이지 상품(알약·'지금 보고 계신 상품', 링크 없음)
+        var id = c.ids[k], hi = (k === 1), cur = (id === itId), mk = '', cap = '', ms = c.marks[id];
         for (var n = 0; n < ms.length; n++) {
           mk += '<span class="dw-mk" style="left:' + ms[n][0].toFixed(1) + '%;top:' + ms[n][1].toFixed(1) + '%"><i>' + (n + 1) + '</i></span>';
           cap += '<li><i>' + (n + 1) + '</i><span>' + ms[n][2] + '</span></li>';
         }
         if (!cap) cap = '<li class="dw-none">표준 구성</li>';
-        var href = '/shop/item.php?it_id=' + id + qs;
-        var tag = main ? 'div' : 'a';
-        cards += '<' + tag + ' class="dw-card' + (main ? ' dw-main' : '') + '"' + (main ? '' : ' href="' + href + '"') + '>' +
+        var href = '/shop/item.php?it_id=' + id + qs + '#dmf-buy';
+        var tag = cur ? 'div' : 'a';
+        cards += '<' + tag + ' class="dw-card' + (hi ? ' dw-main' : '') + (cur ? ' dw-cur' : '') + '"' + (cur ? '' : ' href="' + href + '"') + '>' +
           '<div class="dw-ph"><img' + ld + ' decoding="async" width="1000" height="1000" src="' + BASE + 'img/' + c.dir + id + '_1' + suffix + '.webp" alt="' + c.names[id] + '">' + mk + '</div>' +
-          (main ? '<span class="dw-pick">지금 보는 상품</span>' : '') +
+          (cur ? '<span class="dw-pick">지금 보는 상품</span>' : '') +
           '<div class="dw-nm">' + GRADE[k][0] + '</div><div class="dw-pr">' + GRADE[k][1] + '</div>' +
           '<ul class="dw-gcap">' + cap + '</ul></' + tag + '>';
         gets += '<div class="dw-get"><div><b>' + GRADE[k][0] + ' 3단<small>' + GRADE[k][1] + '</small></b>' +
           '<span>' + c.results[id] + '</span></div>' +
-          (main ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '<a class="dw-go" href="' + href + '">' + GRADE[k][0] + ' 보기 ›</a>') + '</div>';
+          (cur ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '<a class="dw-go" href="' + href + '">' + GRADE[k][0] + ' 보기 ›</a>') + '</div>';
       }
       var hi = ' class="dw-hi"';
       var tab = '<table class="dw-gtab"><colgroup><col class="dw-c0"><col><col><col></colgroup>' +

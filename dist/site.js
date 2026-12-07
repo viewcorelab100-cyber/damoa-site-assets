@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.10 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.11 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.10';
+  window.__DMF_SITE_VER = 'v1.0.11';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -2399,14 +2399,18 @@
 
   /* ===== src/detail_grade.js ===== */
   add('detail_grade', function () {
-/* 다모아플라워 등급 비교 블록 (v1.0.10, 2026-12-07, PM 12-07 승인 시안 그대로)
+/* 다모아플라워 등급 비교 블록 (v1.0.10, 2026-12-07, PM 12-07 승인 시안 그대로 / v1.0.11 기본·특대 페이지로 확장, PM 12-07)
  * 하는 일
- *  - /shop/item.php 에서 it_id 가 C203(축하 고급, 주황) 또는 B203(근조 고급, 남색)일 때만 '등급 비교' 섹션 하나를 넣는다.
- *    need 가 있든 없든 나온다. 다른 상품·페이지에서는 아무것도 하지 않는다.
+ *  - /shop/item.php 에서 it_id 가 축하 C200·C203·C204(주황) 또는 근조 B200·B203·B205(남색)일 때만 '등급 비교' 섹션 하나를 넣는다.
+ *    need 가 있든 없든 나온다. 다른 상품(C201·C202 등)·페이지에서는 아무것도 하지 않는다.
+ *  - 디자인·문구·사진·비교표는 어느 페이지에서나 같다. 고급 카드 강조색·표의 고급 칸·'추천'은 늘 고급에 둔다(승인 디자인).
+ *    페이지마다 바뀌는 것은 '현재 상품' 표시뿐: 사진 카드의 '지금 보는 상품' 알약, 등급별 줄의 '지금 보고 계신 상품'.
+ *    나머지 두 등급은 카드가 링크, 줄에는 '○○ 보기 ›' 버튼(v1.0.11).
+ *  - 모든 링크 끝에 #dmf-buy 를 붙인다 → 도착 페이지가 상품 사진·가격·바로구매 영역에서 시작(src/grade_jump.js, v1.0.11 A안).
  *  - 넣는 자리(need·dg 와 상관없이 모두 같음, 메인 결정 12-07 — 승인된 상세 블록 첫 화면·당근 dg 섹션은 v1.0.9 그대로):
  *    상품 가격·구매 영역 아래, 상품정보 탭 머리(#sit_tab) 바로 위(없으면 #sit_inf_explan 앞).
  *    틀은 #dmf-gcc(축하 색)·#dmf-gcf(근조 색) — 상세 블록(#dmf-wedding 등)과 id 가 겹치지 않게 따로 둠.
- *  - '기본 보기 ›'·'특대 보기 ›'·사진 카드 → item.php?it_id=X (+ 지금 주소의 need·dg 가 이 상품에 맞는 값이면 이어 붙임).
+ *  - '○○ 보기 ›'·사진 카드 → item.php?it_id=X (+ 지금 주소의 need·dg 가 이 상품에 맞는 값이면 이어 붙임) + #dmf-buy.
  *  - 개업(need=opening)·행사(need=event)는 상세 블록과 같은 '리본 글씨만 바꾼' 사진(C200_1_opening.webp 등)을 쓴다(PM 12-04 결정과 같게).
  * 문구·배치·색 정본: 기획 저장소 assets/site_fix/grade_compare_mock/gen.py (wedding_C203.html·funeral_B203.html). 지시 외 변경 금지.
  * 사실 기준: plan/손님안내문구_목록.md F1(가격 69,000/95,000/120,000), F41(생화 비중 표기 — PM 12-07: 중/중상/상 비교 허용, 혼합 각주 필수).
@@ -2427,7 +2431,7 @@
     }
     var itId = getParam('it_id');
 
-    var BASE = window.__DMF_ASSET_BASE || 'https://cdn.jsdelivr.net/gh/viewcorelab100-cyber/damoa-site-assets@v1.0.10/';
+    var BASE = window.__DMF_ASSET_BASE || 'https://cdn.jsdelivr.net/gh/viewcorelab100-cyber/damoa-site-assets@v1.0.11/';
     var GRADE = [['기본', '69,000원'], ['고급', '95,000원'], ['특대', '120,000원']];
     // 사진 위 표시 위치(%) = 시안 gen.py 의 pct() 결과 그대로(700×700 원본 → 3:4 칸)
     var CFG = {
@@ -2452,7 +2456,9 @@
         results: { B200: '정갈하게 마음을 전하는 표준 구성', B203: '빈소 앞 화환 줄에서 비어 보이지 않는 구성', B205: '여러 화환 사이에서도 가장 먼저 눈에 띄는 구성' }
       }
     };
-    var c = CFG.hasOwnProperty(itId) ? CFG[itId] : null;
+    // 페이지 상품 → 같은 계열 설정(기본·고급·특대 모두 같은 블록, v1.0.11)
+    var FAM = { C200: 'C203', C203: 'C203', C204: 'C203', B200: 'B203', B203: 'B203', B205: 'B203' };
+    var c = FAM.hasOwnProperty(itId) ? CFG[FAM[itId]] : null;
     if (!c) return;
 
     // 이 상품에 맞는 need·dg 만 이어 붙임(모르는 값은 버림)
@@ -2466,22 +2472,23 @@
       var ld = lazy ? ' loading="lazy"' : '';
       var cards = '', gets = '';
       for (var k = 0; k < c.ids.length; k++) {
-        var id = c.ids[k], main = (id === itId), mk = '', cap = '', ms = c.marks[id];
+        // hi = 고급(강조색, 승인 디자인 그대로 늘 고급) / cur = 지금 페이지 상품(알약·'지금 보고 계신 상품', 링크 없음)
+        var id = c.ids[k], hi = (k === 1), cur = (id === itId), mk = '', cap = '', ms = c.marks[id];
         for (var n = 0; n < ms.length; n++) {
           mk += '<span class="dw-mk" style="left:' + ms[n][0].toFixed(1) + '%;top:' + ms[n][1].toFixed(1) + '%"><i>' + (n + 1) + '</i></span>';
           cap += '<li><i>' + (n + 1) + '</i><span>' + ms[n][2] + '</span></li>';
         }
         if (!cap) cap = '<li class="dw-none">표준 구성</li>';
-        var href = '/shop/item.php?it_id=' + id + qs;
-        var tag = main ? 'div' : 'a';
-        cards += '<' + tag + ' class="dw-card' + (main ? ' dw-main' : '') + '"' + (main ? '' : ' href="' + href + '"') + '>' +
+        var href = '/shop/item.php?it_id=' + id + qs + '#dmf-buy';
+        var tag = cur ? 'div' : 'a';
+        cards += '<' + tag + ' class="dw-card' + (hi ? ' dw-main' : '') + (cur ? ' dw-cur' : '') + '"' + (cur ? '' : ' href="' + href + '"') + '>' +
           '<div class="dw-ph"><img' + ld + ' decoding="async" width="1000" height="1000" src="' + BASE + 'img/' + c.dir + id + '_1' + suffix + '.webp" alt="' + c.names[id] + '">' + mk + '</div>' +
-          (main ? '<span class="dw-pick">지금 보는 상품</span>' : '') +
+          (cur ? '<span class="dw-pick">지금 보는 상품</span>' : '') +
           '<div class="dw-nm">' + GRADE[k][0] + '</div><div class="dw-pr">' + GRADE[k][1] + '</div>' +
           '<ul class="dw-gcap">' + cap + '</ul></' + tag + '>';
         gets += '<div class="dw-get"><div><b>' + GRADE[k][0] + ' 3단<small>' + GRADE[k][1] + '</small></b>' +
           '<span>' + c.results[id] + '</span></div>' +
-          (main ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '<a class="dw-go" href="' + href + '">' + GRADE[k][0] + ' 보기 ›</a>') + '</div>';
+          (cur ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '<a class="dw-go" href="' + href + '">' + GRADE[k][0] + ' 보기 ›</a>') + '</div>';
       }
       var hi = ' class="dw-hi"';
       var tab = '<table class="dw-gtab"><colgroup><col class="dw-c0"><col><col><col></colgroup>' +
@@ -2521,6 +2528,102 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { try { build(); } catch (e) { /* 원래대로 */ } });
     else build();
+  } catch (e) { /* 어떤 경우에도 페이지를 깨뜨리지 않음 */ }
+})();
+
+  });
+
+  /* ===== src/grade_jump.js ===== */
+  add('grade_jump', function () {
+/* 다모아플라워 등급 비교 '보기' 도착 위치 (v1.0.11, PM 12-07 A안)
+ * 하는 일
+ *  - 상품 페이지 주소 끝에 #dmf-buy 가 붙어 왔을 때만(등급 비교 블록의 '○○ 보기 ›'·사진 카드 링크), 상세 블록(need)이 위에 길게 붙어 있어도
+ *    상품 사진·가격·바로구매 영역에서 시작하게 스크롤한다. need·dg 는 그대로라 손님이 위로 올리면 상세 블록도 보인다.
+ *  - 표시 없는 주소는 아무것도 하지 않는다(v1.0.10 과 같음).
+ *  - 왜 해시인가: 서버로 가지 않아 상품 페이지·로그인 복귀·preload·need/dg 판정(모두 location.search 만 읽음)과 분석 주소에 영향이 없다.
+ *    페이지에 id="dmf-buy" 요소는 만들지 않으므로 브라우저 기본 해시 점프는 일어나지 않는다. 읽자마자 주소에서 해시를 지운다(새로고침·뒤로가기 때 다시 끌어내리지 않게).
+ *  - 위치: 사진 위(#sit)부터 바로구매 버튼(#sit_ov_btn)까지가 한 화면(위 고정 헤더·아래 고정 구매 바 제외)에 들어오면 사진 위에서,
+ *    안 들어오면(휴대폰·PC 대부분) 상품명·가격·바로구매(#sit_ov) 위에서 시작. 위쪽은 고정 헤더 높이 + 12px 띄움.
+ *  - 사진·글꼴이 늦게 들어와 위치가 밀리면 6초 동안 매 프레임 다시 맞추되, 손님이 그새 화면을 만졌으면(휠·터치·키·마우스) 바로 멈춘다.
+ *    사이트의 부드러운 스크롤(scroll-behavior:smooth)은 이동하는 순간만 끄고 바로 되돌린다(순간 이동).
+ * 오류가 나면 아무것도 하지 않는다(원래 맨 위에서 시작).
+ */
+(function () {
+  'use strict';
+  try {
+    if (window.__dmfGradeJump) return;
+    window.__dmfGradeJump = true;
+    var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
+    if (path.indexOf('/shop/item.php') === -1) return;
+    if (location.hash !== '#dmf-buy') return;
+
+    // 주소에서 해시 지우기(경로·검색어는 그대로)
+    try { if (window.history && history.replaceState) history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* 무시 */ }
+    // 새로고침·뒤로가기로 온 경우는 브라우저가 기억한 위치를 따름
+    try {
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (nav && nav.type && nav.type !== 'navigate') return;
+    } catch (e) { /* 무시 */ }
+
+    var GAP = 12, LIMIT_MS = 6000, t0 = Date.now(), stopped = false;
+    function stop() { stopped = true; }
+    var EV = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    for (var i = 0; i < EV.length; i++) window.addEventListener(EV[i], stop, { passive: true, capture: true });
+
+    function topBarH() { // 화면 위에 붙어 있는 헤더 높이(보이는 것 중 가장 아래 끝)
+      var h = 0, ns = document.querySelectorAll('.site_header_bar, #header_compact');
+      for (var k = 0; k < ns.length; k++) {
+        try {
+          var n = ns[k], cs = window.getComputedStyle(n);
+          if ((cs.position === 'fixed' || cs.position === 'sticky') && n.offsetHeight > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') {
+            h = Math.max(h, (parseFloat(cs.top) || 0) + n.offsetHeight);
+          }
+        } catch (e) { /* 무시 */ }
+      }
+      return h;
+    }
+    function bottomBarH() { // 아래 고정 구매 바(휴대폰)
+      var b = document.getElementById('dmf-buybar');
+      if (!b || !b.offsetHeight) return 0;
+      try { if (window.getComputedStyle(b).position !== 'fixed') return 0; } catch (e) { return 0; }
+      return b.offsetHeight;
+    }
+    function absTop(n) { return n.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0); }
+
+    function targetY() {
+      var sit = document.getElementById('sit'), ov = document.getElementById('sit_ov'), btn = document.getElementById('sit_ov_btn');
+      if (!sit && !ov) return null;
+      var off = topBarH() + GAP;
+      var usable = (window.innerHeight || document.documentElement.clientHeight) - off - bottomBarH() - GAP;
+      if (sit && btn) {
+        var span = btn.getBoundingClientRect().bottom - sit.getBoundingClientRect().top;
+        if (span > 0 && span <= usable) return Math.max(0, Math.round(absTop(sit) - off));
+      }
+      return Math.max(0, Math.round(absTop(ov || sit) - off));
+    }
+
+    // 사이트가 html 에 scroll-behavior:smooth 를 걸어 두어 그냥 scrollTo 하면 1초 넘게 미끄러지며 내려감(그 사이 손님 손길을 못 막음) → 순간 이동
+    function jumpTo(y) {
+      var de = document.documentElement, bd = document.body;
+      var a = de.style.scrollBehavior, b = bd ? bd.style.scrollBehavior : '';
+      de.style.scrollBehavior = 'auto'; if (bd) bd.style.scrollBehavior = 'auto';
+      try { window.scrollTo(0, y); } finally { de.style.scrollBehavior = a; if (bd) bd.style.scrollBehavior = b; }
+    }
+    function align() {
+      if (stopped) return;
+      if (Date.now() - t0 > LIMIT_MS) { stop(); return; }
+      var y = targetY();
+      if (y === null) return;
+      var cur = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (Math.abs(cur - y) > 2) jumpTo(y);
+    }
+    // 매 화면 그리기마다 확인(위쪽 사진·상세 블록 높이가 바뀌면 바로 따라감), 6초 또는 손님 손길에서 끝
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 50); };
+    function loop() { if (stopped) return; align(); raf(loop); }
+    align();
+    raf(loop);
+    window.addEventListener('load', function () { align(); });
+    window.__dmfGradeJumpStop = stop; // 시험용
   } catch (e) { /* 어떤 경우에도 페이지를 깨뜨리지 않음 */ }
 })();
 
