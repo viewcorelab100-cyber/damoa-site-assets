@@ -1,0 +1,5 @@
+/* [다모아] 승진 축하 난 상세 블록(v1.0.15) — 레이아웃·색은 화환 축하 블록과 같음(detail_base@promotion + detail_wedding.css 축하 토큰 + detail_daangn@promotion).
+ * 여기에는 난 주문서 예시의 '고르지 않은 라디오'(축하카드 메세지) 모양·두 줄 간격, 7번 날짜 안내 줄이 낱말 중간에서 끊기지 않게(keep-all)만 둔다(주문서 실제 칸: 리본 메세지 / 축하카드 메세지). */
+#dmf-promotion .dw-fm-item p i.dw-off{border:1px solid #BDBDBD}
+#dmf-promotion .dw-fm-item p + p{margin-top:6px}
+#dmf-promotion .dw-deadline{word-break:keep-all}

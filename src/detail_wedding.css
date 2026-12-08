@@ -1,6 +1,6 @@
 /* [다모아] 축하 상세 블록(결혼식·개업·행사) — 색 토큰만(레이아웃은 detail_base.css). 값은 v1.0.2 디자인 B안 주황 그대로.
- * 개업(#dmf-opening)·행사(#dmf-event)도 결혼식과 같은 축하 색을 쓴다(PM 12-04). */
-#dmf-wedding,#dmf-opening,#dmf-event,#dmf-gcc{
+ * 개업(#dmf-opening)·행사(#dmf-event)도 결혼식과 같은 축하 색을 쓴다(PM 12-04). 승진 난(#dmf-promotion, v1.0.15)도 같은 주황. */
+#dmf-wedding,#dmf-opening,#dmf-event,#dmf-promotion,#dmf-gcc{
   --c-accent:#F5991D;
   --c-accent-card:#FFA506;
   --c-accent-1:#FCD38A;
