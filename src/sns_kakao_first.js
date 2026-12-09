@@ -12,6 +12,7 @@
   try {
     var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
     if (path.indexOf('/bbs/login.php') === -1 && path.indexOf('/bbs/register.php') === -1) return;
+    if (window.__dmfKarrot && window.__dmfKarrot.is()) return; // v1.0.18: 당근 손님에게는 카카오를 앞세우지 않음(테마 원래 순서, PM 12-09)
     var ids = ['sns_login', 'sns_register'];
     for (var i = 0; i < ids.length; i++) {
       var box = document.getElementById(ids[i]);

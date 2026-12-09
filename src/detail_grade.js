@@ -31,7 +31,8 @@
       if (!m) return '';
       try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
     }
-    var itId = getParam('it_id');
+    var itId = (window.__dmfK ? window.__dmfK.base(getParam('it_id')) : getParam('it_id')); // v1.0.18: 당근 특별가 K 번호(B203K 등)는 원본과 같은 짝
+    var KPR = function (id, t) { return window.__dmfK ? window.__dmfK.price(id, t) : t; }; // K 페이지면 당근 특별가(원래 가격 빗금)
 
     var BASE = window.__DMF_ASSET_BASE || 'https://cdn.jsdelivr.net/gh/viewcorelab100-cyber/damoa-site-assets@v1.0.11/';
     var GRADE = [['기본', '69,000원'], ['고급', '95,000원'], ['특대', '120,000원']];
@@ -90,9 +91,9 @@
         cards += '<div class="dw-card' + (hi ? ' dw-main' : '') + (cur ? ' dw-cur' : '') + '">' +
           '<div class="dw-ph"><img' + ld + ' decoding="async" width="1000" height="1000" src="' + BASE + 'img/' + c.dir + id + '_1' + suffix + '.webp" alt="' + c.names[id] + '">' + mk + '</div>' +
           (cur ? '<span class="dw-pick">지금 보는 상품</span>' : '') +
-          '<div class="dw-nm">' + GRADE[k][0] + '</div><div class="dw-pr">' + GRADE[k][1] + '</div>' +
+          '<div class="dw-nm">' + GRADE[k][0] + '</div><div class="dw-pr">' + KPR(id, GRADE[k][1]) + '</div>' +
           '<ul class="dw-gcap">' + cap + '</ul></div>';
-        gets += '<div class="dw-get"><div><b>' + GRADE[k][0] + ' 3단<small>' + GRADE[k][1] + '</small></b>' +
+        gets += '<div class="dw-get"><div><b>' + GRADE[k][0] + ' 3단<small>' + KPR(id, GRADE[k][1]).replace(/<del[^>]*>[^<]*<\/del> /, '') + '</small></b>' +
           '<span>' + c.results[id] + '</span></div>' +
           (cur ? '<span class="dw-now">지금 보고<br>계신 상품</span>' : '') + '</div>';
       }
@@ -104,7 +105,7 @@
         '<tr><th>꽃 풍성도</th><td class="dw-dots">●○○</td><td class="dw-hi dw-dots">●●○</td><td class="dw-dots">●●●</td></tr>' +
         '<tr><th>포인트 꽃</th><td>기본</td><td' + hi + '>추가</td><td>추가</td></tr>' +
         '<tr><th>테두리 장식</th><td class="dw-off">–</td><td class="dw-hi dw-off">–</td><td>있음</td></tr>' +
-        '<tr><th>가격</th><td class="dw-price">69,000원</td><td class="dw-hi dw-price">95,000원</td><td class="dw-price">120,000원</td></tr>' +
+        '<tr><th>가격</th><td class="dw-price">' + KPR(c.ids[0], '69,000원') + '</td><td class="dw-hi dw-price">' + KPR(c.ids[1], '95,000원') + '</td><td class="dw-price">' + KPR(c.ids[2], '120,000원') + '</td></tr>' +
         '</tbody></table>';
       return '<section class="dw-sec dw-gc" aria-label="등급 비교">' +
         '<span class="dw-label">등급 비교</span>' +

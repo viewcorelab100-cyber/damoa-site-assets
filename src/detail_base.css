@@ -231,3 +231,6 @@
 #dmf-need .dw-gal .dw-blur{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #dmf-need img.dw-emo,#dmf-need img.dw-emo-m,#dmf-need img.dw-emo-l,#dmf-need img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-need img.dw-brand{filter:none}
+
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-need del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}

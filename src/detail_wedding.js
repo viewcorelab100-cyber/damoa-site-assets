@@ -84,7 +84,9 @@
 
     /* ---------- 상품 페이지(결혼식 화환 3상품 + need=wedding)만 ---------- */
     if (path.indexOf('/shop/item.php') === -1) return;
-    var itId = getParam('it_id');
+    var itId = (window.__dmfK ? window.__dmfK.base(getParam('it_id')) : getParam('it_id')); // v1.0.18: 당근 특별가 K 번호(B203K 등)는 원본과 같은 짝
+    var KID = function (id) { return window.__dmfK ? window.__dmfK.id(id) : id; }; // K 페이지면 카드·복귀 주소도 K 번호
+    var KPR = function (id, t) { return window.__dmfK ? window.__dmfK.price(id, t) : t; }; // K 페이지면 당근 특별가(원래 가격 빗금)
     // v1.0.13(PM 12-07): 주소에 need 가 없으면 need_ref.js(window.__dmfNeed)가 정한 니즈(기억한 광고 니즈 또는 기본값)로 보여 준다 — 화면만.
     //   이때(URL_NEED 거짓) 옵션 카드·쿠폰 복귀 주소에 need·dg 를 붙이지 않고 가입완료 복귀용 localStorage 도 쓰지 않는다(지금과 같은 주소·상태 유지).
     var NR = window.__dmfNeed && window.__dmfNeed.itId === itId ? window.__dmfNeed : null;
@@ -122,8 +124,8 @@
       }
       var card = function (id, main) {
         var q = PRODUCTS[id];
-        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + id + NQ + '">' +
-          '<img loading="lazy" src="' + orig(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + q.price + '</div></a>';
+        return '<a class="dw-card' + (main ? ' dw-main' : '') + '" href="/shop/item.php?it_id=' + KID(id) + NQ + '">' +
+          '<img loading="lazy" src="' + orig(id + '_1.jpg') + '" alt="' + q.name + '"><div class="dw-nm">' + q.name + '</div><div class="dw-pr">' + KPR(id, q.price) + '</div></a>';
       };
       var cta = function (extra) { return '<a class="dw-cta' + (extra || '') + '" href="#sit_ov" data-dw="buy">결혼식 화환 보내기</a>'; };
       return '' +
@@ -287,7 +289,7 @@
         return;
       }
       if (URL_NEED) { try { window.localStorage.setItem(RET_KEY, JSON.stringify({ it: itId, ts: Date.now(), dg: DG })); } catch (e) { /* 무시 */ } }
-      var back = '/shop/item.php?it_id=' + itId + (URL_NEED ? '&need=wedding' + (DG ? '&dg=' + DG : '') : '');
+      var back = '/shop/item.php?it_id=' + KID(itId) + (URL_NEED ? '&need=wedding' + (DG ? '&dg=' + DG : '') : '');
       // 주문 로그인 화면(v5e)의 카카오 버튼과 같은 주소 형식: /bbs/login.php?provider=kakao&url=...
       var to = (window.g5_bbs_url || '/bbs') + '/login.php?provider=kakao&url=' + encodeURIComponent(back);
       if (window.__DMF_NO_NAV) { msg.setAttribute('data-dw-dest', to); return; } // 시험 전용(실제 사이트에는 없음)

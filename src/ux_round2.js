@@ -122,7 +122,7 @@
       var btn = el('button', 'dmf-buybar-btn', '바로구매');
       btn.type = 'button';
       btn.addEventListener('click', function () { orig.click(); }); // 원래 버튼 그대로(옵션·수량 검사 포함)
-      if (!isMember()) {
+      if (!isMember() && !(window.__dmfKarrot && window.__dmfKarrot.is())) { // v1.0.18: 당근 손님은 꼬리표 없음(PM 12-09)
         btn.className += ' dmf-has-tail';
         var tail = el('span', 'dmf-buybar-tail', TAIL_TEXT);
         tail.setAttribute('aria-hidden', 'true');

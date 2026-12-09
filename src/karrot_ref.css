@@ -1,0 +1,27 @@
+/* [다모아] 당근 손님 화면 정리 (v1.0.18, PM 12-09) — <html class="dmf-karrot"> 일 때만(로더 인라인·karrot_ref.js 가 붙임).
+ * 새 토큰 1개: --dmf-karrot = 당근 브랜드 주황 #FF6F0F(당근 공식 색, 사이트 토큰에 없음 — PM 12-09 지시). '당근 채팅으로 문의' 버튼에만 쓴다. */
+:root{--dmf-karrot:#FF6F0F}
+/* 카카오 가입 5,000원 쿠폰 안내 숨김 */
+html.dmf-karrot #dmf-coupon-top,
+html.dmf-karrot .dmf-buy-tail,
+html.dmf-karrot .dmf-buybar-tail,
+html.dmf-karrot .dmfw .dw-ticket,
+html.dmf-karrot .dmfw .dw-cp-msg,
+html.dmf-karrot .dmf-kr-hide,
+html.dmf-karrot #gw_login .dmf-co,
+html.dmf-karrot #gw_login .dmf-or,
+html.dmf-karrot #dmf-ck .dmf-ck-kakao,
+html.dmf-karrot #dmf-ck .dmf-ck-or{display:none !important}
+/* 카톡 채널 링크 → '당근 채팅으로 문의'(자리·크기는 원래 요소 그대로, 노랑·로고 대신 당근 주황·글자) */
+html.dmf-karrot a.dmf-kr-chat[data-dmf-kr="btn"]{background:var(--dmf-karrot) !important;background-image:none !important;border-color:var(--dmf-karrot) !important;color:#fff !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;text-decoration:none !important;box-shadow:none !important}
+html.dmf-karrot a.dmf-kr-chat[data-dmf-kr="btn"] .dmf-kr-txt{display:block;color:#fff !important;font-weight:700;line-height:1.25;word-break:keep-all;white-space:normal}
+html.dmf-karrot .quick_menu_box a.dmf-kr-chat .dmf-kr-txt{font-size:11px;padding:0 4px;letter-spacing:-.3px}
+html.dmf-karrot a.dmf-kr-chat[data-dmf-kr="text"]{color:var(--dmf-karrot) !important;font-weight:700;text-decoration:underline !important}
+/* (PM 12-09) 당근 특별가 숨김 상품(…K) — 목록·검색·관련상품 카드 숨김(로더 인라인 :has() 규칙의 대신, karrot_ref.js 가 표시) */
+[data-dmf-khide]{display:none !important}
+/* K 상품 페이지: 테마 '시중가격'(원래 가격) 빗금 + 한 줄 자리(F68). 색은 테마 원래 가격 빗금 값(#999)·사이트 --main-color 만 */
+html.dmf-kpage #sit_ov .sct_dict{text-decoration:line-through;color:#999;font-weight:400}
+html.dmf-kpage #sit_ov .dmf-k-note{margin:-4px 0 10px;font-size:13px;font-weight:600;line-height:1.45;color:var(--main-color,#e07a5f);word-break:keep-all}
+/* PC 머리글 카톡 배너 자리(원래 그림 버튼 높이 36px)를 글자 버튼으로 같은 높이에 */
+html.dmf-karrot .top_link_banner.dmf-kr-chat{min-height:36px;padding:0 14px !important;border-radius:2px}
+html.dmf-karrot .top_link_banner.dmf-kr-chat .dmf-kr-txt{font-size:14px;white-space:nowrap}

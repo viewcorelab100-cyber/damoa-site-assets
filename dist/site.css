@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.16 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.18 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -273,6 +273,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-wedding img.dw-emo,#dmf-wedding img.dw-emo-m,#dmf-wedding img.dw-emo-l,#dmf-wedding img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-wedding img.dw-brand{filter:none}
 
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-wedding del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
+
 /* ===== src/detail_base.css → #dmf-funeral ===== */
 /* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
  * 이 파일의 '#dmf-funeral' 는 빌드 때 scripts/build.sh 가 #dmf-wedding · #dmf-funeral 두 벌로 바꿔 넣는다.
@@ -507,6 +510,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-funeral .dw-gal .dw-blur{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #dmf-funeral img.dw-emo,#dmf-funeral img.dw-emo-m,#dmf-funeral img.dw-emo-l,#dmf-funeral img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-funeral img.dw-brand{filter:none}
+
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-funeral del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
 
 /* ===== src/detail_base.css → #dmf-opening ===== */
 /* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
@@ -743,6 +749,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-opening img.dw-emo,#dmf-opening img.dw-emo-m,#dmf-opening img.dw-emo-l,#dmf-opening img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-opening img.dw-brand{filter:none}
 
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-opening del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
+
 /* ===== src/detail_base.css → #dmf-event ===== */
 /* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
  * 이 파일의 '#dmf-event' 는 빌드 때 scripts/build.sh 가 #dmf-wedding · #dmf-funeral 두 벌로 바꿔 넣는다.
@@ -977,6 +986,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-event .dw-gal .dw-blur{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #dmf-event img.dw-emo,#dmf-event img.dw-emo-m,#dmf-event img.dw-emo-l,#dmf-event img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-event img.dw-brand{filter:none}
+
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-event del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
 
 /* ===== src/detail_base.css → #dmf-promotion ===== */
 /* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
@@ -1213,6 +1225,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-promotion img.dw-emo,#dmf-promotion img.dw-emo-m,#dmf-promotion img.dw-emo-l,#dmf-promotion img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-promotion img.dw-brand{filter:none}
 
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-promotion del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
+
 /* ===== src/detail_base.css → #dmf-gcc ===== */
 /* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
  * 이 파일의 '#dmf-gcc' 는 빌드 때 scripts/build.sh 가 #dmf-wedding · #dmf-funeral 두 벌로 바꿔 넣는다.
@@ -1447,6 +1462,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-gcc .dw-gal .dw-blur{position:absolute;inset:0;display:block;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #dmf-gcc img.dw-emo,#dmf-gcc img.dw-emo-m,#dmf-gcc img.dw-emo-l,#dmf-gcc img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-gcc img.dw-brand{filter:none}
+
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-gcc del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
 
 /* ===== src/detail_base.css → #dmf-gcf ===== */
 /* [다모아] 상세 블록 공통 레이아웃 (결혼식 #dmf-wedding · 근조 #dmf-funeral 이 같이 씀)
@@ -1683,6 +1701,9 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-gcf img.dw-emo,#dmf-gcf img.dw-emo-m,#dmf-gcf img.dw-emo-l,#dmf-gcf img.dw-tk-emo{filter:var(--emo-filter)}
 #dmf-gcf img.dw-brand{filter:none}
 
+/* v1.0.18(PM 12-09): 당근 특별가 상품(…K) 페이지의 옵션 카드·등급 비교 가격 — 원래 가격 빗금(색은 니즈별 --c-mute) */
+#dmf-gcf del.dw-was{display:block;font-size:12px;font-weight:var(--fw-light);color:var(--c-mute);text-decoration:line-through}
+
 /* ===== src/detail_wedding.css ===== */
 /* [다모아] 축하 상세 블록(결혼식·개업·행사) — 색 토큰만(레이아웃은 detail_base.css). 값은 v1.0.2 디자인 B안 주황 그대로.
  * 개업(#dmf-opening)·행사(#dmf-event)도 결혼식과 같은 축하 색을 쓴다(PM 12-04). 승진 난(#dmf-promotion, v1.0.15)도 같은 주황. */
@@ -1909,3 +1930,67 @@ html body #sod_frm_pay #sc_coupon_frm table{width:100% !important}
   html body #sod_frm_pay .od_coupon td{padding:12px 6px !important;font-size:14px !important;word-break:keep-all}
   html body #sod_frm_pay .od_coupon .td_numbig{white-space:nowrap}
 }
+
+/* ===== src/checkout_choice.css ===== */
+/* [다모아] 주문서 '카카오 가입 / 비회원 구매' 고르기 블록 (v1.0.18, PM 12-09) — checkout_choice.js 가 만드는 #dmf-ck 안에서만.
+ * 새 값 없음: 카카오 버튼 = login_fix.js 주문 경유 로그인 화면·sns_kakao_first.css 와 같은 값(#FEE500·높이 54px·둥근 30px·16px 굵게·검정 85%),
+ * 비회원 버튼 = 주문서 신랑측·신부측 버튼(wedding_side)과 같은 테두리 #ddd·고르면 테마 --main-color, 안내 상자 = 당근 결제 안내(dmf-kc-note)와 같은 값,
+ * 구분선 = login_fix '.dmf-or' 와 같은 값, 빨간 안내 = wedding_side 오류 #d93025. */
+#dmf-ck{box-sizing:border-box;margin:24px 0 16px;padding:18px 16px;border:1px solid #eee;border-radius:8px;background:#fff;color:#333;text-align:left;font-family:inherit;line-height:1.5;word-break:keep-all}
+#dmf-ck [hidden]{display:none !important}
+#dmf-ck .dmf-ck-title{margin:0 0 14px;padding:0;border:0;font-size:16px;font-weight:700;color:#333;line-height:1.4}
+#dmf-ck .dmf-ck-slot{margin:-6px 0 14px;font-size:14px;color:#333}
+#dmf-ck a.dmf-kakao{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0;padding:10px 16px;border:0;border-radius:30px;background:#FEE500;color:rgba(0,0,0,.85) !important;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none !important;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dmf-ck a.dmf-kakao:active{opacity:.85}
+#dmf-ck a.dmf-kakao b{font-weight:800}
+#dmf-ck .dmf-kakao-logo{flex:0 0 auto;display:inline-block;width:20px;height:18px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 18%27><path fill=%27%23000%27 d=%27M10 0C4.48 0 0 3.5 0 7.82c0 2.8 1.88 5.26 4.7 6.64l-.95 3.48c-.08.3.26.55.52.38l4.15-2.74c.52.07 1.05.1 1.58.1 5.52 0 10-3.5 10-7.82S15.52 0 10 0z%27/></svg>")}
+@media (max-width:480px){#dmf-ck a.dmf-kakao{gap:6px;padding:10px 8px;font-size:15px;letter-spacing:-.4px}#dmf-ck .dmf-kakao-logo{width:18px;height:16px}}
+#dmf-ck .dmf-ck-sub{margin:8px 0 0;font-size:13px;line-height:1.45;color:#888;text-align:center}
+#dmf-ck .dmf-ck-or{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13px;color:#888;line-height:1.4;white-space:nowrap}
+#dmf-ck .dmf-ck-or:before,#dmf-ck .dmf-ck-or:after{content:"";flex:1 1 auto;height:1px;background:#eee}
+#dmf-ck .dmf-ck-guest{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:0;padding:10px 16px;border:1px solid #ddd;border-radius:30px;background:#fff;color:#333;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;-webkit-appearance:none;appearance:none}
+#dmf-ck .dmf-ck-guest[aria-pressed="true"]{border-color:var(--main-color,#e07a5f);background:var(--main-color,#e07a5f);color:#fff}
+#dmf-ck .dmf-ck-agree{margin:12px 0 0}
+#dmf-ck.dmf-ck-karrot .dmf-ck-agree{margin:0}
+#dmf-ck .dmf-ck-agree-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dmf-ck .dmf-ck-agree-wrap{position:relative;display:flex;align-items:center;min-width:0}
+#dmf-ck label.dmf-ck-agree-row{margin:0;font-size:14px;font-weight:600;color:#333;line-height:1.4;cursor:pointer}
+#dmf-ck.dmf-ck-invalid label.dmf-ck-agree-row:before{border-color:#d93025}
+#dmf-ck .dmf-ck-view{flex:0 0 auto;margin:0;padding:8px 2px;border:0;background:none;color:#666;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#dmf-ck .dmf-ck-terms{max-height:240px;overflow:auto;margin:8px 0 0;padding:12px 14px;border:1px solid #eee;border-radius:8px;background:#fff;font-size:13px;color:#666;line-height:1.6;white-space:pre-line}
+#dmf-ck .dmf-ck-terms a{color:#333;text-decoration:underline}
+#dmf-ck .dmf-ck-err{margin:12px 0 0;font-size:13px;font-weight:700;color:#d93025}
+#dmf-ck.dmf-ck-invalid{border-color:#d93025}
+.dmf-ck-note{box-sizing:border-box;margin:0 0 16px;padding:12px 14px;border:1px solid #eee;border-left:4px solid var(--main-color,#e07a5f);border-radius:8px;background:#fff;color:#333;font-size:14px;line-height:1.5;text-align:left;word-break:keep-all}
+/* 비밀번호 자동 넣기 안내(PM 12-09) — 블록 보조 글(.dmf-ck-sub)과 같은 크기·색 */
+.dmf-ck-pwd-note{margin:6px 0 0;font-size:13px;line-height:1.45;color:#888;text-align:left;word-break:keep-all}
+.dmf-ck-pwd-note[hidden]{display:none !important}
+
+/* ===== src/karrot_ref.css ===== */
+/* [다모아] 당근 손님 화면 정리 (v1.0.18, PM 12-09) — <html class="dmf-karrot"> 일 때만(로더 인라인·karrot_ref.js 가 붙임).
+ * 새 토큰 1개: --dmf-karrot = 당근 브랜드 주황 #FF6F0F(당근 공식 색, 사이트 토큰에 없음 — PM 12-09 지시). '당근 채팅으로 문의' 버튼에만 쓴다. */
+:root{--dmf-karrot:#FF6F0F}
+/* 카카오 가입 5,000원 쿠폰 안내 숨김 */
+html.dmf-karrot #dmf-coupon-top,
+html.dmf-karrot .dmf-buy-tail,
+html.dmf-karrot .dmf-buybar-tail,
+html.dmf-karrot .dmfw .dw-ticket,
+html.dmf-karrot .dmfw .dw-cp-msg,
+html.dmf-karrot .dmf-kr-hide,
+html.dmf-karrot #gw_login .dmf-co,
+html.dmf-karrot #gw_login .dmf-or,
+html.dmf-karrot #dmf-ck .dmf-ck-kakao,
+html.dmf-karrot #dmf-ck .dmf-ck-or{display:none !important}
+/* 카톡 채널 링크 → '당근 채팅으로 문의'(자리·크기는 원래 요소 그대로, 노랑·로고 대신 당근 주황·글자) */
+html.dmf-karrot a.dmf-kr-chat[data-dmf-kr="btn"]{background:var(--dmf-karrot) !important;background-image:none !important;border-color:var(--dmf-karrot) !important;color:#fff !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;text-align:center !important;text-decoration:none !important;box-shadow:none !important}
+html.dmf-karrot a.dmf-kr-chat[data-dmf-kr="btn"] .dmf-kr-txt{display:block;color:#fff !important;font-weight:700;line-height:1.25;word-break:keep-all;white-space:normal}
+html.dmf-karrot .quick_menu_box a.dmf-kr-chat .dmf-kr-txt{font-size:11px;padding:0 4px;letter-spacing:-.3px}
+html.dmf-karrot a.dmf-kr-chat[data-dmf-kr="text"]{color:var(--dmf-karrot) !important;font-weight:700;text-decoration:underline !important}
+/* (PM 12-09) 당근 특별가 숨김 상품(…K) — 목록·검색·관련상품 카드 숨김(로더 인라인 :has() 규칙의 대신, karrot_ref.js 가 표시) */
+[data-dmf-khide]{display:none !important}
+/* K 상품 페이지: 테마 '시중가격'(원래 가격) 빗금 + 한 줄 자리(F68). 색은 테마 원래 가격 빗금 값(#999)·사이트 --main-color 만 */
+html.dmf-kpage #sit_ov .sct_dict{text-decoration:line-through;color:#999;font-weight:400}
+html.dmf-kpage #sit_ov .dmf-k-note{margin:-4px 0 10px;font-size:13px;font-weight:600;line-height:1.45;color:var(--main-color,#e07a5f);word-break:keep-all}
+/* PC 머리글 카톡 배너 자리(원래 그림 버튼 높이 36px)를 글자 버튼으로 같은 높이에 */
+html.dmf-karrot .top_link_banner.dmf-kr-chat{min-height:36px;padding:0 14px !important;border-radius:2px}
+html.dmf-karrot .top_link_banner.dmf-kr-chat .dmf-kr-txt{font-size:14px;white-space:nowrap}

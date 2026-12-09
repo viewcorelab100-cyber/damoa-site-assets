@@ -32,7 +32,7 @@
         return o;
       } catch (e) { return null; }
     }
-    var itId = getParam('it_id'), fam = FAM.hasOwnProperty(itId) ? FAM[itId] : '';
+    var itId = window.__dmfK ? window.__dmfK.base(getParam('it_id')) : getParam('it_id'), fam = FAM.hasOwnProperty(itId) ? FAM[itId] : '';
     var raw = getParam('need');
     var urlNeed = fam && raw && NEEDS[fam].indexOf(raw) !== -1 ? raw : '';
 

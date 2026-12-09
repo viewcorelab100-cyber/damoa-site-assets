@@ -18,6 +18,7 @@
     window.__dmfCouponNoticeV5 = true;
     var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
     if (path.indexOf('/shop/item.php') === -1) return;
+    if (window.__dmfKarrot && window.__dmfKarrot.is()) return; // v1.0.18: 당근 손님에게는 카카오 가입 쿠폰 안내를 만들지 않음(PM 12-09)
 
     var CSS = [
       '#dmf-coupon-top{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;padding:8px 16px;background:#FFF7B8;border-bottom:1px solid #F2DF5C;color:#191919;font-size:14px;font-weight:700;line-height:1.35;letter-spacing:-.2px;text-align:center;word-break:keep-all}',

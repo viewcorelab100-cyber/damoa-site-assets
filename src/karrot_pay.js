@@ -5,6 +5,7 @@
  *     상품이 다르면 맞는 상품 주소로 옮긴다. 만료·결제됨·못 읽음이면 안내 한 줄만 보이고 아무것도 누르지 않는다.
  *  2) 로그인 화면(주문서로 가는 길): 카카오 가입 쿠폰 블록을 숨기고 '비회원 바로구매' 위에 안내 한 줄. 동의 칸은 손님이 직접 누른다.
  *     v1.0.16b: 아이디 로그인 폼(hidden url)과 카카오·네이버 링크(url=)의 돌아갈 주문서 주소에 kc=<토큰> 을 붙인다.
+ *     v1.0.17: 누르거나 제출하는 순간에만 붙이고 곧바로 되돌린다(화면이 열릴 때는 링크·숨은 칸에 토큰 없음).
  *     로그인 뒤 새 탭·팝업 뒤 창으로 돌아와 탭 기록이 없어도 주소의 kc 로 채우게(소셜은 url 값이 OAuth 왕복 동안 서버 세션에 실려 돌아옴).
  *  3) 주문서: 주소에 kc 가 있으면(로그인 뒤 복귀) 탭에 맡기고 주소에서 지운다. 다시 서버에서 받아 장바구니 상품이 같을 때만 칸을 채운다 —
  *     희망배송일·시간(또는 즉시배송), 리본 오른쪽(문구)·왼쪽(보내는 분), 받는 분 이름(결혼식은 신랑측·신부측 버튼을 대신 누름 →
@@ -38,8 +39,8 @@
       gone: '이 결제 주소는 이미 결제되었거나 48시간이 지나 쓸 수 없습니다. 당근 채팅으로 말씀해 주시면 다시 안내드리겠습니다.',
       fail: '주문 내용을 불러오지 못했습니다. 잠시 뒤 문자 속 주소를 다시 눌러 주세요.',
       login: '회원가입 없이 바로 결제하실 수 있습니다. 아래 개인정보 수집에 동의하신 뒤 비회원으로 구매해 주세요.',
-      filledGuest: '당근 채팅에서 받은 주문 내용을 미리 채웠습니다. 내용을 확인하시고 비밀번호·이메일을 적은 뒤 카드로 결제해 주세요.',
-      filledMember: '당근 채팅에서 받은 주문 내용을 미리 채웠습니다. 내용을 확인하시고 카드로 결제해 주세요.'
+      filledGuest: '당근 채팅에서 받은 주문 내용을 미리 채웠습니다. 내용을 확인하시고 맨 아래에서 개인정보 수집에 동의하신 뒤 카드로 결제해 주세요.', // v1.0.18 PM 12-09 승인
+      filledMember: '당근 채팅에서 받은 주문 내용을 미리 채웠습니다. 내용을 확인하시고 맨 아래에서 카드로 결제해 주세요.' // v1.0.18: 회원은 동의 칸 없음
     };
 
     function ssGet() {
@@ -57,6 +58,7 @@
       if (!m) return (name === 'kc' && typeof window.__dmfKc0 === 'string') ? window.__dmfKc0 : '';
       try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
     }
+    function kb(id) { return window.__dmfK ? window.__dmfK.base(id) : String(id || '').replace(/^([BC]\d{3})K$/, '$1'); } // v1.0.18 당근 특별가 K = 원본 짝
     function dec(v) { // 한두 번 인코딩된 주소 풀기
       v = v || '';
       for (var i = 0; i < 2 && /%[0-9A-Fa-f]{2}/.test(v); i++) { try { v = decodeURIComponent(v); } catch (e) { break; } }
@@ -144,7 +146,7 @@
           note(err === 'gone' ? TEXT.gone : TEXT.fail, true);
           return;
         }
-        if (d.it_id && d.it_id !== itId) { // 문자 주소의 상품과 주문 상품이 다르면 맞는 상품으로
+        if (d.it_id && kb(d.it_id) !== kb(itId)) { // 문자 주소의 상품과 주문 상품이 다르면 맞는 상품으로(v1.0.18: B203 과 당근 특별가 B203K 는 같은 상품으로 봄 — 로더가 당근 손님을 K 로 옮기므로 되돌리면 맴돎)
           klog.push('item:redirect');
           location.replace('/shop/item.php?it_id=' + encodeURIComponent(d.it_id) + '&kc=' + encodeURIComponent(kc));
           return;
@@ -167,12 +169,11 @@
       var lurl = dec(getParam('url'));
       if (!/orderform\.php/i.test(lurl)) return;
       var ls = ssGet();
-      if (!ls) { // 새 탭인데 돌아갈 주소에 kc 가 실려 온 경우(서버가 url 을 그대로 넘긴 경우)
-        var lk = /[?&]kc=([A-Za-z0-9_-]{22,64})(?:&|#|$)/.exec(lurl);
-        if (!lk) return;
-        ls = { t: lk[1], it: '', ts: Date.now(), went: true };
-        ssSet(ls);
-      }
+      // 돌아갈 주소에 kc 가 실려 온 경우(새 탭·PC 팝업 뒤 창). 관리자 칸 맨 위 한 줄이 url 값 안의 kc 를 먼저 지웠으면 window.__dmfKc0 에 있음
+      var lk = /[?&]kc=([A-Za-z0-9_-]{22,64})(?:&|#|$)/.exec(lurl);
+      var lt = lk ? lk[1] : (typeof window.__dmfKc0 === 'string' && TOKEN_RE.test(window.__dmfKc0) ? window.__dmfKc0 : '');
+      if (lt && (!ls || ls.t !== lt)) { ls = { t: lt, it: '', ts: Date.now(), went: true }; ssSet(ls); }
+      if (!ls) return;
       document.documentElement.className += ' dmf-kc';
       addStyle();
       var guest = document.getElementById('mb_login_od_wr');
@@ -186,14 +187,49 @@
         var b = h >= 0 ? u.slice(0, h) : u;
         return b + (b.indexOf('?') >= 0 ? '&' : '?') + 'kc=' + encodeURIComponent(ls.t) + hash;
       };
+      // 누르거나 제출하는 순간에만 붙이고, 그 클릭·제출 처리가 끝나면(다음 차례) 원래 값으로 되돌린다.
+      // 화면에는 토큰이 남지 않는다(Clarity 화면 기록 대비). 테마 PC 팝업(.sns-wrap 위임, 거품 단계에서 href 를 읽어 window.open)·
+      // 휴대폰 링크 이동(기본 동작)·login_fix 대신 버튼(orig.click())·'주문 계속하기' 기억(카카오 링크 캡처 리스너가 form.url.value 를 읽음)은
+      // 모두 이 문서 캡처 단계 뒤, 같은 처리 안에서 값을 읽는다.
+      // 서버가 받은 url 값에 kc 가 있었으면(새 탭·PC 팝업 뒤 창) 숨은 칸·소셜 링크에 토큰이 찍혀 온다 → 화면에서는 먼저 지움
+      // (관리자 칸 맨 위 한 줄이 화면이 그려질 때 이미 지움. 이 정리는 그 한 줄이 없을 때를 위한 것)
+      var noKc = function (u) {
+        var h = u.indexOf('#');
+        var hash = h >= 0 ? u.slice(h) : '';
+        var b = h >= 0 ? u.slice(0, h) : u;
+        var j = b.indexOf('?');
+        if (j < 0) return u;
+        var qs = b.slice(j + 1).split('&').filter(function (x) { return x && x.split('=')[0] !== 'kc'; });
+        return b.slice(0, j) + (qs.length ? '?' + qs.join('&') : '') + hash;
+      };
+      try {
+        var sf = document.forms.flogin;
+        if (sf && sf.url && /kc=/.test(dec(sf.url.value))) sf.url.value = encodeURIComponent(noKc(dec(sf.url.value)));
+        var sa = document.querySelectorAll('a[href*="provider="]');
+        for (var si = 0; si < sa.length; si++) {
+          var sh = sa[si].getAttribute('href') || '';
+          var sm = /([?&]url=)([^&#]*)/.exec(sh);
+          if (sm && /kc=/.test(dec(sm[2]))) sa[si].setAttribute('href', sh.slice(0, sm.index) + sm[1] + encodeURIComponent(noKc(dec(sm[2]))) + sh.slice(sm.index + sm[0].length));
+        }
+      } catch (e) { /* 무시 */ }
+      var undo = [];
+      var restore = function () {
+        for (var i = 0; i < undo.length; i++) { try { undo[i](); } catch (e) { /* 무시 */ } }
+        undo = [];
+      };
       var patchLinks = function () {
         var n = 0;
         try {
           var lf = document.forms.flogin;
           if (lf && lf.url && lf.url.value) {
-            var v1 = dec(lf.url.value);
+            var v0 = lf.url.value;
+            var v1 = dec(v0);
             var v2 = withKc(v1);
-            if (v2 !== v1) { lf.url.value = encodeURIComponent(v2); n++; }
+            if (v2 !== v1) {
+              lf.url.value = encodeURIComponent(v2);
+              undo.push(function () { lf.url.value = v0; });
+              n++;
+            }
           }
           var as = document.querySelectorAll('a[href*="provider="]');
           for (var i = 0; i < as.length; i++) {
@@ -204,19 +240,20 @@
             var u2 = withKc(u1);
             if (u2 === u1) continue;
             as[i].setAttribute('href', href.slice(0, m.index) + m[1] + encodeURIComponent(u2) + href.slice(m.index + m[0].length));
+            (function (a, h) { undo.push(function () { a.setAttribute('href', h); }); })(as[i], href);
             n++;
           }
         } catch (e) { /* 무시 */ }
+        if (n) setTimeout(restore, 0);
         return n;
       };
-      klog.push('login:kc' + patchLinks());
-      // 다른 블록이 나중에 링크를 만들거나 바꿔도 누르는 순간 한 번 더(문서 캡처 단계 — 테마 팝업·login_fix 기억보다 먼저)
       document.addEventListener('click', function (ev) {
         var t = ev.target;
-        if (t && t.closest && t.closest('a[href*="provider="], form[name="flogin"]')) patchLinks();
+        if (t && t.closest && t.closest('a[href*="provider="]')) klog.push('login:kc-click' + patchLinks());
       }, true);
-      document.addEventListener('submit', function (ev) { if (ev.target && ev.target.name === 'flogin') patchLinks(); }, true);
-      setTimeout(patchLinks, 1500);
+      document.addEventListener('submit', function (ev) {
+        if (ev.target && ev.target.name === 'flogin') klog.push('login:kc-submit' + patchLinks());
+      }, true);
       return;
     }
 
@@ -249,7 +286,7 @@
       }
       // 장바구니 상품이 주문 상품과 같을 때만(다른 상품을 담았으면 채우지 않음)
       var ids = f.querySelectorAll('input[name^="it_id["]');
-      var same = ids.length === 1 && ids[0].value === d.it_id;
+      var same = ids.length === 1 && kb(ids[0].value) === kb(d.it_id); // v1.0.18: K 번호도 같은 상품
       if (!same) { klog.push('of:other-item'); return; }
       var rights = f.querySelectorAll('input[name^="rb_right_content["]');
       var lefts = f.querySelectorAll('input[name^="rb_left_content["]');

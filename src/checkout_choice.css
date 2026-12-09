@@ -1,0 +1,33 @@
+/* [다모아] 주문서 '카카오 가입 / 비회원 구매' 고르기 블록 (v1.0.18, PM 12-09) — checkout_choice.js 가 만드는 #dmf-ck 안에서만.
+ * 새 값 없음: 카카오 버튼 = login_fix.js 주문 경유 로그인 화면·sns_kakao_first.css 와 같은 값(#FEE500·높이 54px·둥근 30px·16px 굵게·검정 85%),
+ * 비회원 버튼 = 주문서 신랑측·신부측 버튼(wedding_side)과 같은 테두리 #ddd·고르면 테마 --main-color, 안내 상자 = 당근 결제 안내(dmf-kc-note)와 같은 값,
+ * 구분선 = login_fix '.dmf-or' 와 같은 값, 빨간 안내 = wedding_side 오류 #d93025. */
+#dmf-ck{box-sizing:border-box;margin:24px 0 16px;padding:18px 16px;border:1px solid #eee;border-radius:8px;background:#fff;color:#333;text-align:left;font-family:inherit;line-height:1.5;word-break:keep-all}
+#dmf-ck [hidden]{display:none !important}
+#dmf-ck .dmf-ck-title{margin:0 0 14px;padding:0;border:0;font-size:16px;font-weight:700;color:#333;line-height:1.4}
+#dmf-ck .dmf-ck-slot{margin:-6px 0 14px;font-size:14px;color:#333}
+#dmf-ck a.dmf-kakao{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0;padding:10px 16px;border:0;border-radius:30px;background:#FEE500;color:rgba(0,0,0,.85) !important;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none !important;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dmf-ck a.dmf-kakao:active{opacity:.85}
+#dmf-ck a.dmf-kakao b{font-weight:800}
+#dmf-ck .dmf-kakao-logo{flex:0 0 auto;display:inline-block;width:20px;height:18px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 18%27><path fill=%27%23000%27 d=%27M10 0C4.48 0 0 3.5 0 7.82c0 2.8 1.88 5.26 4.7 6.64l-.95 3.48c-.08.3.26.55.52.38l4.15-2.74c.52.07 1.05.1 1.58.1 5.52 0 10-3.5 10-7.82S15.52 0 10 0z%27/></svg>")}
+@media (max-width:480px){#dmf-ck a.dmf-kakao{gap:6px;padding:10px 8px;font-size:15px;letter-spacing:-.4px}#dmf-ck .dmf-kakao-logo{width:18px;height:16px}}
+#dmf-ck .dmf-ck-sub{margin:8px 0 0;font-size:13px;line-height:1.45;color:#888;text-align:center}
+#dmf-ck .dmf-ck-or{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:13px;color:#888;line-height:1.4;white-space:nowrap}
+#dmf-ck .dmf-ck-or:before,#dmf-ck .dmf-ck-or:after{content:"";flex:1 1 auto;height:1px;background:#eee}
+#dmf-ck .dmf-ck-guest{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin:0;padding:10px 16px;border:1px solid #ddd;border-radius:30px;background:#fff;color:#333;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;-webkit-appearance:none;appearance:none}
+#dmf-ck .dmf-ck-guest[aria-pressed="true"]{border-color:var(--main-color,#e07a5f);background:var(--main-color,#e07a5f);color:#fff}
+#dmf-ck .dmf-ck-agree{margin:12px 0 0}
+#dmf-ck.dmf-ck-karrot .dmf-ck-agree{margin:0}
+#dmf-ck .dmf-ck-agree-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dmf-ck .dmf-ck-agree-wrap{position:relative;display:flex;align-items:center;min-width:0}
+#dmf-ck label.dmf-ck-agree-row{margin:0;font-size:14px;font-weight:600;color:#333;line-height:1.4;cursor:pointer}
+#dmf-ck.dmf-ck-invalid label.dmf-ck-agree-row:before{border-color:#d93025}
+#dmf-ck .dmf-ck-view{flex:0 0 auto;margin:0;padding:8px 2px;border:0;background:none;color:#666;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#dmf-ck .dmf-ck-terms{max-height:240px;overflow:auto;margin:8px 0 0;padding:12px 14px;border:1px solid #eee;border-radius:8px;background:#fff;font-size:13px;color:#666;line-height:1.6;white-space:pre-line}
+#dmf-ck .dmf-ck-terms a{color:#333;text-decoration:underline}
+#dmf-ck .dmf-ck-err{margin:12px 0 0;font-size:13px;font-weight:700;color:#d93025}
+#dmf-ck.dmf-ck-invalid{border-color:#d93025}
+.dmf-ck-note{box-sizing:border-box;margin:0 0 16px;padding:12px 14px;border:1px solid #eee;border-left:4px solid var(--main-color,#e07a5f);border-radius:8px;background:#fff;color:#333;font-size:14px;line-height:1.5;text-align:left;word-break:keep-all}
+/* 비밀번호 자동 넣기 안내(PM 12-09) — 블록 보조 글(.dmf-ck-sub)과 같은 크기·색 */
+.dmf-ck-pwd-note{margin:6px 0 0;font-size:13px;line-height:1.45;color:#888;text-align:left;word-break:keep-all}
+.dmf-ck-pwd-note[hidden]{display:none !important}
