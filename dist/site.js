@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.15 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.16 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.15';
+  window.__DMF_SITE_VER = 'v1.0.16';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -2971,6 +2971,332 @@
       row.setAttribute('data-dmf-notice', 'cutoff7');
     }
   } catch (e) { /* 무시 — 원래 글 그대로 */ }
+})();
+
+  });
+
+  /* ===== src/karrot_pay.js ===== */
+  add('karrot_pay', function () {
+/* 다모아플라워 당근 채팅 주문 → 사이트 결제 '미리 채운 주문서' (v1.0.16, PM 12-08 "네, 시작해")
+ * 손님이 문자로 받은 주소(/shop/item.php?it_id=…&kc=<토큰>)를 열면:
+ *  1) 상품 페이지: kc 를 탭 sessionStorage('dmf_kc_v1', 2시간)에 맡기고 주소에서 kc 를 지운다(공유·추적 코드에 남지 않게, 당근 픽셀보다 먼저 실행).
+ *     우리 서버(GET <API><토큰>)에서 주문 내용을 받아, 상품이 맞으면 원래 '바로구매' 버튼을 한 번 누른다(같은 탭·같은 토큰 1번).
+ *     상품이 다르면 맞는 상품 주소로 옮긴다. 만료·결제됨·못 읽음이면 안내 한 줄만 보이고 아무것도 누르지 않는다.
+ *  2) 로그인 화면(주문서로 가는 길): 카카오 가입 쿠폰 블록을 숨기고 '비회원 바로구매' 위에 안내 한 줄. 동의 칸은 손님이 직접 누른다.
+ *     v1.0.16b: 아이디 로그인 폼(hidden url)과 카카오·네이버 링크(url=)의 돌아갈 주문서 주소에 kc=<토큰> 을 붙인다.
+ *     로그인 뒤 새 탭·팝업 뒤 창으로 돌아와 탭 기록이 없어도 주소의 kc 로 채우게(소셜은 url 값이 OAuth 왕복 동안 서버 세션에 실려 돌아옴).
+ *  3) 주문서: 주소에 kc 가 있으면(로그인 뒤 복귀) 탭에 맡기고 주소에서 지운다. 다시 서버에서 받아 장바구니 상품이 같을 때만 칸을 채운다 —
+ *     희망배송일·시간(또는 즉시배송), 리본 오른쪽(문구)·왼쪽(보내는 분), 받는 분 이름(결혼식은 신랑측·신부측 버튼을 대신 누름 →
+ *     wedding_side 가 이름 앞에 붙임, 결혼식 아닌 축하는 '결혼식 아님'), 받는 분 전화번호(비어 있을 때만, 당근 양식에 칸이 없어 주문자 번호),
+ *     받는 분 주소(우편번호·주소·상세), 주문자 이름·휴대폰(비어 있을 때만),
+ *     결제수단 신용카드. 주소를 넣은 뒤 테마의 추가 배송비 계산(calculate_sendcost)을 부른다.
+ *     비밀번호·이메일·개인정보 동의·결제는 손님이 직접 한다. 칸을 채운 뒤 맨 위에 안내 한 줄.
+ *     v1.0.16b: 같은 토큰으로 한 번 채운 뒤 다시 열리면(새로 고침·뒤로 가기·로그인 왕복) 브라우저가 값을 되살렸으면 빈 칸만 채우고
+ *     신랑측·신부측·즉시배송·결제수단은 건드리지 않는다(손님이 바꾼 값 유지). 배송비는 지금 칸의 우편번호로 다시 계산만 한다.
+ *     되살린 값이 하나도 없으면(새 페이지) 처음처럼 다 채운다.
+ *  4) 주문 완료 화면(orderinquiryview): 맡긴 kc 를 지운다.
+ * 손님 정보는 저장하지 않는다(탭 sessionStorage 에는 토큰·상품코드·시각만). 서버 주소는 window.__DMF_KC_API 로 바꿀 수 있다(시험용).
+ * 요소를 못 찾거나 오류면 아무것도 하지 않는다(원래 주문 흐름 그대로). 시험용 기록 window.__dmfKcLog.
+ */
+(function () {
+  'use strict';
+  try {
+    if (window.__dmfKc) return;
+    window.__dmfKc = true;
+    var API = window.__DMF_KC_API || 'https://kakao-bot.viewcorelab.com/karrot/order/';
+    var KEY = 'dmf_kc_v1';
+    var TTL_MS = 2 * 60 * 60 * 1000;
+    var TOKEN_RE = /^[A-Za-z0-9_-]{22,64}$/;
+    var path = (window.__DMF_PREVIEW_PATH || location.pathname || '').toLowerCase();
+    var klog = window.__dmfKcLog = window.__dmfKcLog || [];
+    var SS = null;
+    try { SS = window.sessionStorage; } catch (e) { /* 없음 */ }
+
+    var TEXT = {
+      loading: '당근 채팅에서 주문하신 내용으로 주문서를 준비하고 있습니다.',
+      gone: '이 결제 주소는 이미 결제되었거나 48시간이 지나 쓸 수 없습니다. 당근 채팅으로 말씀해 주시면 다시 안내드리겠습니다.',
+      fail: '주문 내용을 불러오지 못했습니다. 잠시 뒤 문자 속 주소를 다시 눌러 주세요.',
+      login: '회원가입 없이 바로 결제하실 수 있습니다. 아래 개인정보 수집에 동의하신 뒤 비회원으로 구매해 주세요.',
+      filledGuest: '당근 채팅에서 받은 주문 내용을 미리 채웠습니다. 내용을 확인하시고 비밀번호·이메일을 적은 뒤 카드로 결제해 주세요.',
+      filledMember: '당근 채팅에서 받은 주문 내용을 미리 채웠습니다. 내용을 확인하시고 카드로 결제해 주세요.'
+    };
+
+    function ssGet() {
+      try {
+        var v = SS ? JSON.parse(SS.getItem(KEY) || 'null') : null;
+        if (!v || !TOKEN_RE.test(v.t || '') || Date.now() - (v.ts || 0) > TTL_MS) return null;
+        return v;
+      } catch (e) { return null; }
+    }
+    function ssSet(v) { try { if (SS) SS.setItem(KEY, JSON.stringify(v)); } catch (e) { /* 무시 */ } }
+    function ssDel() { try { if (SS) SS.removeItem(KEY); } catch (e) { /* 무시 */ } }
+    function getParam(name) {
+      var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search || '');
+      // 관리자 '추가 script' 맨 위 한 줄이 분석 도구보다 먼저 주소에서 kc 를 지우고 window.__dmfKc0 에 맡겨 둔다
+      if (!m) return (name === 'kc' && typeof window.__dmfKc0 === 'string') ? window.__dmfKc0 : '';
+      try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    }
+    function dec(v) { // 한두 번 인코딩된 주소 풀기
+      v = v || '';
+      for (var i = 0; i < 2 && /%[0-9A-Fa-f]{2}/.test(v); i++) { try { v = decodeURIComponent(v); } catch (e) { break; } }
+      return v;
+    }
+    function dropParam(name) {
+      try {
+        var q = (location.search || '').replace(/^\?/, '').split('&').filter(function (p) { return p && p.split('=')[0] !== name; });
+        history.replaceState(history.state, '', location.pathname + (q.length ? '?' + q.join('&') : '') + location.hash);
+      } catch (e) { /* 무시 */ }
+    }
+    function fetchOrder(tok, cb) {
+      var done = false;
+      function fin(err, data) { if (done) return; done = true; cb(err, data); }
+      try {
+        var x = new XMLHttpRequest();
+        x.open('GET', API + encodeURIComponent(tok), true);
+        x.timeout = 8000;
+        x.onload = function () {
+          var d = null;
+          try { d = JSON.parse(x.responseText || 'null'); } catch (e) { d = null; }
+          if (x.status === 200 && d && d.ok) fin(null, d);
+          else fin(x.status === 404 || x.status === 410 ? 'gone' : 'fail');
+        };
+        x.onerror = function () { fin('fail'); };
+        x.ontimeout = function () { fin('fail'); };
+        x.send();
+      } catch (e) { fin('fail'); }
+    }
+    function addStyle() {
+      if (document.getElementById('dmf-kc-style')) return;
+      var css = [
+        '.dmf-kc-note{box-sizing:border-box;margin:12px 16px;padding:12px 14px;border:1px solid #eee;border-left:4px solid var(--main-color,#e07a5f);border-radius:8px;background:#fff;color:#333;font-size:14px;line-height:1.5;text-align:left;word-break:keep-all}',
+        '.dmf-kc-note.dmf-kc-warn{border-left-color:#d93025}',
+        'form[name="forderform"] .dmf-kc-note{margin:0 0 16px}',
+        'html.dmf-kc #gw_login .dmf-co,html.dmf-kc #gw_login .dmf-or{display:none !important}'
+      ].join('\n');
+      var st = document.createElement('style');
+      st.id = 'dmf-kc-style';
+      st.appendChild(document.createTextNode(css));
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function note(text, warn, where, before) {
+      addStyle();
+      var old = document.getElementById('dmf-kc-note');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var p = document.createElement('div');
+      p.id = 'dmf-kc-note';
+      p.className = 'dmf-kc-note' + (warn ? ' dmf-kc-warn' : '');
+      p.setAttribute('role', warn ? 'alert' : 'status');
+      p.textContent = text;
+      var box = where || document.getElementById('sit') || document.getElementById('container') || document.body;
+      if (!box) return;
+      box.insertBefore(p, before || box.firstChild);
+    }
+    function fire(el, type) {
+      try { el.dispatchEvent(new Event(type, { bubbles: true })); } catch (e) {
+        try { var ev = document.createEvent('HTMLEvents'); ev.initEvent(type, true, false); el.dispatchEvent(ev); } catch (e2) { /* 무시 */ }
+      }
+    }
+    function setVal(el, v, onlyEmpty) {
+      if (!el || v == null || v === '') return false;
+      if (onlyEmpty && el.value) return false;
+      el.value = String(v);
+      fire(el, 'input'); fire(el, 'change');
+      return true;
+    }
+
+    /* ---------- 1) 상품 페이지 ---------- */
+    if (path.indexOf('/shop/item.php') !== -1) {
+      var kc = getParam('kc');
+      if (!kc) return;
+      dropParam('kc');
+      if (!TOKEN_RE.test(kc)) return;
+      var itId = getParam('it_id');
+      var prev = ssGet();
+      var went = prev && prev.t === kc && prev.went;
+      ssSet({ t: kc, it: itId, ts: prev && prev.t === kc ? prev.ts : Date.now(), went: !!went });
+      if (went) { klog.push('item:already'); return; } // 같은 탭에서 이미 바로구매를 눌렀으면 다시 안 누름(뒤로 가기)
+      note(TEXT.loading, false);
+      fetchOrder(kc, function (err, d) {
+        if (err) {
+          klog.push('item:' + err);
+          if (err === 'gone') ssDel();
+          note(err === 'gone' ? TEXT.gone : TEXT.fail, true);
+          return;
+        }
+        if (d.it_id && d.it_id !== itId) { // 문자 주소의 상품과 주문 상품이 다르면 맞는 상품으로
+          klog.push('item:redirect');
+          location.replace('/shop/item.php?it_id=' + encodeURIComponent(d.it_id) + '&kc=' + encodeURIComponent(kc));
+          return;
+        }
+        var form = document.forms.fitem;
+        var btn = form ? form.querySelector('button.sit_btn_buy, input.sit_btn_buy') : null;
+        if (!form || !btn) { klog.push('item:nobtn'); note(TEXT.fail, true); return; }
+        var s = ssGet() || { t: kc, it: itId, ts: Date.now() };
+        s.went = true;
+        ssSet(s);
+        klog.push('item:buy');
+        btn.click();
+      });
+      return;
+    }
+
+    /* ---------- 2) 로그인 화면(주문서로 가는 길) ---------- */
+    if (path.indexOf('/bbs/login.php') !== -1) {
+      if (getParam('provider')) return; // 소셜 로그인 처리 중 화면은 건드리지 않음
+      var lurl = dec(getParam('url'));
+      if (!/orderform\.php/i.test(lurl)) return;
+      var ls = ssGet();
+      if (!ls) { // 새 탭인데 돌아갈 주소에 kc 가 실려 온 경우(서버가 url 을 그대로 넘긴 경우)
+        var lk = /[?&]kc=([A-Za-z0-9_-]{22,64})(?:&|#|$)/.exec(lurl);
+        if (!lk) return;
+        ls = { t: lk[1], it: '', ts: Date.now(), went: true };
+        ssSet(ls);
+      }
+      document.documentElement.className += ' dmf-kc';
+      addStyle();
+      var guest = document.getElementById('mb_login_od_wr');
+      if (guest) note(TEXT.login, false, guest, guest.firstChild);
+      klog.push('login:note');
+      // 돌아갈 주소에 kc 붙이기: 아이디 로그인 hidden url + 카카오·네이버 링크(테마 원래 링크·login_fix 대신 버튼 모두)
+      var withKc = function (u) {
+        if (!/orderform\.php/i.test(u) || /[?&]kc=/.test(u)) return u;
+        var h = u.indexOf('#');
+        var hash = h >= 0 ? u.slice(h) : '';
+        var b = h >= 0 ? u.slice(0, h) : u;
+        return b + (b.indexOf('?') >= 0 ? '&' : '?') + 'kc=' + encodeURIComponent(ls.t) + hash;
+      };
+      var patchLinks = function () {
+        var n = 0;
+        try {
+          var lf = document.forms.flogin;
+          if (lf && lf.url && lf.url.value) {
+            var v1 = dec(lf.url.value);
+            var v2 = withKc(v1);
+            if (v2 !== v1) { lf.url.value = encodeURIComponent(v2); n++; }
+          }
+          var as = document.querySelectorAll('a[href*="provider="]');
+          for (var i = 0; i < as.length; i++) {
+            var href = as[i].getAttribute('href') || '';
+            var m = /([?&]url=)([^&#]*)/.exec(href);
+            if (!m) continue;
+            var u1 = dec(m[2]);
+            var u2 = withKc(u1);
+            if (u2 === u1) continue;
+            as[i].setAttribute('href', href.slice(0, m.index) + m[1] + encodeURIComponent(u2) + href.slice(m.index + m[0].length));
+            n++;
+          }
+        } catch (e) { /* 무시 */ }
+        return n;
+      };
+      klog.push('login:kc' + patchLinks());
+      // 다른 블록이 나중에 링크를 만들거나 바꿔도 누르는 순간 한 번 더(문서 캡처 단계 — 테마 팝업·login_fix 기억보다 먼저)
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t && t.closest && t.closest('a[href*="provider="], form[name="flogin"]')) patchLinks();
+      }, true);
+      document.addEventListener('submit', function (ev) { if (ev.target && ev.target.name === 'flogin') patchLinks(); }, true);
+      setTimeout(patchLinks, 1500);
+      return;
+    }
+
+    /* ---------- 4) 주문 완료 ---------- */
+    if (path.indexOf('/shop/orderinquiryview.php') !== -1) {
+      if (getParam('od_id')) ssDel();
+      return;
+    }
+
+    /* ---------- 3) 주문서 ---------- */
+    if (path.indexOf('/shop/orderform.php') === -1) return;
+    var ukc = getParam('kc');
+    if (ukc) { // 로그인 뒤 돌아온 주소(새 탭일 수 있음): 탭에 맡기고 주소에서 지움
+      dropParam('kc');
+      if (TOKEN_RE.test(ukc)) {
+        var cur = ssGet();
+        if (!cur || cur.t !== ukc) ssSet({ t: ukc, it: '', ts: Date.now(), went: true });
+        klog.push('of:url-kc');
+      }
+    }
+    var st = ssGet();
+    if (!st) return;
+    var f = document.forms.forderform;
+    if (!f || !f.od_b_name) return;
+    fetchOrder(st.t, function (err, d) {
+      if (err) {
+        klog.push('of:' + err);
+        if (err === 'gone') ssDel();
+        return; // 주문서는 그대로(손님이 직접 씀)
+      }
+      // 장바구니 상품이 주문 상품과 같을 때만(다른 상품을 담았으면 채우지 않음)
+      var ids = f.querySelectorAll('input[name^="it_id["]');
+      var same = ids.length === 1 && ids[0].value === d.it_id;
+      if (!same) { klog.push('of:other-item'); return; }
+      var rights = f.querySelectorAll('input[name^="rb_right_content["]');
+      var lefts = f.querySelectorAll('input[name^="rb_left_content["]');
+      var rR = rights.length === 1 ? rights[0] : null;
+      var rL = lefts.length === 1 ? lefts[0] : null;
+      // 이미 한 번 채웠고 브라우저가 칸 값을 되살렸으면 '빈 칸만' 모드(손님이 고친 값 유지)
+      var kept = !!(f.od_b_name.value || (rR && rR.value) || (rL && rL.value) || (f.od_b_zip && f.od_b_zip.value) || (f.od_b_addr1 && f.od_b_addr1.value));
+      var soft = !!(st.filled && kept);
+      var r = { mode: soft ? 'empty-only' : 'full' };
+      // 희망배송일·시간(빈 칸만 모드: 날짜도 즉시배송도 비어 있을 때만)
+      var hopeEmpty = !(f.od_hope_now && f.od_hope_now.checked) && !(f.od_hope_date && f.od_hope_date.value);
+      if (!soft || hopeEmpty) {
+        if (d.hope_now && f.od_hope_now) {
+          if (!f.od_hope_now.checked) f.od_hope_now.click();
+          r.hope = 'now';
+        } else {
+          if (f.od_hope_now && f.od_hope_now.checked) f.od_hope_now.click();
+          r.date = setVal(f.od_hope_date, d.hope_date);
+        }
+      }
+      if (!d.hope_now && d.hope_time && f.od_hope_time && !(f.od_hope_now && f.od_hope_now.checked)
+        && f.od_hope_time.querySelector('option[value="' + d.hope_time + '"]')) r.time = setVal(f.od_hope_time, d.hope_time, soft);
+      // 리본
+      if (rR) r.rbR = setVal(rR, d.rb_right, soft);
+      if (rL) r.rbL = setVal(rL, d.rb_left, soft);
+      // 주문자(회원이면 이미 차 있으므로 비어 있을 때만)
+      r.odName = setVal(f.od_name, d.od_name, true);
+      r.odHp = setVal(f.od_hp, d.od_hp, true);
+      // 받는 분
+      r.bName = setVal(f.od_b_name, d.b_name, soft);
+      r.bHp = setVal(f.od_b_hp, d.b_hp, true); // 받는 분 전화번호(필수 칸) — 당근 양식엔 없어 주문자 번호, 손님이 바꿀 수 있음
+      if (d.side) {
+        var picked = document.querySelector('#dmf-ws .dmf-ws-btn[aria-checked="true"]');
+        // 빈 칸만 모드: 손님이 이미 고른 쪽이 있거나 이름을 손님 값으로 둔 경우는 누르지 않음
+        if (!soft || (!picked && r.bName)) {
+          var sb = document.querySelector('#dmf-ws .dmf-ws-btn[data-side="' + d.side + '"]');
+          if (sb) { sb.click(); r.side = d.side; }
+        }
+      }
+      // 주소 + 추가 배송비 계산(테마 함수)
+      var addrEmpty = !(f.od_b_zip && f.od_b_zip.value) && !(f.od_b_addr1 && f.od_b_addr1.value);
+      if (d.zip && d.addr1 && (!soft || addrEmpty)) {
+        setVal(f.od_b_zip, d.zip);
+        setVal(f.od_b_addr1, d.addr1);
+        setVal(f.od_b_addr2, d.addr2);
+        if (f.od_b_addr3) f.od_b_addr3.value = d.addr3 || '';
+        if (f.od_b_addr_jibeon) f.od_b_addr_jibeon.value = d.jibeon || 'R';
+        r.addr = true;
+      } else if (soft) {
+        r.addr2 = setVal(f.od_b_addr2, d.addr2, true);
+      }
+      // 배송비는 지금 칸의 우편번호로 다시 계산(되살린 주소·손님이 바꾼 주소 그대로, 값만 맞춤)
+      var zipNow = f.od_b_zip && f.od_b_zip.value;
+      try { if (zipNow && typeof window.calculate_sendcost === 'function') { window.calculate_sendcost(String(zipNow)); r.sendcost = true; } } catch (e) { /* 무시 */ }
+      // 결제수단 신용카드(테마 클릭 처리로 결제 버튼도 바뀜) — 빈 칸만 모드에서는 손님 선택 유지
+      var card = document.getElementById('od_settle_card');
+      var anySettle = f.querySelector('input[name="od_settle_case"]:checked');
+      if (card && !card.checked && (!soft || !anySettle)) { card.click(); r.card = true; }
+      var member = typeof window.g5_is_member !== 'undefined' && !!window.g5_is_member;
+      var top = f.firstElementChild;
+      note(member ? TEXT.filledMember : TEXT.filledGuest, false, f, top);
+      var s2 = ssGet() || st;
+      s2.filled = true;
+      ssSet(s2);
+      klog.push('of:filled');
+      klog.push(r);
+    });
+  } catch (e) { /* 어떤 경우에도 상품 페이지·주문서를 깨뜨리지 않음 */ }
 })();
 
   });

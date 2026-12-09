@@ -5,8 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VER="${1:?버전을 주세요. 예: scripts/build.sh v1.0.0}"
 
-# 순서 = 예전 '추가 script' 안의 블록 순서(주문 로그인 → 로그인·가입 화면 카카오 위·네이버 아래 작게(v1.0.15) → 상품 쿠폰 → UX 2차) + 주문서 결혼식 신랑측·신부측 + 당근 첫 섹션 도우미(상세 블록보다 먼저, 화면은 안 바꿈) + 보여 줄 니즈 정하기(need 없는 주소·처음 들어온 광고 기억, v1.0.13) + 결혼식·근조·개업·행사 상세 + 승진 축하 난 상세(v1.0.15, need=promotion&dg=promotion, F030·F056·E046만) + 등급 비교(v1.0.13: 상세 블록 7번 섹션 안, 이동 링크 없음 — grade_jump 뺌) + 상품 페이지 '주문 안내' 당일 마감 문구(v1.0.12) + 당근 전환 추적 코드(v1.0.14, 화면 안 바꿈)
-JS_BLOCKS=(login_fix sns_kakao_first coupon_notice ux_round2 wedding_side detail_daangn need_ref detail_wedding detail_funeral detail_chukha detail_nan detail_grade notice_cutoff karrot_pixel)
+# 순서 = 예전 '추가 script' 안의 블록 순서(주문 로그인 → 로그인·가입 화면 카카오 위·네이버 아래 작게(v1.0.15) → 상품 쿠폰 → UX 2차) + 주문서 결혼식 신랑측·신부측 + 당근 첫 섹션 도우미(상세 블록보다 먼저, 화면은 안 바꿈) + 보여 줄 니즈 정하기(need 없는 주소·처음 들어온 광고 기억, v1.0.13) + 결혼식·근조·개업·행사 상세 + 승진 축하 난 상세(v1.0.15, need=promotion&dg=promotion, F030·F056·E046만) + 등급 비교(v1.0.13: 상세 블록 7번 섹션 안, 이동 링크 없음 — grade_jump 뺌) + 상품 페이지 '주문 안내' 당일 마감 문구(v1.0.12) + 당근 채팅 주문 미리 채운 주문서(v1.0.16, kc 토큰 — 픽셀보다 먼저 주소에서 kc 를 지움) + 당근 전환 추적 코드(v1.0.14, 화면 안 바꿈)
+JS_BLOCKS=(login_fix sns_kakao_first coupon_notice ux_round2 wedding_side detail_daangn need_ref detail_wedding detail_funeral detail_chukha detail_nan detail_grade notice_cutoff karrot_pay karrot_pixel)
 # CSS 순서 = 깜빡임 방지 → 회원 화면 휴대폰 보정 → 별점 숨김 → 상세 글꼴 → 상세 공통(결혼식·근조·개업·행사) → 니즈별 색 → 당근 첫 섹션 → 등급 비교 → 주문서 쿠폰 창
 CSS_BLOCKS=(early member_mobile sns_kakao_first hide_stars detail_fonts detail_base@wedding detail_base@funeral detail_base@opening detail_base@event detail_base@promotion detail_base@gcc detail_base@gcf detail_wedding detail_funeral detail_daangn@wedding detail_daangn@funeral detail_daangn@opening detail_daangn@event detail_daangn@promotion detail_nan detail_grade@gcc detail_grade@gcf coupon_popup)
 # 등급 비교 틀 #dmf-gcc(축하)·#dmf-gcf(근조)도 공통 레이아웃을 한 벌씩 받음(상세 블록 id 와 겹치지 않게).
