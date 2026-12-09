@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.19 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.20 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -1965,6 +1965,43 @@ html body #sod_frm_pay #sc_coupon_frm table{width:100% !important}
 /* 비밀번호 자동 넣기 안내(PM 12-09) — 블록 보조 글(.dmf-ck-sub)과 같은 크기·색 */
 .dmf-ck-pwd-note{margin:6px 0 0;font-size:13px;line-height:1.45;color:#888;text-align:left;word-break:keep-all}
 .dmf-ck-pwd-note[hidden]{display:none !important}
+
+/* ===== src/order_pc_layout.css ===== */
+/* [다모아] PC 주문서: 따라다니는 결제 영역이 왼쪽 입력 칸을 덮지 않게 (v1.0.20, PM 12-09)
+ * 배경: PM 이 PC(배율 100%)에서 결제 버튼을 눌렀는데 필수 표시가 결제 영역에 가려 안 보였다고 했다. 실측(12-09):
+ *   - 테마는 왼쪽 단(.sod_left)을 1000px 로 고정하고, 오른쪽 결제 영역(.sod_right)은 370px 이지만 줄어들 수 있게 둔다.
+ *     #sod-wrap 폭이 1400px 보다 좁으면(화면 폭 약 1530px 미만) 오른쪽 단만 줄어든다(1280 화면 125px, 1440 화면 280px).
+ *   - 스크롤하면 테마 스크립트가 결제 영역을 position:fixed 로 바꾸는데, 이때는 줄어들지 않아 370px 로 돌아가고
+ *     left = 바깥 틀 오른쪽 끝 − 370px 로 놓인다 → 왼쪽 단 오른쪽을 덮는다(1280 화면 250px, 1440 화면 90px).
+ *     바닥에 닿으면 position:absolute·right:0 으로 왼쪽 단 맨 아래(카카오 가입 / 비회원 구매 블록 자리)를 덮는다.
+ *   - 그래서 평소 화면에서 필수 칸 오른쪽 위 빨간 '*'(테마 require.png 배경 그림 — 주문자 이름·비밀번호·이메일, 받는 분 이름·우편번호·기본주소)와
+ *     '주소 검색' 버튼이 결제 영역 밑에 깔려 안 보였다(1280·1366·1440 화면 재현, 1920 은 정상). 고르기 블록 오른쪽(동의 '보기')·결제 뒤 필수 경고로 옮긴 칸도 같음.
+ * 하는 일: 결제 영역은 늘 370px(줄지 않게), 왼쪽 단 폭 = 바깥 틀 − 400px(최대 1000px 그대로, 사이 30px = 1920 화면의 지금 간격).
+ *   왼쪽 단 폭을 바깥 틀 기준으로 정해, 결제 영역이 따라다니며(fixed) 흐름에서 빠져도 왼쪽 단이 다시 넓어지지 않게 한다.
+ *   폭 1530px 이상 화면은 지금과 똑같다. 결제 영역의 디자인·높이·따라다니는 동작·금액은 그대로.
+ * PC 주문서(#sod_frm.sod_frm_pc)에서만. */
+#sod_frm.sod_frm_pc #sod-wrap > .sod_left { flex: 0 0 auto; width: calc(100% - 400px); max-width: 1000px; min-width: 0; }
+#sod_frm.sod_frm_pc #sod-wrap > .sod_right { flex: 0 0 370px; width: 370px; }
+/* 왼쪽 단이 좁아지면(1280 화면 720px) '영수증 요청' 고르기 6개가 한 줄에 눌려 '없 음'처럼 글자 단위로 꺾였다 → 낱말은 안 꺾고 넘치면 다음 줄로.
+ * 한 줄에 다 들어가는 넓은 화면(1530px 이상)은 그대로. */
+#sod_frm.sod_frm_pc #sod-wrap > .sod_left #sod_frm_custom .div_td { flex-wrap: wrap; row-gap: .5rem; }
+#sod_frm.sod_frm_pc #sod-wrap > .sod_left #sod_frm_custom .div_td > label { white-space: nowrap; }
+
+/* ===== src/mobile_input_16.css ===== */
+/* [다모아] 휴대폰 입력 칸 글자 16px (v1.0.20, PM 12-09)
+ * 배경: PM 이 휴대폰 주문서 칸을 누르면 화면이 확대된다고 했다. 실측(12-09, 390×844 아이폰 UA): 주문서 입력·선택·글상자 15개가 모두 14px.
+ *       아이폰 사파리는 글자가 16px 보다 작은 입력 칸에 초점이 가면 화면을 자동으로 확대한다(16px 이상이면 확대 안 함).
+ * 하는 일: 휴대폰·태블릿(폭 767px 이하 또는 터치 화면)에서 사이트 전체의 글자 입력 칸·선택 칸·글상자 글자만 16px 로 올린다.
+ *       칸 높이·여백·색은 그대로(테마 값). 체크·라디오·버튼·숨은 칸은 대상 아님.
+ * 하지 않는 것: viewport 에 maximum-scale=1·user-scalable=no 를 넣지 않는다(손님이 손가락으로 확대하는 기능까지 막힘). 사이트 viewport 는 그대로(maximum-scale=10, user-scalable=yes).
+ * PC(마우스) 화면은 그대로. 테마가 id 선택자로 글자 크기를 정한 칸이 있어 !important 로 덮는다. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=file]):not([type=range]):not([type=color]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
 
 /* ===== src/karrot_ref.css ===== */
 /* [다모아] 당근 손님 화면 정리 (v1.0.18, PM 12-09) — <html class="dmf-karrot"> 일 때만(로더 인라인·karrot_ref.js 가 붙임).

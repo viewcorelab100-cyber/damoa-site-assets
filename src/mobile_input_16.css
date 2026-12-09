@@ -1,0 +1,14 @@
+/* [다모아] 휴대폰 입력 칸 글자 16px (v1.0.20, PM 12-09)
+ * 배경: PM 이 휴대폰 주문서 칸을 누르면 화면이 확대된다고 했다. 실측(12-09, 390×844 아이폰 UA): 주문서 입력·선택·글상자 15개가 모두 14px.
+ *       아이폰 사파리는 글자가 16px 보다 작은 입력 칸에 초점이 가면 화면을 자동으로 확대한다(16px 이상이면 확대 안 함).
+ * 하는 일: 휴대폰·태블릿(폭 767px 이하 또는 터치 화면)에서 사이트 전체의 글자 입력 칸·선택 칸·글상자 글자만 16px 로 올린다.
+ *       칸 높이·여백·색은 그대로(테마 값). 체크·라디오·버튼·숨은 칸은 대상 아님.
+ * 하지 않는 것: viewport 에 maximum-scale=1·user-scalable=no 를 넣지 않는다(손님이 손가락으로 확대하는 기능까지 막힘). 사이트 viewport 는 그대로(maximum-scale=10, user-scalable=yes).
+ * PC(마우스) 화면은 그대로. 테마가 id 선택자로 글자 크기를 정한 칸이 있어 !important 로 덮는다. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=file]):not([type=range]):not([type=color]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

@@ -28,6 +28,8 @@
 | `src/karrot_ref.js` / `.css` | (v1.0.18) 당근 손님 기억(`dg=`·`kc` → 탭 sessionStorage `dmf_karrot_ref` 2시간, `window.__dmfKarrot`) + 당근 특별가 K 상품(B200K·B203K·B205K·C200K·C203K·C204K) 처리: K 페이지 가격 빗금·안내 한 줄·옵션 카드 K 링크, 메인 진열·목록·검색·관련 상품·이전/다음 상품의 K 카드와 메뉴 '당근전용'(h0) 숨김(관리자 칸 로더 인라인 CSS 가 먼저, 여기는 `:has()` 안 되는 브라우저 대비). 당근 손님은 카카오 쿠폰 숨김·당근 채팅 버튼 |
 | `src/checkout_choice.js` / `.css` | (v1.0.18) 주문서 맨 아래 '카카오 가입 / 비회원 구매' 고르기 블록 — 카카오로 갈 때 주문서 칸 저장·돌아오면 되살리기(비밀번호는 저장 안 함), 비회원 비밀번호 = 휴대폰 뒤 4자리 자동(손님이 고치면 그대로). 비회원 로그인 화면 건너뛰기는 관리자 칸 로더 인라인 |
 | `src/order_summary_sync.js` | (v1.0.19) 주문서(`/shop/orderform.php`, 휴대폰·PC, 회원·비회원) 위쪽 요약(휴대폰 `#m_sod_bsk_tot` / PC `#sod_bsk_tot`)의 '배송비'·'총계'(`#ct_tot_price`) 글자를 아래쪽 실제 값과 맞춤 — 총계 = 아래 '총 주문금액'(`#od_tot_price`) 숫자 그대로, 배송비 = 처음 위쪽 배송비 + 숨은 칸 `od_send_cost2`. 아래쪽 글자 변화를 MutationObserver 로 따라감(테마 함수는 안 건드림). 숨은 입력값·결제 금액은 안 바꿈, 못 찾으면 그대로 |
+| `src/order_pc_layout.css` | (v1.0.20) PC 주문서(`#sod_frm.sod_frm_pc`)만 — 오른쪽 결제 영역을 늘 370px 로 두고 왼쪽 단(최대 1000px)이 줄어들게. 테마는 화면 폭 약 1530px 미만에서 결제 영역만 줄였다가, 스크롤로 따라다닐 때(fixed)·바닥에 멈출 때(absolute) 370px 로 돌아가 왼쪽 입력 칸 오른쪽 위 필수 '*'·'주소 검색' 버튼·고르기 블록 오른쪽을 덮었다(1280 화면 250px, 1440 화면 90px). 좁아진 왼쪽 단에서 '영수증 요청' 고르기는 낱말 단위로 다음 줄. 1530px 이상 화면은 그대로 |
+| `src/mobile_input_16.css` | (v1.0.20) 휴대폰·태블릿(폭 767px 이하 또는 터치 화면) 사이트 전체 글자 입력·선택·글상자 글자 16px — 아이폰 사파리가 16px 미만 칸을 누르면 화면을 확대하던 것 막음(주문서 칸이 모두 14px 였음). viewport 는 그대로(손가락 확대 가능) |
 | `img/daangn/` | 당근 첫 섹션 현장 사진 5장(AI 연출 이미지, 1000px WebP q82, 화면에 '연출 이미지' 표시) |
 | `img/detail_funeral/` | 근조 블록 상품 사진 3장 + 시계 이모지(Fluent 3D, MIT). 나머지 이모지는 `img/detail_wedding/emoji/` 를 같이 씀 |
 | `img/detail_wedding/` | 결혼식 블록 이미지(상품 사진, Fluent 3D 이모지 — MIT, `emoji/LICENSE.txt`) |
