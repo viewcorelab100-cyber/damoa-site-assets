@@ -18,6 +18,8 @@
  *     set dmf_od·ft_src·ft_at·ft_id·ft_lp·ft_ct·ft_days·lt_src·lt_at·lt_id·lt_lp·ft_path·ft_ver, event 'dmf_purchase'
  *     + 구분 이벤트 'dmf_ft_<src>'·'dmf_lt_<src>'(세션 목록 API smartEvents 필터로 고를 수 있게 — 태그 값은 API 로 못 읽음).
  *     클러리티가 아직 안 실렸으면 공식 큐 방식(window.clarity.q)에 쌓는다.
+ *     같은 판정에서 우리 서버(kakao-bot.viewcorelab.com/ft)에도 주문번호·first·last(허용 키만)를 한 번 보낸다(sendBeacon text/plain,
+ *     안 되면 fetch keepalive no-cors). 클러리티 태그는 API 로 못 읽어 아침 보고가 이 서버 기록을 읽는다(PM 12-10).
  * 화면·주문·결제 동작은 바꾸지 않는다. localStorage 가 없거나 오류면 아무것도 안 한다. 시험용 기록 window.__dmfFtLog.
  */
 (function () {
@@ -217,6 +219,23 @@
             var evName = function (pre, x) { return x && x.src ? pre + String(x.src).replace(/[^a-z_]/g, '').slice(0, 20) : ''; };
             try { c('event', evName('dmf_ft_', f) || 'dmf_ft_none'); } catch (e) { /* 무시 */ }
             try { if (l2 && l2 !== f) c('event', evName('dmf_lt_', l2)); } catch (e) { /* 무시 */ }
+            // 우리 서버에도 같은 판정에서 한 번 남긴다(클러리티 태그는 API 로 못 읽음 → 아침 보고가 이 기록을 읽음).
+            // 허용 키만 골라 보냄(이름·전화·주소 등 입력값은 원래 저장하지 않음). text/plain 이라 사전 요청 없음. 오류는 삼킴, 화면 영향 없음.
+            try {
+              var pick = function (x) {
+                if (!x) return null;
+                var o2 = {}, ks = ['src', 'id', 'at', 'ct', 'ct_ms', 'ci', 'hk', 'tr', 'dg', 'kmckid', 'kmctc', 'pc', 's', 'us', 'um', 'uc', 'ref'];
+                for (var a = 0; a < ks.length; a++) if (x[ks[a]] !== undefined && x[ks[a]] !== '') o2[ks[a]] = x[ks[a]];
+                if (x.lp) o2.lp = { p: x.lp.p, it: x.lp.it, need: x.lp.need, ev: x.lp.ev };
+                return o2;
+              };
+              var same = !!(l2 && (l2 === f || (f && l2.sig === f.sig && l2.at === f.at)));
+              var body = JSON.stringify({ od_id: odId, first: pick(f), last: same ? null : pick(l2), last_same: same, path: chain, ver: window.__DMF_SITE_VER || '' });
+              var FT_URL = 'https://kakao-bot.viewcorelab.com/ft', beaconed = false;
+              try { if (navigator.sendBeacon) beaconed = navigator.sendBeacon(FT_URL, new Blob([body], { type: 'text/plain' })); } catch (e) { beaconed = false; }
+              if (!beaconed && window.fetch) window.fetch(FT_URL, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' } })['catch'](function () { /* 무시 */ });
+              log.push(['ft_post', odId, beaconed ? 'beacon' : 'fetch']);
+            } catch (e) { /* 무시 */ }
             log.push(['purchase', odId, tags]);
             st.sent.push(odId);
             if (st.sent.length > MAX_SENT) st.sent = st.sent.slice(-MAX_SENT);
