@@ -4,12 +4,14 @@
  *         단, 취소된 주문(취소 안내 문구·'취소금액' 줄·상품 상태 '취소'), 총계 0원, 입금계좌 칸 없음 → 아무것도 안 바꿈(애매하면 그대로).
  * 하는 일
  *  1) 화면 제목(#wrapper_title '주문상세내역') 글자 → "주문 접수 · 입금 대기".
- *  2) 결제정보 표 '입금계좌' 줄 바로 위에 큰 안내 상자 "입금이 확인되면 주문이 진행됩니다." (사실표 F25 '입금 확인 후 제작'. 다른 약속 문장 없음)
- *  3) '입금계좌' 칸에 '계좌번호 복사', 결제금액 '총계' 칸에 '금액 복사' 버튼. 복사 값 = 그 칸에 이미 있는 글자에서
+ *  2) (v1.0.23, PM 12-10 3차 "결제 정보가 위에 있어야") 주문번호 상자 바로 아래에 '입금 안내' 카드 1개:
+ *     주황 줄 "입금이 확인되면 주문이 진행됩니다."(사실표 F25) → 입금 금액(총계 칸 글자)+'금액 복사' → 입금 계좌(입금계좌 칸 글자 그대로)
+ *     +'계좌번호 복사' → (있으면) 입금자명. 아래 원래 표에는 아무것도 넣지 않음(v1.0.21 의 표 안 상자·버튼은 이 카드로 옮김).
+ *  3) 복사 값 = 원래 표 칸에 이미 있는 글자에서
  *     계좌는 숫자·하이픈만, 금액은 숫자만 읽음(스크립트에 계좌번호를 적지 않음). 누르면 "복사했습니다" 잠깐.
  *     navigator.clipboard 가 안 되면 textarea + execCommand('copy'). 둘 다 안 되면 "복사하지 못했습니다".
  *  4) '주문 취소하기' 버튼과 취소 사유 창 숨김(PM 12-10 "굳이 필요없잖아") — 이 화면에서만. 카드·입금 완료 화면은 그대로.
- * 계좌·금액 원본 글자는 다시 쓰지 않는다(버튼만 덧붙임). 주문 데이터·전환 추적은 건드리지 않는다.
+ * 원래 표의 계좌·금액 글자는 그대로 둔다(카드에 같은 글자를 옮겨 보일 뿐). 주문 데이터·전환 추적은 건드리지 않는다.
  * 시험용: window.__dmfBwLog 에 판정 결과를 적는다.
  */
 (function () {
@@ -25,6 +27,10 @@
     var TEXT = {
       title: '주문 접수 · 입금 대기',
       box: '입금이 확인되면 주문이 진행됩니다.',
+      cardLabel: '입금 안내',
+      amtLabel: '입금 금액',
+      acctLabel: '입금 계좌',
+      payerLabel: '입금자명',
       copyAcct: '계좌번호 복사',
       copyAmt: '금액 복사',
       done: '복사했습니다',
@@ -115,25 +121,51 @@
       td.appendChild(wrap);
     }
 
+    // 카드 자리: 주문번호 상자(#gw-sod-fin-no) 바로 아래, 없으면 주문 상품 정보(#gw-fin-list) 바로 위. 둘 다 없으면 아무것도 안 바꿈
+    var anchor = document.getElementById('gw-sod-fin-no'), anchorBefore = false;
+    if (!anchor) { anchor = document.getElementById('gw-fin-list'); anchorBefore = true; }
+    if (!anchor || !anchor.parentNode) return stop('카드 자리 없음');
+
     // 1) 제목
     var title = document.getElementById('wrapper_title');
     if (title && txt(title) === '주문상세내역') title.textContent = TEXT.title;
-    // 2) 안내 상자(입금계좌 줄 바로 위, 표 안 한 줄로)
-    if (!document.getElementById('dmf-bw-box')) {
-      var tr = document.createElement('tr');
-      tr.id = 'dmf-bw-box';
-      var td = document.createElement('td');
-      td.colSpan = 2;
-      var p = document.createElement('p');
-      p.className = 'dmf-bw-note';
-      p.textContent = TEXT.box;
-      td.appendChild(p);
-      tr.appendChild(td);
-      acct.tr.parentNode.insertBefore(tr, acct.tr);
+    // 2) 입금 안내 카드(v1.0.23, PM 12-10 3차): 주문번호 상자 바로 아래(주문 상품 정보 위). 값은 아래 원래 표 글자를 textContent 로 옮김.
+    if (!document.getElementById('dmf-bw-card')) {
+      var card = document.createElement('section');
+      card.id = 'dmf-bw-card';
+      card.setAttribute('aria-label', TEXT.cardLabel);
+      var note = document.createElement('p');
+      note.className = 'dmf-bw-note';
+      note.textContent = TEXT.box;
+      card.appendChild(note);
+      var dl = document.createElement('dl');
+      dl.className = 'dmf-bw-rows';
+      function line(label, value, kind) {
+        var row = document.createElement('div');
+        row.className = 'dmf-bw-row';
+        var dt = document.createElement('dt');
+        dt.textContent = label;
+        var dd = document.createElement('dd');
+        var v = document.createElement('span');
+        v.className = 'dmf-bw-val';
+        if (kind) v.setAttribute('data-dmf-bw-val', kind);
+        v.textContent = value;
+        dd.appendChild(v);
+        row.appendChild(dt);
+        row.appendChild(dd);
+        dl.appendChild(row);
+        return dd;
+      }
+      var ddAmt = line(TEXT.amtLabel, txt(total.td), 'amt');
+      var ddAcct = line(TEXT.acctLabel, txt(acct.td), 'acct');
+      var payer = rowOf(pay, '입금자명');
+      if (payer && txt(payer.td)) line(TEXT.payerLabel, txt(payer.td), 'payer');
+      card.appendChild(dl);
+      // 3) 복사 버튼(카드 안에만 — 아래 원래 표에는 넣지 않음)
+      addCopy(ddAmt, TEXT.copyAmt, amt, 'amt');
+      addCopy(ddAcct, TEXT.copyAcct, acctNo, 'acct');
+      anchor.parentNode.insertBefore(card, anchorBefore ? anchor : anchor.nextSibling);
     }
-    // 3) 복사 버튼
-    addCopy(acct.td, TEXT.copyAcct, acctNo, 'acct');
-    addCopy(total.td, TEXT.copyAmt, amt, 'amt');
     // 4) 주문 취소 버튼·취소 사유 창 숨김
     var hid = 0;
     function hide(el) { if (el && !el.hasAttribute('data-dmf-bw-hide')) { el.setAttribute('data-dmf-bw-hide', ''); hid++; } }
