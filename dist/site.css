@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.20 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.21 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -2002,6 +2002,22 @@ html body #sod_frm_pay #sc_coupon_frm table{width:100% !important}
     font-size: 16px !important;
   }
 }
+
+/* ===== src/bank_wait.css ===== */
+/* [다모아] 주문 완료 화면 '입금 대기' 안내 (v1.0.21, PM 12-10) — bank_wait.js 가 <html class="dmf-bw"> 를 붙인 화면에서만.
+ * 디자인 2차(PM 12-10 "왼쪽 띠 말고 배경색 다르게 해서 눈에 띄게", 버튼도 채운 색). 새 색 없음:
+ *  배경 #F5991D = 결혼식 상세 블록 강조색(detail_wedding.css --c-accent), 글자 #191919 = 상세 블록 본문 글자(detail_base.css .dw-kt-body)
+ *  → 대비 7.92:1(WCAG AA·AAA 통과). 둥근 8px·글자 16px 굵게 = 주문서 안내 상자·블록 제목(.dmf-ck-note·.dmf-ck-title),
+ *  버튼 둥근 30px·13px 굵게·padding 8px = 비회원 버튼·'보기' 버튼(.dmf-ck-guest·.dmf-ck-view).
+ *  "복사했습니다" = #191919 굵게(이전 --main-color 는 표 바탕 위 대비 부족). */
+html.dmf-bw #dmf-bw-box > td{padding:12px 0 !important;border:0 !important;background:none !important;text-align:left}
+html.dmf-bw .dmf-bw-note{box-sizing:border-box;margin:0;padding:14px 16px;border:0;border-radius:8px;background:#F5991D;color:#191919;font-size:16px;font-weight:700;line-height:1.5;text-align:left;word-break:keep-all}
+html.dmf-bw .dmf-bw-cp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0 8px;vertical-align:middle}
+html.dmf-bw .dmf-bw-copy{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:8px 14px;border:0;border-radius:30px;background:#F5991D;color:#191919;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+html.dmf-bw .dmf-bw-copy:active{opacity:.85}
+html.dmf-bw .dmf-bw-tip{font-size:13px;font-weight:700;line-height:1.4;color:#191919;white-space:nowrap}
+html.dmf-bw .dmf-bw-tip[hidden]{display:none !important}
+html.dmf-bw [data-dmf-bw-hide]{display:none !important}
 
 /* ===== src/karrot_ref.css ===== */
 /* [다모아] 당근 손님 화면 정리 (v1.0.18, PM 12-09) — <html class="dmf-karrot"> 일 때만(로더 인라인·karrot_ref.js 가 붙임).
