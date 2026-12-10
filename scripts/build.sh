@@ -10,7 +10,8 @@ VER="${1:?버전을 주세요. 예: scripts/build.sh v1.0.0}"
 # v1.0.19: 주문서 위쪽 요약(배송비·총계)을 아래쪽 실제 금액과 맞추기(order_summary_sync — 글자 감시라 순서 무관, 되살리기·당근 결제가 배송비를 다시 계산하기 전에 감시를 켜 둠)
 # v1.0.20: CSS 만 — PC 주문서 결제 영역이 왼쪽 칸을 덮지 않게(order_pc_layout), 휴대폰 입력 칸 글자 16px(mobile_input_16, 아이폰 자동 확대 막기). JS 는 그대로
 # v1.0.21: 주문 완료 화면 무통장 입금 전 안내(bank_wait — 제목·안내 상자·계좌번호/금액 복사·주문 취소 숨김, 무통장+미입금만, PM 12-10). 화면 글자로만 판정해 순서 무관
-JS_BLOCKS=(karrot_ref login_fix sns_kakao_first coupon_notice ux_round2 wedding_side detail_daangn need_ref detail_wedding detail_funeral detail_chukha detail_nan detail_grade notice_cutoff order_summary_sync karrot_pay checkout_choice bank_wait karrot_pixel)
+# v1.0.22: 주문서 핸드폰 2칸·상세주소에 다른 필수 칸과 같은 '*'(테마 class required → require.png)와 숨은 '필수' 글자(required_mark, PM 12-10). 필수 검사 규칙은 그대로, CSS 는 그대로
+JS_BLOCKS=(karrot_ref login_fix sns_kakao_first coupon_notice ux_round2 wedding_side detail_daangn need_ref detail_wedding detail_funeral detail_chukha detail_nan detail_grade notice_cutoff order_summary_sync karrot_pay checkout_choice bank_wait required_mark karrot_pixel)
 # CSS 순서 = 깜빡임 방지 → 회원 화면 휴대폰 보정 → 별점 숨김 → 상세 글꼴 → 상세 공통(결혼식·근조·개업·행사) → 니즈별 색 → 당근 첫 섹션 → 등급 비교 → 주문서 쿠폰 창
 CSS_BLOCKS=(early member_mobile sns_kakao_first hide_stars detail_fonts detail_base@wedding detail_base@funeral detail_base@opening detail_base@event detail_base@promotion detail_base@gcc detail_base@gcf detail_wedding detail_funeral detail_daangn@wedding detail_daangn@funeral detail_daangn@opening detail_daangn@event detail_daangn@promotion detail_nan detail_grade@gcc detail_grade@gcf coupon_popup checkout_choice order_pc_layout mobile_input_16 bank_wait karrot_ref)
 # 등급 비교 틀 #dmf-gcc(축하)·#dmf-gcf(근조)도 공통 레이아웃을 한 벌씩 받음(상세 블록 id 와 겹치지 않게).
