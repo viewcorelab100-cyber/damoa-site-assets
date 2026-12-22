@@ -20,6 +20,9 @@
  *     클러리티가 아직 안 실렸으면 공식 큐 방식(window.clarity.q)에 쌓는다.
  *     같은 판정에서 우리 서버(kakao-bot.viewcorelab.com/ft)에도 주문번호·first·last(허용 키만)를 한 번 보낸다(sendBeacon text/plain,
  *     안 되면 fetch keepalive no-cors). 클러리티 태그는 API 로 못 읽어 아침 보고가 이 서버 기록을 읽는다(PM 12-10).
+ *  v1.0.26(PM 12-18): 전화 주문 주소(po, 관리자 칸 로더가 지우고 __dmfPo0 에 맡김) → 'phone_link'(토큰은 경로 기록에 안 적음).
+ *     주문 완료 때 /ft 에 탭 기록(karrot_pay 의 sessionStorage 'dmf_po_v1', 24시간)의 전화 주문 토큰을 'po' 로 같이 보낸다 —
+ *     서버가 그 토큰과 쇼핑몰 주문번호를 잇고 토큰을 '사용됨'으로 바꾼다(링크 1번만). 클러리티 태그에는 토큰을 넣지 않는다.
  * 화면·주문·결제 동작은 바꾸지 않는다. localStorage 가 없거나 오류면 아무것도 안 한다. 시험용 기록 window.__dmfFtLog.
  */
 (function () {
@@ -96,6 +99,8 @@
         t.sig = 'karrot|' + (t.kmckid || '') + '|' + (t.kmctc || '') + '|' + (t.dg || '');
       } else if (typeof window.__dmfKc0 === 'string' && window.__dmfKc0) {
         t = { src: 'karrot_chat', id: 'kc', sig: 'karrot_chat|' + cut(itId, 20) };
+      } else if ((typeof window.__dmfPo0 === 'string' && window.__dmfPo0) || /^[A-Za-z0-9_-]{22,64}$/.test(getParam('po'))) {
+        t = { src: 'phone_link', id: 'po', sig: 'phone_link|' + cut(itId, 20) }; // v1.0.26 전화 주문 링크(토큰은 안 적음)
       }
     }
     if (!t) {
@@ -230,11 +235,17 @@
                 return o2;
               };
               var same = !!(l2 && (l2 === f || (f && l2.sig === f.sig && l2.at === f.at)));
-              var body = JSON.stringify({ od_id: odId, first: pick(f), last: same ? null : pick(l2), last_same: same, path: chain, ver: window.__DMF_SITE_VER || '' });
+              var bo = { od_id: odId, first: pick(f), last: same ? null : pick(l2), last_same: same, path: chain, ver: window.__DMF_SITE_VER || '' };
+              // v1.0.26: 이 탭에서 연 전화 주문 링크 토큰(주문서를 채운 것만) — 서버가 주문번호와 잇는다
+              try {
+                var po = SS ? JSON.parse(SS.getItem('dmf_po_v1') || 'null') : null;
+                if (po && /^[A-Za-z0-9_-]{22,64}$/.test(po.t || '') && (po.filled || po.went) && typeof po.ts === 'number' && now - po.ts >= 0 && now - po.ts < 86400000) bo.po = po.t;
+              } catch (e) { /* 무시 */ }
+              var body = JSON.stringify(bo);
               var FT_URL = 'https://kakao-bot.viewcorelab.com/ft', beaconed = false;
               try { if (navigator.sendBeacon) beaconed = navigator.sendBeacon(FT_URL, new Blob([body], { type: 'text/plain' })); } catch (e) { beaconed = false; }
               if (!beaconed && window.fetch) window.fetch(FT_URL, { method: 'POST', body: body, keepalive: true, mode: 'no-cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' } })['catch'](function () { /* 무시 */ });
-              log.push(['ft_post', odId, beaconed ? 'beacon' : 'fetch']);
+              log.push(['ft_post', odId, beaconed ? 'beacon' : 'fetch', bo.po ? 'po' : '']);
             } catch (e) { /* 무시 */ }
             log.push(['purchase', odId, tags]);
             st.sent.push(odId);
