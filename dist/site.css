@@ -1,4 +1,4 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.27 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.28 — 빌드 파일(직접 고치지 말 것). 원본: src/*.css, 만들기: scripts/build.sh */
 
 /* ===== src/early.css ===== */
 /* [다모아] 깜빡임 방지 — 추가 script 의 짧은 인라인 코드가 <html> 에 표시(class)를 먼저 붙이고, 이 CSS 가 숨긴다.
@@ -243,6 +243,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-wedding .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-wedding .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-wedding .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-wedding.dmfw .dw-arr{margin-top:20px}
+#dmf-wedding.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-wedding.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-wedding.dmfw .dw-arr-cap,#dmf-wedding.dmfw .dw-arr-sub,#dmf-wedding.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-wedding.dmfw .dw-arr-box .dw-arr-cap,#dmf-wedding.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-wedding.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-wedding.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-wedding.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-wedding.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-wedding.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-wedding.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-wedding.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-wedding.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-wedding.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-wedding .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -481,6 +493,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-funeral .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-funeral .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-funeral .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-funeral.dmfw .dw-arr{margin-top:20px}
+#dmf-funeral.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-funeral.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-funeral.dmfw .dw-arr-cap,#dmf-funeral.dmfw .dw-arr-sub,#dmf-funeral.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-funeral.dmfw .dw-arr-box .dw-arr-cap,#dmf-funeral.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-funeral.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-funeral.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-funeral.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-funeral.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-funeral.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-funeral.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-funeral.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-funeral.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-funeral.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-funeral .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -719,6 +743,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-opening .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-opening .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-opening .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-opening.dmfw .dw-arr{margin-top:20px}
+#dmf-opening.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-opening.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-opening.dmfw .dw-arr-cap,#dmf-opening.dmfw .dw-arr-sub,#dmf-opening.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-opening.dmfw .dw-arr-box .dw-arr-cap,#dmf-opening.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-opening.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-opening.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-opening.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-opening.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-opening.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-opening.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-opening.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-opening.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-opening.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-opening .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -957,6 +993,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-event .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-event .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-event .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-event.dmfw .dw-arr{margin-top:20px}
+#dmf-event.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-event.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-event.dmfw .dw-arr-cap,#dmf-event.dmfw .dw-arr-sub,#dmf-event.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-event.dmfw .dw-arr-box .dw-arr-cap,#dmf-event.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-event.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-event.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-event.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-event.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-event.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-event.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-event.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-event.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-event.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-event .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -1195,6 +1243,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-promotion .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-promotion .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-promotion .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-promotion.dmfw .dw-arr{margin-top:20px}
+#dmf-promotion.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-promotion.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-promotion.dmfw .dw-arr-cap,#dmf-promotion.dmfw .dw-arr-sub,#dmf-promotion.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-promotion.dmfw .dw-arr-box .dw-arr-cap,#dmf-promotion.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-promotion.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-promotion.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-promotion.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-promotion.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-promotion.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-promotion.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-promotion.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-promotion.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-promotion.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-promotion .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -1433,6 +1493,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-gcc .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-gcc .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-gcc .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-gcc.dmfw .dw-arr{margin-top:20px}
+#dmf-gcc.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-gcc.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-gcc.dmfw .dw-arr-cap,#dmf-gcc.dmfw .dw-arr-sub,#dmf-gcc.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-gcc.dmfw .dw-arr-box .dw-arr-cap,#dmf-gcc.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-gcc.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-gcc.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-gcc.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-gcc.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-gcc.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-gcc.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-gcc.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-gcc.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-gcc.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-gcc .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -1671,6 +1743,18 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 #dmf-gcf .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-gcf .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-gcf .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-gcf.dmfw .dw-arr{margin-top:20px}
+#dmf-gcf.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-gcf.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-gcf.dmfw .dw-arr-cap,#dmf-gcf.dmfw .dw-arr-sub,#dmf-gcf.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-gcf.dmfw .dw-arr-box .dw-arr-cap,#dmf-gcf.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-gcf.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-gcf.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-gcf.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-gcf.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-gcf.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-gcf.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-gcf.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-gcf.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-gcf.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-gcf .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}
@@ -1708,7 +1792,7 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
 /* [다모아] 축하 상세 블록(결혼식·개업·행사) — 색 토큰만(레이아웃은 detail_base.css). 값은 v1.0.2 디자인 B안 주황 그대로.
  * 개업(#dmf-opening)·행사(#dmf-event)도 결혼식과 같은 축하 색을 쓴다(PM 12-04). 승진 난(#dmf-promotion, v1.0.15)도 같은 주황. */
 #dmf-wedding,#dmf-opening,#dmf-event,#dmf-promotion,#dmf-gcc{
-  --c-accent:#F5991D;
+  --c-accent:#F5991D; --c-accent-t:#B85C00;
   --c-accent-card:#FFA506;
   --c-accent-1:#FCD38A;
   --c-accent-2:#F8B347;
@@ -1737,7 +1821,7 @@ html.dmf-of-early .quick_menu_box, html.dmf-of-early [data-js="chatBanner"]{disp
  * 결혼식의 주황 자리 → 남색, 회색 자리 → 회청빛 회색. 이모지는 채도만 낮춤(색 토큰 --emo-filter).
  */
 #dmf-funeral,#dmf-gcf{
-  --c-accent:#2F4260;
+  --c-accent:#2F4260; --c-accent-t:#2F4260;
   --c-accent-card:#3A4F70;
   --c-accent-1:#C9D3E0;
   --c-accent-2:#8D9DB4;

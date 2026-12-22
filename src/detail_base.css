@@ -202,6 +202,18 @@
 #dmf-need .dw-deadline{margin-top:var(--sp-m);font-size:14px}
 #dmf-need .dw-deadline b{font-family:var(--font-title);font-weight:700;color:var(--c-accent)}
 #dmf-need .dw-deadline small{display:block;font-size:11px;color:var(--c-sub)}
+/* 도착 안내(v1.0.28, PM 12-22): .dw-arr = 주문 버튼 위 카드(B안), .dw-arr-hero = 첫 화면 글(E안). 글자색 --c-accent-t 는 주황 글씨 대비를 높인 진한 주황 */
+#dmf-need.dmfw .dw-arr{margin-top:20px}
+#dmf-need.dmfw .dw-arr-box{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c-gray-bg);border-radius:var(--r-panel);padding:16px 18px}
+#dmf-need.dmfw .dw-arr-box img{flex:none;width:44px;height:44px}
+#dmf-need.dmfw .dw-arr-cap,#dmf-need.dmfw .dw-arr-sub,#dmf-need.dmfw .dw-arr-more{display:block;font-size:14px;line-height:1.5;color:var(--c-ink);font-weight:var(--fw-body);letter-spacing:-.02em}
+#dmf-need.dmfw .dw-arr-box .dw-arr-cap,#dmf-need.dmfw .dw-arr-box .dw-arr-sub{font-size:13px}
+#dmf-need.dmfw .dw-arr-big{display:block;font-family:var(--font-title);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:-.04em;color:var(--c-accent-t);margin:1px 0 2px}
+#dmf-need.dmfw .dw-arr-hero .dw-arr-big{font-size:23px;margin:2px 0 4px}
+#dmf-need.dmfw .dw-arr-sub b{font-weight:700;color:var(--c-accent-t)}
+#dmf-need.dmfw .dw-arr-more{margin-top:4px;font-size:var(--fs-body);color:var(--c-sub)}
+#dmf-need.dmfw .dw-arr small{font-size:12px;line-height:1.5;font-weight:var(--fw-body);margin-top:6px}
+@media (max-width:359px){#dmf-need.dmfw .dw-arr-box{gap:10px;padding:14px 12px}#dmf-need.dmfw .dw-arr-box img{width:36px;height:36px}#dmf-need.dmfw .dw-arr-box .dw-arr-big{font-size:19px}#dmf-need.dmfw .dw-arr-box .dw-arr-sub{font-size:12px;word-break:keep-all}}
 
 /* --- 8 자주 묻는 것 --- */
 #dmf-need .dw-faq{margin-top:var(--sp-l);text-align:left;display:grid;gap:10px}

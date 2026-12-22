@@ -3,7 +3,7 @@
  * 결혼식의 주황 자리 → 남색, 회색 자리 → 회청빛 회색. 이모지는 채도만 낮춤(색 토큰 --emo-filter).
  */
 #dmf-funeral,#dmf-gcf{
-  --c-accent:#2F4260;
+  --c-accent:#2F4260; --c-accent-t:#2F4260;
   --c-accent-card:#3A4F70;
   --c-accent-1:#C9D3E0;
   --c-accent-2:#8D9DB4;

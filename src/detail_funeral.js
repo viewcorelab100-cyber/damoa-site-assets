@@ -106,7 +106,8 @@
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
     });
 
-    function deadlineHTML() {
+    function deadlineHTML(truck) {
+      if (window.__dmfArr && truck) return window.__dmfArr.card(truck); // v1.0.28 B안 카드(arrival.js), 아래는 예비 문구
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
@@ -146,7 +147,7 @@
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">근조화환,</p>' +
   '<h2 class="dw-t">몇천 원 아끼다 깜깜무소식 대신,<br><span class="dw-box">도착 사진까지 확인</span>하세요</h2>' +
-  '<p class="dw-body">저녁 7시까지 접수하시면 오늘,<br><b>접수 후 3시간 내</b> 빈소 호실로</p>' +
+  (window.__dmfArr ? window.__dmfArr.hero() : '<p class="dw-body">저녁 7시까지 접수하시면 오늘,<br><b>접수 후 3시간 내</b> 빈소 호실로</p>') +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo dw-brand" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
     '<ol><li><i>1</i><b>접수 확인</b><span>접수되면 바로</span></li>' +
@@ -246,7 +247,7 @@
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
     '<a class="dw-tk-stub" href="#" data-dw="coupon"><img class="dw-tk-emo" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><span>쿠폰<br>받기</span></a></div>' +
   '<p class="dw-cp-msg" data-dw="cpmsg" role="status" hidden></p>' +
-  '<p class="dw-deadline" data-dw="deadline">' + deadlineHTML() + '</p>' +
+  '<p class="dw-deadline' + (window.__dmfArr ? ' dw-arr' : '') + '" data-dw="deadline">' + deadlineHTML(img('emoji/delivery_truck_3d.png')) + '</p>' +
   cta(' dw-cta-s') +
 '</section>' +
 /* 8. 주문 전 Check */
@@ -345,9 +346,11 @@
 
       var dl = box.querySelector('[data-dw="deadline"]');
       if (dl) {
+        var dlLast = '';
         var t = setInterval(function () {
           if (!document.body.contains(dl)) { clearInterval(t); return; }
-          dl.innerHTML = deadlineHTML();
+          var tr = dl.querySelector('img'), h = deadlineHTML(tr ? tr.getAttribute('src') : '');
+          if (h !== dlLast) dl.innerHTML = dlLast = h;
         }, 30000);
       }
     }

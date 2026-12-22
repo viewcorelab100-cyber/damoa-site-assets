@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.27 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.28 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.27';
+  window.__DMF_SITE_VER = 'v1.0.28';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -1699,6 +1699,60 @@
 
   });
 
+  /* ===== src/arrival.js ===== */
+  add('arrival', function () {
+/* 다모아플라워 상세 블록 도착 안내 (v1.0.28, PM 12-22 'B안 + E안')
+ * B안 = 주문 버튼 위 안내 카드(트럭 + 도착 시점 크게), E안 = 첫 화면 글(근조·개업·행사)을 접속 시각에 맞게.
+ * 한국 시각 기준: 자정~아침 8시 '오늘 오전 중 도착' / 8시~저녁 7시 '오늘'(남은 시간) / 7시 이후 '내일 오전 중 도착'.
+ * 토·일·공휴일(holidays.js)은 '오전 중' 자리가 '오후 1시 전후', 낮 첫 화면은 '접수 후 3시간 내' 대신 '오늘 배송'(휴일은 더 걸림, F6).
+ * 결혼식 첫 화면은 접속 시각과 관계없는 약속(예식 30분~1시간 전)이라 detail_wedding.js 에 글이 고정돼 있다.
+ * 사실 기준: 기획 저장소 plan/손님안내문구_목록.md F3~F7·F21. 이 블록이 없거나 오류면 상세 블록은 예전 한 줄 문구를 쓴다.
+ */
+(function () {
+  'use strict';
+  try {
+    function state() {
+      var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
+      var dow = k.getUTCDay(), rest = window.__dmfRestDay ? window.__dmfRestDay(k) : (dow === 0 || dow === 6);
+      var when = rest ? '오후 1시 전후' : '오전 중';
+      if (k.getUTCHours() < 8) return { big: '오늘 ' + when + ' 도착', sub: '아침 8시에 접수됩니다' };
+      var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
+      if (mins > 0) {
+        var h = Math.floor(mins / 60), m = mins % 60;
+        return { big: '오늘 배송', hero: rest ? '' : '오늘, 접수 후 3시간 내', sub: '저녁 7시 마감까지 <b>' + (h ? h + '시간 ' : '') + m + '분</b>' };
+      }
+      return { big: '내일 ' + when + ' 도착', sub: '오늘 배송은 저녁 7시에 마감되었습니다' };
+    }
+    function lines(big, sub) {
+      return '<span class="dw-arr-cap">지금 주문하시면</span><b class="dw-arr-big">' + big + '</b><span class="dw-arr-sub">' + sub + '</span>';
+    }
+    function heroHTML() { var s = state(); return lines(s.hero || s.big, s.sub); }
+    window.__dmfArr = {
+      card: function (truck) {
+        var s = state();
+        return '<span class="dw-arr-box"><img class="dw-emo-m" src="' + truck + '" alt=""><span class="dw-arr-tx">' + lines(s.big, s.sub) + '</span></span>' +
+          '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
+      },
+      /* 첫 화면 글 한 덩어리(.dw-body 하나 — 당근 첫 섹션 교체가 .dw-body 1개를 전제로 함). more = 아래 덧붙일 줄 */
+      hero: function (more) {
+        return '<p class="dw-body dw-arr-hero"><span data-dw="arrhero">' + heroHTML() + '</span>' + (more ? '<span class="dw-arr-more">' + more + '</span>' : '') + '</p>';
+      }
+    };
+    var last = heroHTML();
+    setInterval(function () {
+      try {
+        var h = heroHTML();
+        if (h === last) return;
+        last = h;
+        var els = document.querySelectorAll('[data-dw="arrhero"]');
+        for (var i = 0; i < els.length; i++) els[i].innerHTML = h;
+      } catch (e) { /* 무시 */ }
+    }, 30000);
+  } catch (e) { /* 상세 블록은 예전 문구를 씀 */ }
+})();
+
+  });
+
   /* ===== src/detail_daangn.js ===== */
   add('detail_daangn', function () {
 /* 다모아플라워 당근 광고 전용 첫 섹션 (v1.0.7, 2026-12-05, PM 12-05 승인 방향)
@@ -1975,7 +2029,8 @@
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
     });
 
-    function deadlineHTML() {
+    function deadlineHTML(truck) {
+      if (window.__dmfArr && truck) return window.__dmfArr.card(truck); // v1.0.28 B안 카드(arrival.js), 아래는 예비 문구
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
@@ -2013,7 +2068,7 @@
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">결혼식 축하화환,</p>' +
   '<h2 class="dw-t">몇천 원 아끼다 깜깜무소식 대신,<br><span class="dw-box">도착 사진까지 확인</span>하세요</h2>' +
-  '<p class="dw-body"><b>예식 30분~1시간 전</b> 도착,<br>놓인 모습까지 카톡으로 알려 드립니다</p>' +
+  '<p class="dw-body dw-arr-hero"><b class="dw-arr-big">예식 30분~1시간 전 도착</b><span class="dw-arr-sub">놓인 모습까지 카톡으로 알려 드립니다</span></p>' +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
     '<ol><li><i>1</i><b>접수 확인</b><span>접수되면 바로</span></li>' +
@@ -2113,7 +2168,7 @@
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
     '<a class="dw-tk-stub" href="#" data-dw="coupon"><img class="dw-tk-emo" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><span>쿠폰<br>받기</span></a></div>' +
   '<p class="dw-cp-msg" data-dw="cpmsg" role="status" hidden></p>' +
-  '<p class="dw-deadline" data-dw="deadline">' + deadlineHTML() + '</p>' +
+  '<p class="dw-deadline' + (window.__dmfArr ? ' dw-arr' : '') + '" data-dw="deadline">' + deadlineHTML(img('emoji/delivery_truck_3d.png')) + '</p>' +
   cta(' dw-cta-s') +
 '</section>' +
 /* 8. 주문 전 Check */
@@ -2210,9 +2265,11 @@
 
       var dl = box.querySelector('[data-dw="deadline"]');
       if (dl) {
+        var dlLast = '';
         var t = setInterval(function () {
           if (!document.body.contains(dl)) { clearInterval(t); return; }
-          dl.innerHTML = deadlineHTML();
+          var tr = dl.querySelector('img'), h = deadlineHTML(tr ? tr.getAttribute('src') : '');
+          if (h !== dlLast) dl.innerHTML = dlLast = h;
         }, 30000);
       }
     }
@@ -2331,7 +2388,8 @@
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
     });
 
-    function deadlineHTML() {
+    function deadlineHTML(truck) {
+      if (window.__dmfArr && truck) return window.__dmfArr.card(truck); // v1.0.28 B안 카드(arrival.js), 아래는 예비 문구
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
@@ -2371,7 +2429,7 @@
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">근조화환,</p>' +
   '<h2 class="dw-t">몇천 원 아끼다 깜깜무소식 대신,<br><span class="dw-box">도착 사진까지 확인</span>하세요</h2>' +
-  '<p class="dw-body">저녁 7시까지 접수하시면 오늘,<br><b>접수 후 3시간 내</b> 빈소 호실로</p>' +
+  (window.__dmfArr ? window.__dmfArr.hero() : '<p class="dw-body">저녁 7시까지 접수하시면 오늘,<br><b>접수 후 3시간 내</b> 빈소 호실로</p>') +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo dw-brand" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
     '<ol><li><i>1</i><b>접수 확인</b><span>접수되면 바로</span></li>' +
@@ -2471,7 +2529,7 @@
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
     '<a class="dw-tk-stub" href="#" data-dw="coupon"><img class="dw-tk-emo" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><span>쿠폰<br>받기</span></a></div>' +
   '<p class="dw-cp-msg" data-dw="cpmsg" role="status" hidden></p>' +
-  '<p class="dw-deadline" data-dw="deadline">' + deadlineHTML() + '</p>' +
+  '<p class="dw-deadline' + (window.__dmfArr ? ' dw-arr' : '') + '" data-dw="deadline">' + deadlineHTML(img('emoji/delivery_truck_3d.png')) + '</p>' +
   cta(' dw-cta-s') +
 '</section>' +
 /* 8. 주문 전 Check */
@@ -2570,9 +2628,11 @@
 
       var dl = box.querySelector('[data-dw="deadline"]');
       if (dl) {
+        var dlLast = '';
         var t = setInterval(function () {
           if (!document.body.contains(dl)) { clearInterval(t); return; }
-          dl.innerHTML = deadlineHTML();
+          var tr = dl.querySelector('img'), h = deadlineHTML(tr ? tr.getAttribute('src') : '');
+          if (h !== dlLast) dl.innerHTML = dlLast = h;
         }, 30000);
       }
     }
@@ -2733,7 +2793,8 @@
       try { build(); } catch (e) { /* 원래 상품 페이지 그대로 */ }
     });
 
-    function deadlineHTML() {
+    function deadlineHTML(truck) {
+      if (window.__dmfArr && truck) return window.__dmfArr.card(truck); // v1.0.28 B안 카드(arrival.js), 아래는 예비 문구
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
@@ -2782,7 +2843,7 @@
 '<section class="dw-sec dw-s1">' +
   '<p class="dw-lead">' + C.lead + '</p>' +
   '<h2 class="dw-t">몇천 원 아끼다 깜깜무소식 대신,<br><span class="dw-box">도착 사진까지 확인</span>하세요</h2>' +
-  '<p class="dw-body">' + C.body + '</p>' +
+  (window.__dmfArr ? window.__dmfArr.hero('놓인 모습까지 카톡으로 알려 드립니다') : '<p class="dw-body">' + C.body + '</p>') +
   '<div class="dw-tl" aria-label="카카오톡 안내 순서">' +
     '<p class="dw-tl-cap"><img class="dw-tl-emo" src="' + img('emoji/kakaotalk_tile_3d.png') + '" alt="카카오톡">카카오톡으로 알려 드립니다</p>' +
     '<ol><li><i>1</i><b>접수 확인</b><span>접수되면 바로</span></li>' +
@@ -2882,7 +2943,7 @@
   '<div class="dw-ticket"><div class="dw-tk-main"><span class="dw-tk-cap">신규 회원 쿠폰</span><b class="dw-tk-amt">5,000<small>원</small></b><span class="dw-tk-note">카카오 가입 즉시 지급 · 최소 주문금액 없음 · 30일</span></div>' +
     '<a class="dw-tk-stub" href="#" data-dw="coupon"><img class="dw-tk-emo" src="' + img('emoji/ticket_3d.png') + '" alt="쿠폰"><span>쿠폰<br>받기</span></a></div>' +
   '<p class="dw-cp-msg" data-dw="cpmsg" role="status" hidden></p>' +
-  '<p class="dw-deadline" data-dw="deadline">' + deadlineHTML() + '</p>' +
+  '<p class="dw-deadline' + (window.__dmfArr ? ' dw-arr' : '') + '" data-dw="deadline">' + deadlineHTML(img('emoji/delivery_truck_3d.png')) + '</p>' +
   cta(' dw-cta-s') +
 '</section>' +
 /* 8. 주문 전 Check */
@@ -2978,9 +3039,11 @@
 
       var dl = box.querySelector('[data-dw="deadline"]');
       if (dl) {
+        var dlLast = '';
         var t = setInterval(function () {
           if (!document.body.contains(dl)) { clearInterval(t); return; }
-          dl.innerHTML = deadlineHTML();
+          var tr = dl.querySelector('img'), h = deadlineHTML(tr ? tr.getAttribute('src') : '');
+          if (h !== dlLast) dl.innerHTML = dlLast = h;
         }, 30000);
       }
     }
