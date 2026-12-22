@@ -152,7 +152,7 @@
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
-      var dow = k.getUTCDay(), weekend = (dow === 0 || dow === 6); // F4 평일 / F5 주말(공휴일은 알 수 없어 평일 문구)
+      var dow = k.getUTCDay(), weekend = window.__dmfRestDay ? window.__dmfRestDay(k) : (dow === 0 || dow === 6); // F4 평일 / F5 주말·공휴일(v1.0.27 holidays.js)
       if (k.getUTCHours() < 8) { // F21 새벽(자정~아침 8시): '마감까지 18시간' 대신 접수·도착 시각 (PM 12-22)
         return '지금 주문하시면 오늘 아침 8시에 접수되어<br><b>' + (weekend ? '오후 1시 전후' : '오전 중') + '</b> 도착' + sub;
       }

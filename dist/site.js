@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.26 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.27 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.26';
+  window.__DMF_SITE_VER = 'v1.0.27';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -1676,6 +1676,29 @@
 
   });
 
+  /* ===== src/holidays.js ===== */
+  add('holidays', function () {
+/* 다모아플라워 공휴일 목록 (v1.0.27, PM 12-22)
+ * 상세 블록 마감 줄(detail_wedding·funeral·chukha 의 deadlineHTML)이 '휴일(토·일·공휴일)인지' 물을 때 쓴다. 화면은 직접 바꾸지 않는다.
+ * window.__dmfRestDay(한국 시각으로 옮긴 Date) → 토·일·공휴일이면 true. 이 블록이 없거나 오류면 상세 블록은 토·일만 본다.
+ * 목록은 기획 저장소의 챗봇 HOLIDAYS·감독 KR_HOLIDAYS 와 같은 2026~2027(대체공휴일·선거일 포함). 2028년 전에 네 곳을 같이 더한다.
+ */
+(function () {
+  'use strict';
+  try {
+    var DAYS = (
+      '2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-01 2026-03-02 2026-05-01 2026-05-05 2026-05-24 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17 2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25' + ' ' +
+      '2027-01-01 2027-02-06 2027-02-07 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-06-06 2027-07-17 2027-07-19 2027-08-15 2027-08-16 2027-09-14 2027-09-15 2027-09-16 2027-10-03 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27'
+    ).split(' ');
+    window.__dmfRestDay = function (k) {
+      var dow = k.getUTCDay();
+      return dow === 0 || dow === 6 || DAYS.indexOf(k.toISOString().slice(0, 10)) !== -1;
+    };
+  } catch (e) { /* 상세 블록은 토·일만 봄 */ }
+})();
+
+  });
+
   /* ===== src/detail_daangn.js ===== */
   add('detail_daangn', function () {
 /* 다모아플라워 당근 광고 전용 첫 섹션 (v1.0.7, 2026-12-05, PM 12-05 승인 방향)
@@ -1956,7 +1979,7 @@
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
-      var dow = k.getUTCDay(), weekend = (dow === 0 || dow === 6); // F4 평일 / F5 주말(공휴일은 알 수 없어 평일 문구)
+      var dow = k.getUTCDay(), weekend = window.__dmfRestDay ? window.__dmfRestDay(k) : (dow === 0 || dow === 6); // F4 평일 / F5 주말·공휴일(v1.0.27 holidays.js)
       if (k.getUTCHours() < 8) { // F21 새벽(자정~아침 8시): '마감까지 18시간' 대신 접수·도착 시각 (PM 12-22)
         return '지금 주문하시면 오늘 아침 8시에 접수되어<br><b>' + (weekend ? '오후 1시 전후' : '오전 중') + '</b> 도착' + sub;
       }
@@ -2312,7 +2335,7 @@
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
-      var dow = k.getUTCDay(), weekend = (dow === 0 || dow === 6); // F4 평일 / F5 주말(공휴일은 알 수 없어 평일 문구)
+      var dow = k.getUTCDay(), weekend = window.__dmfRestDay ? window.__dmfRestDay(k) : (dow === 0 || dow === 6); // F4 평일 / F5 주말·공휴일(v1.0.27 holidays.js)
       if (k.getUTCHours() < 8) { // F21 새벽(자정~아침 8시): '마감까지 18시간' 대신 접수·도착 시각 (PM 12-22)
         return '지금 주문하시면 오늘 아침 8시에 접수되어<br><b>' + (weekend ? '오후 1시 전후' : '오전 중') + '</b> 도착' + sub;
       }
@@ -2714,7 +2737,7 @@
       var k = new Date(Date.now() + 9 * 60 * 60 * 1000); // 한국 시각(UTC+9)
       var mins = 19 * 60 - (k.getUTCHours() * 60 + k.getUTCMinutes());
       var sub = '<small>기본 배송비 무료 · 일부 도서산간 지역만 추가</small>';
-      var dow = k.getUTCDay(), weekend = (dow === 0 || dow === 6); // F4 평일 / F5 주말(공휴일은 알 수 없어 평일 문구)
+      var dow = k.getUTCDay(), weekend = window.__dmfRestDay ? window.__dmfRestDay(k) : (dow === 0 || dow === 6); // F4 평일 / F5 주말·공휴일(v1.0.27 holidays.js)
       if (k.getUTCHours() < 8) { // F21 새벽(자정~아침 8시): '마감까지 18시간' 대신 접수·도착 시각 (PM 12-22)
         return '지금 주문하시면 오늘 아침 8시에 접수되어<br><b>' + (weekend ? '오후 1시 전후' : '오전 중') + '</b> 도착' + sub;
       }
