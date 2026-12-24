@@ -20,6 +20,7 @@ JS_BLOCKS=(first_touch karrot_ref login_fix sns_kakao_first coupon_notice ux_rou
 # v1.0.27: 상세 블록 마감 줄이 공휴일(2026~2027 목록, holidays.js)도 토·일과 같은 문구로 나옴(PM 12-22). CSS 는 그대로
 # v1.0.28: 도착 안내 디자인 — 주문 버튼 위 카드(B안)·첫 화면 글(E안, 접속 시각에 맞게)(arrival.js + detail_base.css .dw-arr*, PM 12-22)
 # v1.0.29: 전화 주문 링크 주문서에서 층·호실·홀 따로 묻기(room_ask — karrot_pay 가 부름, PM 12-24)
+# v1.0.30: 상세 블록(결혼식·근조·개업·행사) 증빙 문구 '무통장 세금계산서' → '무통장 현금영수증'(사실표 F42, PM 12-24). CSS 는 그대로
 # CSS 순서 = 깜빡임 방지 → 회원 화면 휴대폰 보정 → 별점 숨김 → 상세 글꼴 → 상세 공통(결혼식·근조·개업·행사) → 니즈별 색 → 당근 첫 섹션 → 등급 비교 → 주문서 쿠폰 창
 CSS_BLOCKS=(early member_mobile sns_kakao_first hide_stars detail_fonts detail_base@wedding detail_base@funeral detail_base@opening detail_base@event detail_base@promotion detail_base@gcc detail_base@gcf detail_wedding detail_funeral detail_daangn@wedding detail_daangn@funeral detail_daangn@opening detail_daangn@event detail_daangn@promotion detail_nan detail_grade@gcc detail_grade@gcf coupon_popup checkout_choice order_pc_layout mobile_input_16 bank_wait karrot_ref)
 # 등급 비교 틀 #dmf-gcc(축하)·#dmf-gcf(근조)도 공통 레이아웃을 한 벌씩 받음(상세 블록 id 와 겹치지 않게).
