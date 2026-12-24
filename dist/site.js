@@ -1,8 +1,8 @@
-/* 다모아플라워 사이트 보정 묶음 v1.0.30 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
+/* 다모아플라워 사이트 보정 묶음 v1.0.31 — 빌드 파일(직접 고치지 말 것). 원본: src/*.js, 만들기: scripts/build.sh */
 (function () {
   var cs = document.currentScript;
   if (cs && cs.src && !window.__DMF_ASSET_BASE) window.__DMF_ASSET_BASE = cs.src.replace(/dist\/site\.js(\?.*)?$/, '');
-  window.__DMF_SITE_VER = 'v1.0.30';
+  window.__DMF_SITE_VER = 'v1.0.31';
   var blocks = [];
   function add(name, fn) { blocks.push([name, fn]); }
 
@@ -287,6 +287,8 @@
  *     채팅방 직행 공개 주소는 없어 프로필로 보낸다(주소를 지어내지 않음). 일반 손님 화면은 그대로.
  * 시험용: window.__DMF_NO_NAV 가 있으면 이동하지 않고 window.__dmfKrNav 에 이동하려던 주소만 쌓는다.
  */
+/* v1.0.31(PM 12-24): 당근 검색 광고 손님(dg=s_funeral 등)은 당근 손님으로 보지 않는다 → 특별가 K 상품·당근 채팅 버튼 대신 원래 가격·카카오 쿠폰·카톡 버튼.
+ * 관리자 칸 로더 인라인의 dg 판정식도 같이 바꿔야 한다. 피드 광고(dg=funeral 등)·당근 채팅(kc)은 그대로. */
 (function () {
   'use strict';
   try {
@@ -304,7 +306,7 @@
     }
     function fresh(ts, now) { return typeof ts === 'number' && now >= ts && now - ts <= TTL; }
     var now = Date.now(), src = '';
-    if (/^[A-Za-z0-9_]{1,30}$/.test(getParam('dg'))) src = 'dg';
+    if (/^(?!s_)[A-Za-z0-9_]{1,30}$/.test(getParam('dg'))) src = 'dg'; // v1.0.31(PM 12-24): 당근 검색 광고(dg=s_…)는 일반 손님과 같은 가격·화면
     var kc = getParam('kc') || (typeof window.__dmfKc0 === 'string' ? window.__dmfKc0 : '');
     if (!src && /^[A-Za-z0-9_-]{22,64}$/.test(kc)) src = 'kc';
     if (!src) {
