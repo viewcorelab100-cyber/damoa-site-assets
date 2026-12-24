@@ -384,6 +384,8 @@
       } else if (soft) {
         r.addr2 = setVal(f.od_b_addr2, d.addr2, true);
       }
+      // v1.0.29: 장소 이름을 미리 넣은 전화 주문서는 층·호실·홀을 따로 묻는다(room_ask.js)
+      if (isPo && d.addr2 && typeof window.__dmfRoomAsk === 'function') r.room = window.__dmfRoomAsk(f, d.addr2, d.it_id);
       // 배송비는 지금 칸의 우편번호로 다시 계산(되살린 주소·손님이 바꾼 주소 그대로, 값만 맞춤)
       var zipNow = f.od_b_zip && f.od_b_zip.value;
       try { if (zipNow && typeof window.calculate_sendcost === 'function') { window.calculate_sendcost(String(zipNow)); r.sendcost = true; } } catch (e) { /* 무시 */ }
